@@ -1,0 +1,92 @@
+rules:
+  - id: java-jca-rsa-cipher
+    languages: [java]
+    message: "Legacy RSA Cipher instance detected in Java JCA."
+    severity: WARNING
+    pattern-either:
+      - pattern: Cipher.getInstance("RSA")
+      - pattern: Cipher.getInstance("RSA/$.../$...")
+      - pattern: Cipher.getInstance($VAR)
+    metadata:
+      primitive: "pke"
+      algorithm: "RSA"
+      quantum_safe: false
+
+  - id: java-jca-keypair-generator
+    languages: [java]
+    message: "KeyPairGenerator usage for asymmetric key generation."
+    severity: WARNING
+    pattern-either:
+      - pattern: KeyPairGenerator.getInstance("RSA")
+      - pattern: KeyPairGenerator.getInstance("EC")
+      - pattern: KeyPairGenerator.getInstance("DSA")
+      - pattern: KeyPairGenerator.getInstance($VAR)
+    metadata:
+      primitive: "kem"
+      algorithm: "RSA/ECC"
+      quantum_safe: false
+
+  - id: java-jca-messagedigest
+    languages: [java]
+    message: "MessageDigest hash function detected."
+    severity: INFO
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA-256")
+    metadata:
+      primitive: "hash"
+      quantum_safe: false
+
+  - id: python-hazmat-rsa
+    languages: [python]
+    message: "Python RSA key generation or direct encryption."
+    severity: WARNING
+    pattern-either:
+      - pattern: rsa.generate_private_key(...)
+      - pattern: PKCS1_v1_5.new(...)
+      - pattern: jwt.encode(..., algorithm="RS256", ...)
+      - pattern: jwt.encode(..., algorithm="ES256", ...)
+    metadata:
+      primitive: "signature"
+      algorithm: "RSA/ECDSA"
+      quantum_safe: false
+
+  - id: python-hashlib-legacy
+    languages: [python]
+    message: "Python legacy hash function (MD5/SHA1)."
+    severity: WARNING
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+    metadata:
+      primitive: "hash"
+      algorithm: "MD5/SHA-1"
+      quantum_safe: false
+
+  - id: go-crypto-rsa-ecdsa
+    languages: [go]
+    message: "Go language asymmetric key generation."
+    severity: WARNING
+    pattern-either:
+      - pattern: rsa.GenerateKey(...)
+      - pattern: ecdsa.GenerateKey(...)
+      - pattern: md5.New()
+      - pattern: sha1.New()
+    metadata:
+      primitive: "asymmetric"
+      algorithm: "RSA/ECDSA"
+      quantum_safe: false
+
+  - id: cpp-openssl-rsa
+    languages: [c, cpp]
+    message: "C/C++ OpenSSL RSA / EVP call."
+    severity: WARNING
+    pattern-either:
+      - pattern: RSA_generate_key(...)
+      - pattern: EVP_PKEY_encrypt(...)
+      - pattern: MD5_Init(...)
+    metadata:
+      primitive: "asymmetric"
+      algorithm: "RSA/MD5"
+      quantum_safe: false
