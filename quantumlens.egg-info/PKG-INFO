@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: quantumlens
+Version: 1.0.0
+Summary: QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool
+Author: QuantumLens Team
+Requires-Dist: typer>=0.9.0
+Requires-Dist: fastapi>=0.100.0
+Requires-Dist: uvicorn>=0.22.0
+Requires-Dist: requests>=2.28.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: pyelftools>=0.29
+Requires-Dist: pefile>=2023.2.7
+Requires-Dist: rich>=13.0.0
+Requires-Dist: jsonschema>=4.17.0
+Dynamic: author
+Dynamic: requires-dist
+Dynamic: summary

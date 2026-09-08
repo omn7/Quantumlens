@@ -1,0 +1,3 @@
+[console_scripts]
+qlens = quantum_lens.cli:main
+quantumlens = quantum_lens.cli:main

@@ -1,10 +1,10 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="ecdat",
+    name="quantumlens",
     version="1.0.0",
-    description="Enterprise Cryptographic Discovery & Analysis Tool",
-    author="Antigravity Team",
+    description="QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool",
+    author="QuantumLens Team",
     packages=find_packages(),
     include_package_data=True,
     install_requires=[
@@ -20,7 +20,8 @@ setup(
     ],
     entry_points={
         "console_scripts": [
-            "ecdat=ecdat.cli:main",
+            "quantumlens=quantum_lens.cli:main",
+            "qlens=quantum_lens.cli:main",
         ],
     },
 )
