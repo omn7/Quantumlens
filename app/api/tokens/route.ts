@@ -7,9 +7,26 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const name = body.name?.trim() || "CLI Access Token";
 
-    // Obtain user context or ensure a fallback user exists in database
+    // Obtain user context or ensure actual user exists in MongoDB Atlas database
     let userId = body.userId;
-    if (!userId) {
+    const userEmail = body.userEmail?.trim()?.toLowerCase();
+    const userName = body.userName?.trim();
+
+    if (userEmail) {
+      const user = await prisma.user.upsert({
+        where: { email: userEmail },
+        update: {
+          name: userName || undefined,
+        },
+        create: {
+          email: userEmail,
+          name: userName || userEmail.split("@")[0],
+          role: body.userRole?.toUpperCase() || "ANALYST",
+          organization: body.organization || "Enterprise Security",
+        },
+      });
+      userId = user.id;
+    } else if (!userId || !userId.match(/^[0-9a-fA-F]{24}$/)) {
       const defaultUser = await prisma.user.upsert({
         where: { email: "admin@quantum.lens" },
         update: {},

@@ -84,6 +84,9 @@ class RefactorRequest(BaseModel):
 class CreateTokenRequest(BaseModel):
     name: str = "CLI Token"
     userId: Optional[str] = None
+    userEmail: Optional[str] = None
+    userName: Optional[str] = None
+    userRole: Optional[str] = None
 
 
 class LoginRequest(BaseModel):
@@ -213,6 +216,9 @@ async def create_personal_access_token(req: CreateTokenRequest = Body(...)):
         "tokenHash": token_hash,
         "tokenPrefix": token_prefix,
         "userId": req.userId or DEFAULT_USER["id"],
+        "userEmail": req.userEmail or DEFAULT_USER["email"],
+        "userName": req.userName or DEFAULT_USER["name"],
+        "userRole": req.userRole or "ADMIN",
         "createdAt": datetime.now().isoformat(),
         "lastUsedAt": None,
     }
@@ -268,11 +274,19 @@ async def verify_authentication(authorization: Optional[str] = Header(None)):
     Returns 200 OK with User payload or 401 Unauthorized.
     """
     token_rec = _resolve_token_auth(authorization)
+    
+    user_payload = {
+        "id": token_rec.get("userId", DEFAULT_USER["id"]),
+        "email": token_rec.get("userEmail", DEFAULT_USER["email"]),
+        "name": token_rec.get("userName", DEFAULT_USER["name"]),
+        "role": token_rec.get("userRole", "ADMIN"),
+    }
+
     return JSONResponse(
         content={
             "authenticated": True,
             "tokenPrefix": token_rec.get("tokenPrefix", ""),
-            "user": DEFAULT_USER,
+            "user": user_payload,
         }
     )
 

@@ -89,7 +89,13 @@ export default function SettingsTokens() {
       const res = await fetch("/api/tokens", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: tokenName.trim(), userId: user.id }),
+        body: JSON.stringify({ 
+          name: tokenName.trim(), 
+          userId: user.id,
+          userEmail: user.email,
+          userName: user.name,
+          userRole: user.role
+        }),
       });
 
       if (!res.ok) throw new Error("Failed to generate token from server");
