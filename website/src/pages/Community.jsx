@@ -14,14 +14,8 @@ export default function Community() {
     <main className="community-page-container" style={{ padding: '2rem 0 6rem', marginTop: '80px' }}>
       <div className="container">
 
-        {/* ─── BLOCK 1: Hero Header & Overview ─── */}
         <section className="community-block">
           <header className="community-hero">
-            <div className="community-hero-badge">
-              <span className="community-badge-dot" />
-              <span className="community-badge-text">Open Source Ecosystem • Community Driven</span>
-            </div>
-
             <h1 className="community-hero-title">
               <span className="community-title-large">Built in the Open.</span>
               <span className="community-title-small">Securing Post-Quantum Cryptography Together.</span>
