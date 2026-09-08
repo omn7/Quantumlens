@@ -37,6 +37,7 @@ from quantum_lens.audit.blast_radius_engine import BlastRadiusEngine
 from quantum_lens.risk.mosca_engine import MoscaEngine
 from quantum_lens.cbom.builder import CBOMBuilder
 from quantum_lens.server.app import app as fastapi_app, set_scan_data
+from quantum_lens.utils.clipboard import copy_to_clipboard, render_copied_hud, get_clipboard_text
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -234,10 +235,11 @@ def interactive_menu():
         console.print("  [bold green][4][/bold green] [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
         console.print("  [bold green][5][/bold green] [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
         console.print("  [bold green][6][/bold green] [bold white]Command-Line Options & Cheat Sheet[/bold white]")
-        console.print("  [bold green][7][/bold green] [bold white]Update QuantumLens to Latest Version[/bold white]")
-        console.print("  [bold red][8][/bold red] [bold white]Exit[/bold white]\n")
+        console.print("  [bold green][7][/bold green] [bold white]Auto-Copy Clipboard Manager & Corner HUD[/bold white]")
+        console.print("  [bold green][8][/bold green] [bold white]Update QuantumLens to Latest Version[/bold white]")
+        console.print("  [bold red][9][/bold red] [bold white]Exit[/bold white]\n")
 
-        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1", show_choices=False)
+        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1", show_choices=False)
 
         if choice == "1":
             console.clear()
@@ -285,11 +287,39 @@ def interactive_menu():
             Prompt.ask("\nPress Enter to return to main menu", default="")
         elif choice == "7":
             console.clear()
+            clipboard_interactive()
+        elif choice == "8":
+            console.clear()
             update()
             Prompt.ask("\nPress Enter to return to main menu", default="")
-        elif choice == "8":
+        elif choice == "9":
             console.print("\n[bold cyan]Exiting QuantumLens. Keep your cryptography quantum-safe![/bold cyan]")
             sys.exit(0)
+
+
+def clipboard_interactive():
+    """Interactive Clipboard Auto-Copy & Line Counter HUD manager."""
+    render_logo(console)
+    console.print("[bold cyan]📋 Auto-Copy Clipboard & Terminal Corner HUD Manager[/bold cyan]\n")
+
+    current_text = get_clipboard_text()
+    if current_text:
+        lines = len(current_text.splitlines()) if current_text else 0
+        console.print(f"[dim]Current System Clipboard Buffer ({lines} lines):[/dim]")
+        preview = current_text[:250] + ("..." if len(current_text) > 250 else "")
+        console.print(Panel(preview, title="[bold yellow]Clipboard Buffer Preview[/bold yellow]", border_style="cyan"))
+        render_copied_hud(console, lines, label="in system clipboard")
+    else:
+        console.print("[yellow]System clipboard is currently empty.[/yellow]\n")
+
+    user_text = Prompt.ask("\nEnter text to copy to clipboard & trigger HUD counter (or press Enter to return)", default="")
+    if user_text.strip():
+        num_lines = copy_to_clipboard(user_text)
+        console.print()
+        render_copied_hud(console, num_lines)
+        console.print(f"[bold green]✓ Successfully copied {num_lines} lines to system clipboard![/bold green]")
+
+    Prompt.ask("\nPress Enter to return to main menu", default="")
 
 
 def export_cbom(target_directory: str, output_path: str):
@@ -314,10 +344,13 @@ def export_cbom(target_directory: str, output_path: str):
         blast_alerts=blast_alerts,
     )
 
+    json_str = json.dumps(cbom_doc, indent=2)
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(cbom_doc, f, indent=2)
+        f.write(json_str)
 
+    lines_copied = copy_to_clipboard(json_str)
     console.print(f"[bold green]✓ CycloneDX 1.6 CBOM successfully exported to:[/] [yellow]{output_path}[/yellow]")
+    render_copied_hud(console, lines_copied, label="exported CBOM JSON auto-copied")
 
 
 def execute_scan(
@@ -449,6 +482,14 @@ def execute_scan(
         f"Blast Radius Alerts: [bold yellow]{len(blast_alerts)}[/] | "
         f"Crypto-Agility Index: [bold green]{agility_score}/100[/]"
     )
+
+    summary_text = "\n".join([
+        f"File: {Path(r.finding.file_path).name} | Line: {r.finding.line_number} | Algo: {r.finding.algorithm} | Risk: {r.risk_level} | Target PQC: {r.target_pqc}"
+        for r in risk_results
+    ])
+    if summary_text:
+        lines_copied = copy_to_clipboard(summary_text)
+        render_copied_hud(console, lines_copied, label="findings summary auto-copied")
 
     set_scan_data(
         target_dir=str(target_path),
