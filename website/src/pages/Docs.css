@@ -2,11 +2,12 @@
    Docs Page Scoped Typography & Modern SaaS Theme
    Style inspired by Beast Insights:
    - Font: Plus Jakarta Sans / Inter (modern geometric grotesque)
-   - Medium & spacious font sizing with generous line-height and letter-spacing
+   - Expanded sidebar width (360px) starting right from top
+   - Larger font size for steps with number badges & subtitles
+   - Natural sidebar height as per need (clean fit-content)
+   - Screen-height min-height for short content, expanding content-wise
+   - Previous & Next bottom navigation controls
    - Restrained 1-2 color palette suited to the dark navy background
-   - Redesigned full-height extended sidebar with categorized navigation
-   - Modern blue gradient copy button with smooth glow
-   - Expanded container width for a spacious, modern documentation feel
    - Strictly scoped to .docs-page-container so other pages are unaffected
    ───────────────────────────────────────────────────────────────────────── */
 
@@ -55,51 +56,52 @@
 
 /* ─── Expanded Documentation Container Width ─── */
 .docs-page-container .container {
-  max-width: 1540px !important;
+  max-width: 1560px !important;
   width: 100% !important;
   padding: 0 3rem !important;
 }
 
 .docs-page-container .docs-layout {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr) !important;
-  gap: 4rem !important;
-  align-items: stretch !important;
+  grid-template-columns: 360px minmax(0, 1fr) !important;
+  gap: 3.5rem !important;
+  align-items: start !important;
 }
 
-.docs-page-container .docs-content {
-  min-width: 0;
-  max-width: 1100px;
-}
-
-/* ─── Full Page Height Sidebar ─── */
+/* ─── Redesigned Sidebar: Expanded Width, Larger Step Font, Fit-Content Height ─── */
 .docs-page-container .docs-sidebar {
-  position: relative !important;
-  height: 100% !important;
-  min-height: 100% !important;
+  position: sticky !important;
+  top: 88px !important;
+  height: auto !important;
+  min-height: fit-content !important;
+  max-height: calc(100vh - 105px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   background: var(--docs-card-bg);
   border: 1px solid rgba(56, 189, 248, 0.16);
   border-radius: 16px !important;
+  padding: 1.35rem 1.15rem;
   backdrop-filter: blur(18px);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   z-index: 10;
 }
 
-.docs-page-container .docs-sidebar-inner {
-  position: sticky !important;
-  top: 96px !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.35rem 1.15rem;
-  max-height: calc(100vh - 120px);
+/* Slim scrollbar for sidebar if content overflows */
+.docs-page-container .docs-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.docs-page-container .docs-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.2);
+  border-radius: 4px !important;
 }
 
 .docs-page-container .docs-sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.9rem;
+  padding-bottom: 0.95rem;
   border-bottom: 1px solid var(--docs-border);
   margin-bottom: 0.85rem;
 }
@@ -107,90 +109,134 @@
 .docs-page-container .docs-sidebar-title-row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
 }
 
 .docs-page-container .docs-sidebar-tag {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--docs-text-primary);
 }
 
-.docs-page-container .docs-sidebar-version {
-  font-size: 0.68rem;
+.docs-page-container .docs-sidebar-step-count {
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.15rem 0.5rem;
+  padding: 0.18rem 0.55rem;
   border-radius: 9999px !important;
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.25);
   color: var(--docs-accent);
 }
 
-.docs-page-container .docs-sidebar-scrollable {
-  flex: 1;
-  overflow-y: auto;
-  padding-right: 0.35rem;
-  margin-right: -0.35rem;
+/* ─── Sidebar Step Items (Larger Font Size) ─── */
+.docs-page-container .docs-sidebar-steps {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.45rem;
+  margin: 0.5rem 0;
 }
 
-/* Sleek custom scrollbar for sidebar */
-.docs-page-container .docs-sidebar-scrollable::-webkit-scrollbar {
-  width: 4px;
-}
-.docs-page-container .docs-sidebar-scrollable::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.2);
-  border-radius: 4px !important;
-}
-
-.docs-page-container .docs-nav-group-title {
-  display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--docs-text-dim);
-  margin-bottom: 0.4rem;
-  padding-left: 0.75rem;
-}
-
-.docs-page-container .docs-nav-group nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.docs-page-container .docs-sidebar nav a {
+.docs-page-container .docs-step-nav-btn {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--docs-text-muted);
-  padding: 0.6rem 0.85rem;
-  border-radius: 8px !important;
-  text-decoration: none;
-  border: none;
+  gap: 0.85rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 10px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--docs-text-muted);
 }
 
-.docs-page-container .docs-sidebar nav a:hover {
+.docs-page-container .docs-step-nav-btn:hover {
+  background: rgba(56, 189, 248, 0.06);
+  border-color: rgba(56, 189, 248, 0.2);
   color: var(--docs-text-primary);
-  background: var(--docs-accent-subtle);
   transform: translateX(3px);
 }
 
-.docs-page-container .docs-sidebar nav a:active,
-.docs-page-container .docs-sidebar nav a.active {
-  color: var(--docs-accent);
-  background: var(--docs-accent-glow);
-  font-weight: 600;
+.docs-page-container .docs-step-nav-btn.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
 }
 
+.docs-page-container .docs-step-nav-btn.completed .docs-step-number-badge {
+  background: rgba(16, 185, 129, 0.18);
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.docs-page-container .docs-step-number-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px !important;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--docs-accent);
+  font-family: var(--docs-code-font) !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.docs-page-container .docs-step-nav-btn.active .docs-step-number-badge {
+  background: var(--docs-accent);
+  color: #04070d;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.docs-page-container .docs-step-text-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-page-container .docs-step-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.docs-page-container .docs-step-subtitle {
+  font-size: 0.74rem;
+  color: var(--docs-text-muted);
+  line-height: 1.35;
+  margin-top: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docs-page-container .docs-step-chevron {
+  color: var(--docs-text-dim);
+  opacity: 0.5;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.docs-page-container .docs-step-nav-btn:hover .docs-step-chevron,
+.docs-page-container .docs-step-nav-btn.active .docs-step-chevron {
+  color: var(--docs-accent);
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Sidebar Footer Card */
 .docs-page-container .docs-sidebar-footer {
   margin-top: 1rem;
   padding-top: 0.9rem;
@@ -240,40 +286,49 @@
   transform: translateY(-1px);
 }
 
-/* ─── Hero Section at top of Docs Content ─── */
+/* ─── Documentation Content Area (Screen-Height Minimum & Flexible Expansion) ─── */
+.docs-page-container .docs-content {
+  min-width: 0;
+  max-width: 1080px;
+  min-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.docs-page-container .docs-content-body {
+  flex: 1;
+}
+
+/* ─── Hero Header for Current Step (Badges Removed) ─── */
 .docs-page-container .docs-hero {
-  margin-bottom: 3.5rem;
-  padding-bottom: 2.25rem;
+  margin-bottom: 2.75rem;
+  padding-bottom: 1.75rem;
   border-bottom: 1px solid var(--docs-border);
 }
 
-.docs-page-container .docs-badge-row {
+.docs-page-container .docs-step-indicator {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.85rem;
 }
 
-.docs-page-container .docs-pill-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.75rem;
+.docs-page-container .docs-indicator-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
   border-radius: 9999px !important;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
   color: var(--docs-accent);
 }
 
-.docs-page-container .docs-pill-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50% !important;
-  background: var(--docs-status);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+.docs-page-container .docs-indicator-category {
+  font-size: 0.82rem;
+  color: var(--docs-text-muted);
 }
 
 .docs-page-container .docs-main-title {
@@ -282,7 +337,7 @@
   letter-spacing: -0.03em;
   line-height: 1.25;
   color: var(--docs-text-primary);
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .docs-page-container .docs-main-title .docs-title-muted {
@@ -291,8 +346,8 @@
 }
 
 .docs-page-container .docs-main-subtitle {
-  font-size: 1.075rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.65;
   color: var(--docs-text-muted);
   max-width: 860px;
   margin-bottom: 0;
@@ -300,19 +355,18 @@
 
 /* ─── Section Headings (Medium & Spacious) ─── */
 .docs-page-container .docs-content h2 {
-  font-size: 1.75rem;
+  font-size: 1.65rem;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.35;
   color: var(--docs-text-primary);
-  margin-top: 3.5rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
+  margin-top: 2rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--docs-border);
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  scroll-margin-top: 110px;
 }
 
 .docs-page-container .docs-content h2:first-of-type {
@@ -325,9 +379,8 @@
   letter-spacing: -0.015em;
   line-height: 1.4;
   color: var(--docs-text-heading);
-  margin-top: 2.25rem;
+  margin-top: 2rem;
   margin-bottom: 0.85rem;
-  scroll-margin-top: 110px;
 }
 
 /* ─── Paragraphs & Spacing ─── */
@@ -335,7 +388,7 @@
   font-size: 1rem;
   line-height: 1.75;
   color: var(--docs-text-body);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
   letter-spacing: -0.005em;
 }
 
@@ -510,6 +563,88 @@
   background: var(--docs-accent-subtle);
 }
 
+/* ─── Bottom Navigation: Previous & Next Controls ─── */
+.docs-page-container .docs-step-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--docs-border);
+}
+
+.docs-page-container .pagination-empty-slot {
+  flex: 1;
+}
+
+.docs-page-container .docs-pagination-btn {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1.1rem 1.5rem;
+  border-radius: 12px !important;
+  background: rgba(12, 18, 32, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  min-width: 260px;
+}
+
+.docs-page-container .docs-pagination-btn.next {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.docs-page-container .docs-pagination-btn:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.2);
+  transform: translateY(-2px);
+}
+
+.docs-page-container .pagination-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--docs-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.docs-page-container .docs-pagination-btn:hover .pagination-icon-box {
+  background: var(--docs-accent);
+  color: #04070d;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.docs-page-container .pagination-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-page-container .pagination-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--docs-text-muted);
+}
+
+.docs-page-container .pagination-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 0.15rem;
+}
+
 /* ─── Responsive Adjustments ─── */
 @media (max-width: 1100px) {
   .docs-page-container .container {
@@ -517,7 +652,7 @@
   }
   
   .docs-page-container .docs-layout {
-    grid-template-columns: 240px minmax(0, 1fr) !important;
+    grid-template-columns: 300px minmax(0, 1fr) !important;
     gap: 2.5rem !important;
   }
 }
@@ -529,13 +664,22 @@
   }
   
   .docs-page-container .docs-sidebar {
-    position: static;
-    top: auto;
-    height: auto;
-    max-height: none;
+    position: static !important;
+    top: auto !important;
+    max-height: none !important;
   }
   
   .docs-page-container .docs-main-title {
     font-size: 1.85rem;
+  }
+
+  .docs-page-container .docs-step-pagination {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .docs-page-container .docs-pagination-btn {
+    width: 100%;
+    min-width: unset;
   }
 }
