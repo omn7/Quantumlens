@@ -419,7 +419,15 @@ def execute_scan(
         # Stage 4: 5-Area Architectural Audit
         t4 = progress.add_task("[cyan]Auditing 5-Area PQC Architectural Blast-Radius...", total=5)
         blast_engine = BlastRadiusEngine()
-        blast_alerts = blast_engine.audit_directory(str(target_path))
+
+        def blast_progress_cb(area_id: int, area_name: str):
+            progress.update(
+                t4,
+                completed=area_id,
+                description=f"[cyan]Blast-Radius Audit ({area_id}/5): [yellow]{area_name}[/yellow]"
+            )
+
+        blast_alerts = blast_engine.audit_directory(str(target_path), progress_callback=blast_progress_cb)
         progress.update(t4, completed=5, description=f"[bold green]✓ 5-Area Architectural Audit Complete ({len(blast_alerts)} alert blueprints generated)[/bold green]")
 
         # Stage 5: Mosca Theorem & Risk Engine

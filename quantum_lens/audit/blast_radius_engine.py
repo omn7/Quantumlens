@@ -5,7 +5,7 @@ Evaluates database storage, web tokens, network connections, code architecture, 
 import os
 import re
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Callable
 
 from quantum_lens.config import (
     SQL_SIG_MIN_BYTES,
@@ -65,32 +65,46 @@ class BlastRadiusAlert:
 class BlastRadiusEngine:
     """Audits target codebase for non-encryption PQC migration blast-radius failures."""
 
-    def audit_directory(self, target_dir: str) -> List[BlastRadiusAlert]:
-        """Runs all 5 blast-radius audit checks against target directory."""
+    def audit_directory(
+        self,
+        target_dir: str,
+        progress_callback: Optional[Callable[[int, str], None]] = None,
+    ) -> List[BlastRadiusAlert]:
+        """Runs all 5 blast-radius audit checks against target directory with live progress updates."""
         alerts: List[BlastRadiusAlert] = []
         target_path = Path(target_dir).resolve()
 
         if not target_path.exists():
             return alerts
 
-        for root, _, files in os.walk(target_path):
+        areas = [
+            (1, "Database Storage (Parking Spot Problem)", self._audit_area_1_database),
+            (2, "Web Tokens & Cookies (Postal Weight Limit)", self._audit_area_2_web_tokens),
+            (3, "Network Connections (Mail Delivery)", self._audit_area_3_network),
+            (4, "Code Architecture (Envelopes vs Secret Safes)", self._audit_area_4_code_architecture),
+            (5, "Edge Devices & Hardware (Microcontrollers)", self._audit_area_5_edge_devices),
+        ]
+
+        files_data: List[tuple] = []
+        for root, dirs, files in os.walk(target_path):
+            dirs[:] = [
+                d for d in dirs
+                if not d.startswith(".") and d not in ("node_modules", "__pycache__", "venv", ".venv", "build", "dist")
+            ]
             for file_name in files:
                 full_path = Path(root) / file_name
-                
                 try:
                     with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
                         lines = f.readlines()
+                    files_data.append((str(full_path), lines, "".join(lines)))
                 except Exception:
                     continue
 
-                content = "".join(lines)
-                rel_path = str(full_path)
-
-                alerts.extend(self._audit_area_1_database(rel_path, lines, content))
-                alerts.extend(self._audit_area_2_web_tokens(rel_path, lines, content))
-                alerts.extend(self._audit_area_3_network(rel_path, lines, content))
-                alerts.extend(self._audit_area_4_code_architecture(rel_path, lines, content))
-                alerts.extend(self._audit_area_5_edge_devices(rel_path, lines, content))
+        for area_id, area_name, audit_fn in areas:
+            if progress_callback:
+                progress_callback(area_id, area_name)
+            for rel_path, lines, content in files_data:
+                alerts.extend(audit_fn(rel_path, lines, content))
 
         return alerts
 
