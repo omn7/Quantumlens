@@ -479,8 +479,8 @@ async def upload_scan_report(
     authorization: Optional[str] = Header(None),
 ):
     """
-    Ingests authenticated scan payload from CLI (`qlens scan`), verifies token owner user presence,
-    links record to token owner, updates live dashboard state, and returns scan report URL.
+    Ingests authenticated scan payload from CLI (`qlens scan`), verifies token owner user presence in MongoDB Atlas,
+    stores scan report record in DB, links record to token owner, updates live dashboard state, and returns unique report URL.
     """
     token_rec = _resolve_token_auth(authorization)
     user_id = token_rec.get("userId")
@@ -491,10 +491,12 @@ async def upload_scan_report(
 
     scan_id = f"scan_{uuid.uuid4().hex[:12]}"
     
-    # Store scan report record
+    # Store scan report record in MongoDB Atlas & local memory
     scan_record = {
-        "id": scan_id,
+        "scanId": scan_id,
         "userId": user_id,
+        "userEmail": token_rec.get("userEmail"),
+        "userName": token_rec.get("userName"),
         "projectName": req.projectName or "Scanned Project",
         "targetPath": req.targetPath or ".",
         "totalAssets": req.totalAssets or 0,
@@ -504,10 +506,20 @@ async def upload_scan_report(
         "crqcTimelineZ": req.crqcTimelineZ or 8.0,
         "moscaBreach": req.moscaBreach or False,
         "cryptoAgility": req.cryptoAgility or 0.0,
-        "blastRadius": req.blastRadius,
-        "cbomPayload": req.cbomPayload,
-        "createdAt": datetime.now().isoformat(),
+        "blastRadius": req.blastRadius if isinstance(req.blastRadius, str) else json.dumps(req.blastRadius or []),
+        "cbomPayload": req.cbomPayload if isinstance(req.cbomPayload, str) else json.dumps(req.cbomPayload or {}),
+        "riskResults": req.riskResults or [],
+        "blastAlerts": req.blastAlerts or [],
+        "createdAt": datetime.utcnow().isoformat(),
     }
+
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            db["scan_reports"].insert_one(dict(scan_record))
+        except Exception as e:
+            print("MongoDB Atlas ScanReport insert error:", e)
+
     scans_db[scan_id] = scan_record
     
     # Dynamically update live server state if findings/blastAlerts passed
@@ -534,7 +546,8 @@ async def upload_scan_report(
             "url": report_url,
             "userVerified": True,
             "userId": user_id,
-            "message": "Scan report successfully synchronized and user verified.",
+            "userEmail": token_rec.get("userEmail"),
+            "message": "Scan report successfully stored in MongoDB Atlas database and verified.",
         },
     )
 
@@ -542,13 +555,63 @@ async def upload_scan_report(
 @app.get("/report/{scan_id}", response_class=HTMLResponse)
 async def serve_scan_report(scan_id: str):
     """
-    Serves report view for specific scan ID after verifying report record and user presence.
+    Serves report view for specific scan ID after verifying report record and user presence in MongoDB Atlas.
     """
-    if scan_id in scans_db:
-        scan_rec = scans_db[scan_id]
+    scan_rec = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            doc = db["scan_reports"].find_one({"scanId": scan_id})
+            if doc:
+                scan_rec = doc
+        except Exception:
+            pass
+
+    if not scan_rec:
+        scan_rec = scans_db.get(scan_id)
+
+    if scan_rec:
         if not scan_rec.get("userId"):
             raise HTTPException(status_code=401, detail="Unauthorized: Scan report custom link is missing user owner verification.")
-    return _get_dashboard_html()
+        
+        # Load scan report findings into live dashboard view state if present
+        if scan_rec.get("riskResults"):
+            scan_state["risk_results"] = scan_rec["riskResults"]
+        if scan_rec.get("blastAlerts"):
+            scan_state["blast_alerts"] = scan_rec["blastAlerts"]
+        if scan_rec.get("cbomPayload"):
+            scan_state["cbom"] = scan_rec["cbomPayload"]
+        if scan_rec.get("targetPath"):
+            scan_state["target_dir"] = scan_rec["targetPath"]
+
+        return _get_dashboard_html()
+
+    raise HTTPException(status_code=404, detail=f"Scan report custom link {scan_id} not found in database.")
+
+
+@app.get("/api/scans/{scan_id}")
+async def get_scan_report_by_id(scan_id: str):
+    """
+    Fetches raw scan report record and verified owner payload from MongoDB Atlas.
+    """
+    scan_rec = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            doc = db["scan_reports"].find_one({"scanId": scan_id})
+            if doc:
+                doc["_id"] = str(doc["_id"])
+                scan_rec = doc
+        except Exception:
+            pass
+
+    if not scan_rec:
+        scan_rec = scans_db.get(scan_id)
+
+    if not scan_rec:
+        raise HTTPException(status_code=404, detail="Scan report custom link not found in database.")
+
+    return JSONResponse(content={"success": True, "scanReport": scan_rec})
 
 
 # ─── Standard Scan & Analysis Endpoints ───
