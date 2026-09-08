@@ -33,45 +33,29 @@ const tooltipStyle = {
   fontFamily: 'Inter, sans-serif',
 }
 
-// Rich Default Fallback Data (Ensures UI frame is 100% active, interactive, and never shows offline error screens)
-const DEFAULT_SCAN_DATA = {
+// Clean User-Scoped Scan Data (No dummy or fake sample entries)
+const EMPTY_SCAN_DATA = {
   kpi: {
-    total_crypto_assets: 48,
-    hndl_critical_count: 14,
-    blast_alert_count: 8,
-    agility_score: 42,
+    total_crypto_assets: 0,
+    hndl_critical_count: 0,
+    blast_alert_count: 0,
+    agility_score: 100,
   },
   parameters: {
     shelf_life_x: 10.0,
     migration_time_y: 5.0,
     crqc_timeline_z: 8.0,
   },
-  risk_results: [
-    { file_path: 'backend/auth/jwt_service.py', line_number: 42, algorithm: 'RSA-2048', primitive_class: 'ASYMMETRIC', sum_xy: 15, risk_level: 'CRITICAL HNDL', is_hndl_threat: true, is_quantum_safe: false, target_pqc: 'NIST ML-DSA-65 (FIPS 204)' },
-    { file_path: 'crypto/tls_config.go', line_number: 108, algorithm: 'ECDHE-P256', primitive_class: 'KEY_EXCHANGE', sum_xy: 15, risk_level: 'CRITICAL HNDL', is_hndl_threat: true, is_quantum_safe: false, target_pqc: 'NIST ML-KEM-768 (FIPS 203)' },
-    { file_path: 'db/schema/users_table.sql', line_number: 89, algorithm: 'AES-128-ECB', primitive_class: 'SYMMETRIC', sum_xy: 15, risk_level: 'HIGH RISK', is_hndl_threat: false, is_quantum_safe: false, target_pqc: 'AES-256-GCM' },
-    { file_path: 'api/middleware/session.js', line_number: 14, algorithm: 'SHA-1', primitive_class: 'HASH', sum_xy: 15, risk_level: 'HIGH RISK', is_hndl_threat: false, is_quantum_safe: false, target_pqc: 'SHA3-256 / BLAKE3' },
-    { file_path: 'services/vault_client.py', line_number: 67, algorithm: 'ML-KEM-768', primitive_class: 'KEY_EXCHANGE', sum_xy: 15, risk_level: 'QUANTUM SAFE', is_hndl_threat: false, is_quantum_safe: true, target_pqc: 'NIST ML-KEM-768 (Native)' },
-    { file_path: 'microservices/auth_proxy.c', line_number: 210, algorithm: 'RSA-4096', primitive_class: 'ASYMMETRIC', sum_xy: 15, risk_level: 'CRITICAL HNDL', is_hndl_threat: true, is_quantum_safe: false, target_pqc: 'NIST ML-DSA-87 (FIPS 204)' },
-    { file_path: 'frontend/utils/cookie_auth.ts', line_number: 55, algorithm: 'ECDSA-P384', primitive_class: 'SIGNATURE', sum_xy: 15, risk_level: 'CRITICAL HNDL', is_hndl_threat: true, is_quantum_safe: false, target_pqc: 'NIST SLH-DSA-128s (FIPS 205)' },
-    { file_path: 'payments/stripe_webhook.py', line_number: 31, algorithm: 'HMAC-SHA256', primitive_class: 'MAC', sum_xy: 15, risk_level: 'QUANTUM SAFE', is_hndl_threat: false, is_quantum_safe: true, target_pqc: 'HMAC-SHA256 (Compliant)' },
-  ],
-  blast_alerts: [
-    { area_id: 1, area_name: 'Database Storage', title: 'VARCHAR(255) Column Limit Exceeded', title_short: 'Column Overflow', remediation_guidance: 'ML-DSA public keys and signatures require ~2,420 bytes. Upgrade DB column schema from VARCHAR(255) to TEXT or VARBINARY(4096).' },
-    { area_id: 2, area_name: 'Web Tokens & Cookies', title: 'Browser Cookie 4 KB Header Limit Inflation', title_short: 'Cookie Inflation', remediation_guidance: 'Embedding ML-DSA asymmetric signatures inside HTTP authorization cookies exceeds the 4,096-byte browser cookie storage ceiling.' },
-    { area_id: 3, area_name: 'Network Protocols', title: 'Ethernet MTU 1,500-Byte IP Fragmentation', title_short: 'MTU Fragmentation', remediation_guidance: 'Post-quantum TLS handshakes with ML-KEM/ML-DSA cert chains (~5 KB) fragment across standard 1,500-byte Ethernet MTUs.' },
-    { area_id: 4, area_name: 'Code Architecture', title: 'Direct Payload Encryption Incompatibility', title_short: 'KEM Architecture', remediation_guidance: 'ML-KEM is strictly a Key Encapsulation Mechanism and cannot encrypt data payloads directly like RSA. Wrap with AES-256-GCM DEM.' },
-    { area_id: 5, area_name: 'Edge Devices', title: 'Microcontroller Stack Memory Exhaustion', title_short: 'MCU RAM Limits', remediation_guidance: 'ML-DSA signature verification requires 30–60 KB active RAM. This exceeds the total 32 KB SRAM capacity of embedded MCUs.' },
-  ],
+  risk_results: [],
+  blast_alerts: [],
   cbom: {
     bomFormat: 'CycloneDX',
     specVersion: '1.6',
-    serialNumber: 'urn:uuid:8e4f1a23-4567-4890-abcd-1234567890ef',
+    serialNumber: 'urn:uuid:quantumlens-cbom-empty',
     version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
-      tools: [{ vendor: 'CyberPunk Team', name: 'QuantumLens Engine', version: '1.6.0' }],
-      component: { name: 'quantum-lens-scan-target', type: 'application' }
+      tools: [{ vendor: '88startech PQC', name: 'QuantumLens Engine', version: '1.6.0' }],
     }
   }
 }
@@ -118,7 +102,7 @@ function InfoTooltip({ text }) {
 }
 
 export default function Dashboard() {
-  const [data, setData] = useState(DEFAULT_SCAN_DATA)
+  const [data, setData] = useState(EMPTY_SCAN_DATA)
   const [isLiveServerConnected, setIsLiveServerConnected] = useState(false)
   const [isGitHubConnected, setIsGitHubConnected] = useState(true)
   const [githubRepo, setGithubRepo] = useState('quantumlens/quantumlens')
@@ -127,6 +111,16 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('charts')
   const [copiedNotification, setCopiedNotification] = useState('')
   
+  // Authenticated User Session
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("qlens_user_session") || localStorage.getItem("qlens_user")
+      return saved ? JSON.parse(saved) : null
+    } catch (e) {
+      return null
+    }
+  })
+
   // Scan History & Reports state
   const [historyScans, setHistoryScans] = useState([])
   const [isLoadingHistory, setIsLoadingHistory] = useState(false)
@@ -142,14 +136,18 @@ export default function Dashboard() {
   const [isGeneratingPatch, setIsGeneratingPatch] = useState(false)
   const [generatedPatch, setGeneratedPatch] = useState(null)
 
-  // Auto-connect to local python server (http://127.0.0.1:8000)
+  // Auto-connect to local python server (http://127.0.0.1:8000) with X-User-Email
   useEffect(() => {
     async function checkServer() {
       try {
-        const res = await fetch(`${API_BASE}/api/scan-results`, { signal: AbortSignal.timeout(2000) })
+        const headers = {}
+        if (currentUser?.email) {
+          headers['X-User-Email'] = currentUser.email
+        }
+        const res = await fetch(`${API_BASE}/api/scan-results`, { headers, signal: AbortSignal.timeout(2000) })
         if (res.ok) {
           const json = await res.json()
-          if (json && json.risk_results) {
+          if (json) {
             setData(json)
             setIsLiveServerConnected(true)
             if (json.parameters) {
@@ -160,24 +158,27 @@ export default function Dashboard() {
           }
         }
       } catch (e) {
-        // Smooth silent fallback to active UI frame with default data
         setIsLiveServerConnected(false)
       }
     }
     checkServer()
-  }, [])
+  }, [currentUser])
 
-  // Fetch scan history when history tab is activated
+  // Fetch scan history strictly scoped to user account email
   useEffect(() => {
     if (activeTab === 'history') {
       fetchScanHistory()
     }
-  }, [activeTab])
+  }, [activeTab, currentUser])
 
   const fetchScanHistory = async () => {
     setIsLoadingHistory(true)
     try {
-      const res = await fetch(`${API_BASE}/api/scans`)
+      const headers = {}
+      if (currentUser?.email) {
+        headers['X-User-Email'] = currentUser.email
+      }
+      const res = await fetch(`${API_BASE}/api/scans`, { headers })
       if (res.ok) {
         const json = await res.json()
         if (json && json.scans) {
@@ -578,11 +579,11 @@ export default function Dashboard() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
               <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem', color: '#ffffff' }}>
-                OM
+                {currentUser?.name ? currentUser.name.slice(0, 2).toUpperCase() : (currentUser?.email ? currentUser.email.slice(0, 2).toUpperCase() : 'QL')}
               </div>
               <div>
-                <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#ffffff' }}>Om</div>
-                <div style={{ fontSize: '0.68rem', color: '#64748b' }}>QuantumLens Admin</div>
+                <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#ffffff' }}>{currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : 'Guest User')}</div>
+                <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{currentUser?.email || 'Unauthenticated'}</div>
               </div>
             </div>
             <Sliders size={15} style={{ color: '#64748b', cursor: 'pointer' }} />

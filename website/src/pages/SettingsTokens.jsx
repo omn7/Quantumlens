@@ -60,7 +60,9 @@ export default function SettingsTokens() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/tokens");
+      const res = await fetch("/api/tokens", {
+        headers: { "X-User-Email": currentUser.email || "" }
+      });
       if (!res.ok) {
         setTokens([]);
         setLoading(false);
