@@ -47,12 +47,13 @@ cli_app = typer.Typer(
 console = Console(highlight=False)
 
 
-@cli_app.callback()
-def main_callback():
+@cli_app.callback(invoke_without_command=True)
+def main_callback(ctx: typer.Context):
     """
     Enterprise Cryptographic Discovery & Analysis Tool (ECDAT)
     """
-    pass
+    if ctx.invoked_subcommand is None:
+        ctx.invoke(scan, target_directory=".", shelf_life=DEFAULT_SHELF_LIFE_X, migration_time=DEFAULT_MIGRATION_TIME_Y, crqc_timeline=DEFAULT_CRQC_TIMELINE_Z, port=DEFAULT_PORT, host=DEFAULT_HOST, no_server=False)
 
 
 def start_server_in_background(host: str, port: int):
@@ -68,7 +69,7 @@ def start_server_in_background(host: str, port: int):
 @cli_app.command()
 def scan(
     target_directory: str = typer.Argument(
-        ..., help="Path to project or codebase target directory to scan"
+        ".", help="Path to project or codebase target directory to scan (defaults to current directory)"
     ),
     shelf_life: float = typer.Option(
         DEFAULT_SHELF_LIFE_X,
