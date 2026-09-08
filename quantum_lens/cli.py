@@ -237,7 +237,7 @@ def interactive_menu():
         console.print("  [bold green][7][/bold green] [bold white]Update QuantumLens to Latest Version[/bold white]")
         console.print("  [bold red][8][/bold red] [bold white]Exit[/bold white]\n")
 
-        choice = Prompt.ask("Enter option number [1-8]", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
+        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1", show_choices=False)
 
         if choice == "1":
             console.clear()
