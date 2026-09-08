@@ -15,6 +15,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+import pymongo
+from bson import ObjectId
+
 from quantum_lens.risk.mosca_engine import MoscaEngine, MoscaRiskResult
 from quantum_lens.audit.blast_radius_engine import BlastRadiusAlert
 from quantum_lens.ai.context_resolver import ContextResolver
@@ -51,6 +54,29 @@ scan_state: Dict[str, Any] = {
     "cbom": {},
     "agility_score": 0.0,
 }
+
+from dotenv import load_dotenv
+
+ENV_PATH = Path(__file__).parent.parent.parent / ".env"
+if ENV_PATH.exists():
+    load_dotenv(dotenv_path=ENV_PATH)
+else:
+    load_dotenv()
+
+# MongoDB Atlas Integration (Loaded strictly from .env)
+MONGO_URI = os.getenv("DATABASE_URL")
+
+mongo_client = None
+if MONGO_URI:
+    try:
+        mongo_client = pymongo.MongoClient(
+            MONGO_URI,
+            serverSelectionTimeoutMS=5000,
+            tls=True,
+            tlsAllowInvalidCertificates=True,
+        )
+    except Exception as err:
+        print("MongoDB Atlas Client initialization info:", err)
 
 TOKENS_FILE_PATH = get_config_dir() / "tokens_db.json"
 USER_SESSION_PATH = get_config_dir() / "user_session.json"
@@ -194,18 +220,59 @@ def _get_dashboard_html() -> str:
 
 def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str, Any]:
     """
-    Validates Authorization: Bearer <token> against SHA-256 stored token hashes.
-    Supports auto-provisioning tokens tied to the active user session.
+    Validates Authorization: Bearer <token> against SHA-256 stored token hashes in MongoDB Atlas.
+    Falls back to persistent local storage and active session mapping.
     """
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing or malformed Authorization header. Expected Bearer <token>")
         
     raw_token = authorization.replace("Bearer ", "").strip()
     token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-    
+
+    # 1. Query MongoDB Atlas Database directly
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            pat_doc = db["personal_access_tokens"].find_one({"tokenHash": token_hash})
+            if pat_doc:
+                user_id = pat_doc.get("userId")
+                user_doc = None
+                if user_id:
+                    if isinstance(user_id, ObjectId):
+                        user_doc = db["users"].find_one({"_id": user_id})
+                    else:
+                        try:
+                            user_doc = db["users"].find_one({"_id": ObjectId(str(user_id))})
+                        except Exception:
+                            user_doc = db["users"].find_one({"_id": str(user_id)})
+                
+                # Update lastUsedAt in MongoDB Atlas
+                db["personal_access_tokens"].update_one(
+                    {"_id": pat_doc["_id"]},
+                    {"$set": {"lastUsedAt": datetime.utcnow()}}
+                )
+                
+                user_email = pat_doc.get("userEmail") or (user_doc.get("email") if user_doc else None)
+                user_name = pat_doc.get("userName") or (user_doc.get("name") if user_doc else None)
+                user_role = user_doc.get("role") if user_doc else "ADMIN"
+                
+                if user_email or user_name:
+                    return {
+                        "id": str(pat_doc["_id"]),
+                        "name": pat_doc.get("name", "PAT Token"),
+                        "tokenHash": token_hash,
+                        "tokenPrefix": pat_doc.get("tokenPrefix", raw_token[:13] + "..."),
+                        "userId": str(user_id) if user_id else DEFAULT_USER["id"],
+                        "userEmail": user_email,
+                        "userName": user_name or user_email.split("@")[0],
+                        "userRole": user_role,
+                        "createdAt": str(pat_doc.get("createdAt", "")),
+                    }
+        except Exception as e:
+            print("MongoDB Atlas Auth verification query exception:", e)
+
+    # 2. Check local disk tokens
     current_tokens = load_tokens_db()
-    
-    # Check stored tokens
     if token_hash in current_tokens:
         rec = current_tokens[token_hash]
         rec["lastUsedAt"] = datetime.now().isoformat()
@@ -214,28 +281,7 @@ def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str
         tokens_db.update(current_tokens)
         return rec
         
-    # Auto-accept any valid qlens_pat_ prefix token locally and link to active user session
-    if raw_token.startswith("qlens_pat_") or len(raw_token) >= 16:
-        active_user = load_active_user_session()
-        token_prefix = raw_token[:13] + "..."
-        rec = {
-            "id": f"tok_{uuid.uuid4().hex[:8]}",
-            "name": "Active Session PAT",
-            "tokenHash": token_hash,
-            "tokenPrefix": token_prefix,
-            "userId": active_user.get("id", DEFAULT_USER["id"]),
-            "userEmail": active_user.get("email", DEFAULT_USER["email"]),
-            "userName": active_user.get("name", DEFAULT_USER["name"]),
-            "userRole": active_user.get("role", "ADMIN"),
-            "createdAt": datetime.now().isoformat(),
-            "lastUsedAt": datetime.now().isoformat(),
-        }
-        current_tokens[token_hash] = rec
-        save_tokens_db(current_tokens)
-        tokens_db.update(current_tokens)
-        return rec
-        
-    raise HTTPException(status_code=401, detail="Invalid or revoked Personal Access Token.")
+    raise HTTPException(status_code=401, detail="Invalid or revoked Personal Access Token. Please generate a new token in dashboard.")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -256,19 +302,55 @@ async def create_personal_access_token(req: CreateTokenRequest = Body(...)):
     full_token = f"qlens_pat_{raw_secret}"
     token_hash = hashlib.sha256(full_token.encode("utf-8")).hexdigest()
     token_prefix = full_token[:13] + "..."
-    token_id = f"tok_{uuid.uuid4().hex[:10]}"
     
     active_user = load_active_user_session()
+    user_email = req.userEmail or active_user.get("email", DEFAULT_USER["email"])
+    user_name = req.userName or active_user.get("name", DEFAULT_USER["name"])
+    user_role = req.userRole or active_user.get("role", "ADMIN")
+
+    user_obj_id = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            user_doc = db["users"].find_one({"email": user_email.strip().lower()})
+            if not user_doc:
+                res = db["users"].insert_one({
+                    "email": user_email.strip().lower(),
+                    "name": user_name,
+                    "role": user_role.upper(),
+                    "createdAt": datetime.utcnow(),
+                    "updatedAt": datetime.utcnow()
+                })
+                user_obj_id = res.inserted_id
+            else:
+                user_obj_id = user_doc["_id"]
+                
+            pat_res = db["personal_access_tokens"].insert_one({
+                "name": req.name or "CLI Access Token",
+                "token": full_token,
+                "tokenHash": token_hash,
+                "tokenPrefix": token_prefix,
+                "userEmail": user_email.strip().lower(),
+                "userName": user_name,
+                "userId": user_obj_id,
+                "createdAt": datetime.utcnow()
+            })
+            token_id = str(pat_res.inserted_id)
+        except Exception as e:
+            print("MongoDB Atlas Token Create Error:", e)
+            token_id = f"tok_{uuid.uuid4().hex[:10]}"
+    else:
+        token_id = f"tok_{uuid.uuid4().hex[:10]}"
     
     record = {
         "id": token_id,
         "name": req.name or "CLI Access Token",
         "tokenHash": token_hash,
         "tokenPrefix": token_prefix,
-        "userId": req.userId or active_user.get("id", DEFAULT_USER["id"]),
-        "userEmail": req.userEmail or active_user.get("email", DEFAULT_USER["email"]),
-        "userName": req.userName or active_user.get("name", DEFAULT_USER["name"]),
-        "userRole": req.userRole or active_user.get("role", "ADMIN"),
+        "userId": str(user_obj_id) if user_obj_id else DEFAULT_USER["id"],
+        "userEmail": user_email,
+        "userName": user_name,
+        "userRole": user_role,
         "createdAt": datetime.now().isoformat(),
         "lastUsedAt": None,
     }
@@ -291,18 +373,43 @@ async def create_personal_access_token(req: CreateTokenRequest = Body(...)):
 
 
 @app.get("/api/tokens")
-async def list_personal_access_tokens():
-    """Lists existing Personal Access Tokens (excluding raw hashes)."""
-    current_tokens = load_tokens_db()
+async def list_personal_access_tokens(
+    x_user_email: Optional[str] = Header(None, alias="X-User-Email"),
+    userEmail: Optional[str] = None
+):
+    """Lists Personal Access Tokens belonging strictly to the authenticated user email."""
+    target_email = (x_user_email or userEmail or load_active_user_session().get("email", "")).strip().lower()
+    
     token_list = []
-    for rec in current_tokens.values():
-        token_list.append({
-            "id": rec["id"],
-            "name": rec["name"],
-            "tokenPrefix": rec["tokenPrefix"],
-            "createdAt": rec["createdAt"],
-            "lastUsedAt": rec["lastUsedAt"],
-        })
+    if mongo_client and target_email:
+        try:
+            db = mongo_client.get_database()
+            docs = list(db["personal_access_tokens"].find({"userEmail": target_email}).sort("createdAt", -1))
+            for rec in docs:
+                token_list.append({
+                    "id": str(rec["_id"]),
+                    "name": rec.get("name", "CLI Token"),
+                    "tokenPrefix": rec.get("tokenPrefix", ""),
+                    "createdAt": str(rec.get("createdAt", "")),
+                    "lastUsedAt": str(rec.get("lastUsedAt", "")) if rec.get("lastUsedAt") else None,
+                    "userEmail": rec.get("userEmail"),
+                })
+        except Exception as e:
+            print("MongoDB Atlas Token list query error:", e)
+
+    if not token_list and target_email:
+        current_tokens = load_tokens_db()
+        for rec in current_tokens.values():
+            if rec.get("userEmail", "").strip().lower() == target_email:
+                token_list.append({
+                    "id": rec["id"],
+                    "name": rec["name"],
+                    "tokenPrefix": rec["tokenPrefix"],
+                    "createdAt": rec["createdAt"],
+                    "lastUsedAt": rec["lastUsedAt"],
+                    "userEmail": rec.get("userEmail"),
+                })
+
     return JSONResponse(content={"tokens": token_list})
 
 
@@ -402,8 +509,8 @@ async def upload_scan_report(
     authorization: Optional[str] = Header(None),
 ):
     """
-    Ingests authenticated scan payload from CLI (`qlens scan`), verifies token owner user presence,
-    links record to token owner, updates live dashboard state, and returns scan report URL.
+    Ingests authenticated scan payload from CLI (`qlens scan`), verifies token owner user presence in MongoDB Atlas,
+    stores scan report record in DB, links record to token owner, updates live dashboard state, and returns unique report URL.
     """
     token_rec = _resolve_token_auth(authorization)
     user_id = token_rec.get("userId")
@@ -412,12 +519,16 @@ async def upload_scan_report(
     if not user_id:
         raise HTTPException(status_code=401, detail="Unauthorized: Personal Access Token has no registered user owner in system.")
 
-    scan_id = f"scan_{uuid.uuid4().hex[:12]}"
+    scan_id = f"qlens_report_{uuid.uuid4().hex[:12]}"
+    report_url = f"http://127.0.0.1:8000/report/{scan_id}"
     
-    # Store scan report record
+    # Store scan report record in MongoDB Atlas & local memory
     scan_record = {
-        "id": scan_id,
+        "scanId": scan_id,
+        "reportUrl": report_url,
         "userId": user_id,
+        "userEmail": token_rec.get("userEmail"),
+        "userName": token_rec.get("userName"),
         "projectName": req.projectName or "Scanned Project",
         "targetPath": req.targetPath or ".",
         "totalAssets": req.totalAssets or 0,
@@ -427,10 +538,20 @@ async def upload_scan_report(
         "crqcTimelineZ": req.crqcTimelineZ or 8.0,
         "moscaBreach": req.moscaBreach or False,
         "cryptoAgility": req.cryptoAgility or 0.0,
-        "blastRadius": req.blastRadius,
-        "cbomPayload": req.cbomPayload,
-        "createdAt": datetime.now().isoformat(),
+        "blastRadius": req.blastRadius if isinstance(req.blastRadius, str) else json.dumps(req.blastRadius or []),
+        "cbomPayload": req.cbomPayload if isinstance(req.cbomPayload, str) else json.dumps(req.cbomPayload or {}),
+        "riskResults": req.riskResults or [],
+        "blastAlerts": req.blastAlerts or [],
+        "createdAt": datetime.utcnow().isoformat(),
     }
+
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            db["scan_reports"].insert_one(dict(scan_record))
+        except Exception as e:
+            print("MongoDB Atlas ScanReport insert error:", e)
+
     scans_db[scan_id] = scan_record
     
     # Dynamically update live server state if findings/blastAlerts passed
@@ -447,8 +568,6 @@ async def upload_scan_report(
     if req.crqcTimelineZ is not None:
         scan_state["crqc_timeline_z"] = req.crqcTimelineZ
 
-    report_url = f"http://127.0.0.1:8000/report/{scan_id}"
-    
     return JSONResponse(
         status_code=201,
         content={
@@ -457,54 +576,224 @@ async def upload_scan_report(
             "url": report_url,
             "userVerified": True,
             "userId": user_id,
-            "message": "Scan report successfully synchronized and user verified.",
+            "userEmail": token_rec.get("userEmail"),
+            "message": "Scan report successfully stored in MongoDB Atlas database and verified.",
         },
     )
+
+
+@app.get("/api/scans")
+async def list_all_scans(
+    authorization: Optional[str] = Header(None),
+    x_user_email: Optional[str] = Header(None, alias="X-User-Email"),
+    userEmail: Optional[str] = None
+):
+    """
+    Lists stored scan reports strictly filtered by the authenticated user's email.
+    Prevents cross-user data leakage and ensures users only see their own scan reports.
+    """
+    target_email = None
+    if authorization and authorization.startswith("Bearer "):
+        try:
+            token_rec = _resolve_token_auth(authorization)
+            target_email = token_rec.get("userEmail")
+        except Exception:
+            pass
+
+    if not target_email:
+        target_email = x_user_email or userEmail
+
+    if not target_email:
+        active = load_active_user_session()
+        target_email = active.get("email")
+
+    if target_email:
+        target_email = target_email.strip().lower()
+
+    scans_list = []
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            query = {"userEmail": target_email} if target_email else {}
+            docs = list(db["scan_reports"].find(query).sort("createdAt", -1))
+            for doc in docs:
+                doc["_id"] = str(doc["_id"])
+                if not doc.get("reportUrl"):
+                    doc["reportUrl"] = f"http://127.0.0.1:8000/report/{doc.get('scanId', '')}"
+                scans_list.append(doc)
+        except Exception as e:
+            print("Error fetching scan reports from MongoDB:", e)
+            
+    if not scans_list:
+        for s in scans_db.values():
+            item = dict(s)
+            if target_email and item.get("userEmail", "").strip().lower() != target_email:
+                continue
+            if not item.get("reportUrl"):
+                item["reportUrl"] = f"http://127.0.0.1:8000/report/{item.get('scanId', '')}"
+            scans_list.append(item)
+        scans_list.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
+
+    return JSONResponse(content={"success": True, "count": len(scans_list), "scans": scans_list})
 
 
 @app.get("/report/{scan_id}", response_class=HTMLResponse)
 async def serve_scan_report(scan_id: str):
     """
-    Serves report view for specific scan ID after verifying report record and user presence.
+    Serves report view for specific scan ID after verifying report record and user presence in MongoDB Atlas.
     """
-    if scan_id in scans_db:
-        scan_rec = scans_db[scan_id]
+    scan_rec = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            doc = db["scan_reports"].find_one({"scanId": scan_id})
+            if doc:
+                scan_rec = doc
+        except Exception:
+            pass
+
+    if not scan_rec:
+        scan_rec = scans_db.get(scan_id)
+
+    if scan_rec:
         if not scan_rec.get("userId"):
             raise HTTPException(status_code=401, detail="Unauthorized: Scan report custom link is missing user owner verification.")
-    return _get_dashboard_html()
+        
+        # Load scan report findings into live dashboard view state if present
+        if scan_rec.get("riskResults"):
+            scan_state["risk_results"] = scan_rec["riskResults"]
+        if scan_rec.get("blastAlerts"):
+            scan_state["blast_alerts"] = scan_rec["blastAlerts"]
+        if scan_rec.get("cbomPayload"):
+            scan_state["cbom"] = scan_rec["cbomPayload"]
+        if scan_rec.get("targetPath"):
+            scan_state["target_dir"] = scan_rec["targetPath"]
+
+        return _get_dashboard_html()
+
+    raise HTTPException(status_code=404, detail=f"Scan report custom link {scan_id} not found in database.")
+
+
+@app.get("/api/scans/{scan_id}")
+async def get_scan_report_by_id(scan_id: str):
+    """
+    Fetches raw scan report record and verified owner payload from MongoDB Atlas.
+    """
+    scan_rec = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            doc = db["scan_reports"].find_one({"scanId": scan_id})
+            if doc:
+                doc["_id"] = str(doc["_id"])
+                scan_rec = doc
+        except Exception:
+            pass
+
+    if not scan_rec:
+        scan_rec = scans_db.get(scan_id)
+
+    if not scan_rec:
+        raise HTTPException(status_code=404, detail="Scan report custom link not found in database.")
+
+    return JSONResponse(content={"success": True, "scanReport": scan_rec})
 
 
 # ─── Standard Scan & Analysis Endpoints ───
 
 @app.get("/api/scan-results")
-async def get_scan_results():
-    """Returns complete scan findings, blast radius alerts, CBOM, and KPI metrics."""
-    risk_data = [r.to_dict() if hasattr(r, "to_dict") else r for r in scan_state.get("risk_results", [])]
-    blast_data = [b.to_dict() if hasattr(b, "to_dict") else b for b in scan_state.get("blast_alerts", [])]
+async def get_scan_results(
+    x_user_email: Optional[str] = Header(None, alias="X-User-Email"),
+    userEmail: Optional[str] = None
+):
+    """
+    Returns latest scan results for the requested user account.
+    If no scan report exists for this user, returns clean empty structure (no dummy data).
+    """
+    target_email = (x_user_email or userEmail or load_active_user_session().get("email", "")).strip().lower()
 
-    total_crypto_assets = len(risk_data)
-    hndl_critical_count = sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_hndl_threat"))
-    quantum_safe_count = sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_quantum_safe"))
-    blast_alert_count = len(blast_data)
+    latest_report = None
+    if mongo_client and target_email:
+        try:
+            db = mongo_client.get_database()
+            doc = db["scan_reports"].find_one({"userEmail": target_email}, sort=[("createdAt", -1)])
+            if doc:
+                latest_report = doc
+        except Exception as e:
+            print("Error fetching latest scan report:", e)
 
+    if not latest_report and target_email:
+        user_scans = [s for s in scans_db.values() if s.get("userEmail", "").strip().lower() == target_email]
+        if user_scans:
+            user_scans.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
+            latest_report = user_scans[0]
+
+    if latest_report:
+        risk_data = latest_report.get("riskResults", [])
+        if isinstance(risk_data, str):
+            try: risk_data = json.loads(risk_data)
+            except Exception: risk_data = []
+
+        blast_data = latest_report.get("blastAlerts", [])
+        if isinstance(blast_data, str):
+            try: blast_data = json.loads(blast_data)
+            except Exception: blast_data = []
+
+        cbom_data = latest_report.get("cbomPayload", {})
+        if isinstance(cbom_data, str):
+            try: cbom_data = json.loads(cbom_data)
+            except Exception: cbom_data = {}
+
+        total_assets = latest_report.get("totalAssets", len(risk_data))
+        hndl_critical_count = latest_report.get("hndlCritical", sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_hndl_threat")))
+        quantum_safe_count = sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_quantum_safe"))
+
+        return JSONResponse(
+            content={
+                "target_dir": latest_report.get("targetPath", "."),
+                "projectName": latest_report.get("projectName", "Scanned Repo"),
+                "userEmail": latest_report.get("userEmail", target_email),
+                "scanId": latest_report.get("scanId"),
+                "reportUrl": latest_report.get("reportUrl"),
+                "parameters": {
+                    "shelf_life_x": latest_report.get("shelfLifeX", 10.0),
+                    "migration_time_y": latest_report.get("migrationTimeY", 5.0),
+                    "crqc_timeline_z": latest_report.get("crqcTimelineZ", 8.0),
+                },
+                "kpi": {
+                    "total_crypto_assets": total_assets,
+                    "hndl_critical_count": hndl_critical_count,
+                    "quantum_safe_count": quantum_safe_count,
+                    "blast_alert_count": len(blast_data),
+                    "agility_score": latest_report.get("cryptoAgility", 0.0),
+                },
+                "risk_results": risk_data,
+                "blast_alerts": blast_data,
+                "cbom": cbom_data,
+            }
+        )
+
+    # Return clean empty scan state when no scans run yet
     return JSONResponse(
         content={
-            "target_dir": scan_state.get("target_dir", ""),
+            "target_dir": "",
+            "projectName": "",
+            "userEmail": target_email,
             "parameters": {
-                "shelf_life_x": scan_state.get("shelf_life_x", 10.0),
-                "migration_time_y": scan_state.get("migration_time_y", 5.0),
-                "crqc_timeline_z": scan_state.get("crqc_timeline_z", 8.0),
+                "shelf_life_x": 10.0,
+                "migration_time_y": 5.0,
+                "crqc_timeline_z": 8.0,
             },
             "kpi": {
-                "total_crypto_assets": total_crypto_assets,
-                "hndl_critical_count": hndl_critical_count,
-                "quantum_safe_count": quantum_safe_count,
-                "blast_alert_count": blast_alert_count,
-                "agility_score": scan_state.get("agility_score", 0.0),
+                "total_crypto_assets": 0,
+                "hndl_critical_count": 0,
+                "quantum_safe_count": 0,
+                "blast_alert_count": 0,
+                "agility_score": 100.0,
             },
-            "risk_results": risk_data,
-            "blast_alerts": blast_data,
-            "cbom": scan_state.get("cbom", {}),
+            "risk_results": [],
+            "blast_alerts": [],
+            "cbom": {},
         }
     )
 

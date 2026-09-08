@@ -50,8 +50,11 @@ export async function POST(req: NextRequest) {
     const tokenRecord = await prisma.personalAccessToken.create({
       data: {
         name,
+        token: fullToken,
         tokenHash,
         tokenPrefix,
+        userEmail: userEmail || undefined,
+        userName: userName || undefined,
         userId,
       },
     });

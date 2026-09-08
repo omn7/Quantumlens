@@ -250,72 +250,74 @@ def blast_radius_preview():
     Prompt.ask("\nPress Enter to return to main menu", default="")
 
 
-def ensure_initial_token_setup():
-    """
-    Checks if a Personal Access Token is saved in ~/.qlens/config.json or QLENS_API_KEY.
-    If ALREADY saved, returns immediately without asking.
-    If NOT saved, prompts developer for initial PAT token setup ONCE, verifies it,
-    and persists it to ~/.qlens/config.json (chmod 600).
-    """
-    token = get_active_token()
-    if token and str(token).strip():
-        return  # Token already set up and saved persistently! Do NOT prompt again.
-
-    console.clear()
-    render_logo(console)
-    console.print(
-        Panel(
-            "[bold yellow]🔑 QuantumLens CLI Initial Setup Required[/bold yellow]\n\n"
-            "[white]Welcome to QuantumLens! Before initial use, please pair your CLI with a Personal Access Token (PAT).[/white]\n"
-            "[dim]Generate your token on the Web Dashboard at Settings -> PAT Tokens.[/dim]\n\n"
-            "[green]This configuration will be saved persistently to ~/.qlens/config.json (chmod 600) and will NOT be asked again.[/green]",
-            title="[bold yellow]One-Time Initial Setup[/bold yellow]",
-            border_style="yellow",
-        )
-    )
-
-    if Confirm.ask("Would you like to enter your Personal Access Token now?", default=True):
-        from quantum_lens.cli_auth import login
-        try:
-            login(token=None, api_url=get_api_url())
-            console.print("[bold green]✓ Initial setup complete! Saved to ~/.qlens/config.json[/bold green]\n")
-            time.sleep(1.0)
-        except Exception as e:
-            console.print(f"[bold yellow]Initial setup skipped:[/] {e}\n")
-
-
 def interactive_menu():
-    """Main CLI launcher loop with non-blocking Express Scan mode."""
-    ensure_initial_token_setup()
+    """Main CLI launcher loop with dynamic authentication menu."""
     while True:
         console.clear()
         render_logo(console)
 
         active_token = get_active_token()
-        if active_token:
-            token_prefix = active_token[:13] + "..." if len(active_token) > 13 else active_token
-            console.print(f"[bold green]● Authenticated Personal Access Token:[/] [bold cyan]{token_prefix}[/bold cyan]\n")
+        has_pat = bool(active_token and str(active_token).strip())
+
+        if has_pat:
+            token_prefix = active_token[:14] + "..." if len(active_token) > 14 else active_token
+            console.print(
+                Panel(
+                    f"[bold green]● Authenticated Personal Access Token (PAT):[/bold green] [bold cyan]{token_prefix}[/bold cyan]\n"
+                    f"[dim]CLI scans will automatically sync results to your cloud account.[/dim]",
+                    title="[bold green]QuantumLens CLI Authenticated[/bold green]",
+                    border_style="green",
+                )
+            )
+            console.print()
         else:
             console.print(
-                "[bold yellow]⚠️ Personal Access Token (PAT) not configured.[/bold yellow] "
-                "[dim]Run option [0] to log in and pair your CLI with the cloud dashboard.[/dim]\n"
+                Panel(
+                    "[bold yellow]⚠️ Personal Access Token (PAT) not configured.[/bold yellow]\n"
+                    "[dim]Select option [0] below to pair a token and sync scan reports with the web dashboard.[/dim]",
+                    title="[bold yellow]CLI Authentication Status[/bold yellow]",
+                    border_style="yellow",
+                )
             )
+            console.print()
 
         console.print("[bold cyan]Select an operation from the options below:[/bold cyan]\n")
-        console.print("  [bold green][0][/bold green] [bold white]🔑 Login & Pair Personal Access Token (PAT)[/bold white]")
+
+        valid_choices = []
+
+        if not has_pat:
+            console.print("  [bold green][0][/bold green] [bold white]🔑 Login & Pair Personal Access Token (PAT)[/bold white]")
+            valid_choices.append("0")
+
         console.print("  [bold green][1][/bold green] [bold white]🚀 Express Scan & Dashboard (Current Directory '.' - Instant)[/bold white]")
+        valid_choices.append("1")
         console.print("  [bold green][2][/bold green] [bold white]📁 Scan Specific Target Directory[/bold white]")
+        valid_choices.append("2")
         console.print("  [bold green][3][/bold green] [bold white]⚙️  Advanced Scan (Custom X/Y/Z, Port & Server Settings)[/bold white]")
+        valid_choices.append("3")
         console.print("  [bold green][4][/bold green] [bold white]🤖 Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
+        valid_choices.append("4")
         console.print("  [bold green][5][/bold green] [bold white]🧮 Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
+        valid_choices.append("5")
         console.print("  [bold green][6][/bold green] [bold white]📋 Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
+        valid_choices.append("6")
         console.print("  [bold green][7][/bold green] [bold white]💥 Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
+        valid_choices.append("7")
         console.print("  [bold green][8][/bold green] [bold white]📖 Command-Line Options & Cheat Sheet[/bold white]")
-        console.print("  [bold red][9][/bold red] [bold white]❌ Exit[/bold white]\n")
+        valid_choices.append("8")
 
-        choice = Prompt.ask("Enter option number", choices=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1", show_choices=False)
+        if has_pat:
+            console.print("  [bold yellow][9][/bold yellow] [bold white]🔓 Logout / Revoke Local Token[/bold white]")
+            valid_choices.append("9")
+            console.print("  [bold red][10][/bold red] [bold white]❌ Exit[/bold white]\n")
+            valid_choices.append("10")
+        else:
+            console.print("  [bold red][9][/bold red] [bold white]❌ Exit[/bold white]\n")
+            valid_choices.append("9")
 
-        if choice == "0":
+        choice = Prompt.ask("Enter option number", choices=valid_choices, default="1", show_choices=False)
+
+        if choice == "0" and not has_pat:
             console.clear()
             render_logo(console)
             from quantum_lens.cli_auth import login
@@ -397,7 +399,16 @@ def interactive_menu():
             render_logo(console)
             show_cheat_sheet()
             Prompt.ask("\nPress Enter to return to main menu", default="")
-        elif choice == "9":
+        elif choice == "9" and has_pat:
+            console.clear()
+            render_logo(console)
+            from quantum_lens.config import clear_config
+            if clear_config():
+                console.print("[bold green]✓ Local Personal Access Token cleared/revoked.[/bold green]\n")
+            else:
+                console.print("[bold yellow]No local token configuration found.[/bold yellow]\n")
+            Prompt.ask("\nPress Enter to return to main menu", default="")
+        elif (choice == "9" and not has_pat) or (choice == "10" and has_pat):
             console.print("\n[bold cyan]Exiting QuantumLens. Keep your cryptography quantum-safe![/bold cyan]")
             sys.exit(0)
 
@@ -529,9 +540,6 @@ def execute_scan(
     if not target_path.exists():
         console.print(f"[bold red]Error:[/] Target path '{target_directory}' does not exist.")
         raise typer.Exit(code=1)
-
-    # Perform one-time initial PAT token setup if unauthenticated
-    ensure_initial_token_setup()
 
     console.print(
         Panel.fit(

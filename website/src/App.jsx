@@ -11,7 +11,7 @@ import Login from './pages/Login'
 
 export default function App() {
   const location = useLocation()
-  const isDashboard = location.pathname === '/dashboard'
+  const isDashboard = location.pathname === '/dashboard' || location.pathname.startsWith('/report/')
 
   return (
     <>
@@ -19,6 +19,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/report/:scanId" element={<Dashboard />} />
         <Route path="/settings/tokens" element={<SettingsTokens />} />
         <Route path="/login" element={<Login />} />
         <Route path="/docs" element={<Docs />} />
