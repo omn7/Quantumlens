@@ -257,13 +257,13 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#07090e', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#000000', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
       
       {/* ─── Left Sidebar (88startech screenshot design) ─── */}
       <aside style={{
         width: '240px',
-        backgroundColor: '#0d111a',
-        borderRight: '1px solid #1c2230',
+        backgroundColor: '#09090b',
+        borderRight: '1px solid #18181b',
         display: 'flex',
         flexDirection: 'column',
         justify: 'space-between',
@@ -472,77 +472,34 @@ export default function Dashboard() {
           <div className="kpi-card">
             <div>
               <div className="kpi-label">Discovered Assets</div>
-              <h3>{dynamicKpi.total_crypto_assets}</h3>
+              <h3 style={{ color: '#ffffff' }}>{dynamicKpi.total_crypto_assets}</h3>
               <div className="kpi-sub">Crypto primitives & symbols</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: '#111520', color: '#38bdf8' }}><Key size={20} /></div>
           </div>
 
           <div className="kpi-card">
             <div>
               <div className="kpi-label">HNDL Critical Risks</div>
-              <h3 style={{ color: isHndlActive ? '#f43f5e' : '#10b981' }}>{dynamicKpi.hndl_critical_count}</h3>
+              <h3 style={{ color: '#ffffff' }}>{dynamicKpi.hndl_critical_count}</h3>
               <div className="kpi-sub">Mosca Formula: X ({shelfLifeX}y) + Y ({migrationTimeY}y) &gt; Z ({crqcTimelineZ}y)</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: isHndlActive ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: isHndlActive ? '#f43f5e' : '#10b981', borderColor: isHndlActive ? '#f43f5e' : '#10b981' }}><AlertTriangle size={20} /></div>
           </div>
 
           <div className="kpi-card">
             <div>
               <div className="kpi-label">Blast Radius Alerts</div>
-              <h3 style={{ color: '#f59e0b' }}>{dynamicKpi.blast_alert_count}</h3>
+              <h3 style={{ color: '#ffffff' }}>{dynamicKpi.blast_alert_count}</h3>
               <div className="kpi-sub">5-Area non-encryption risks</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', borderColor: '#f59e0b' }}><Zap size={20} /></div>
           </div>
 
           <div className="kpi-card">
             <div>
               <div className="kpi-label">Crypto-Agility Score</div>
-              <h3 style={{ color: '#10b981' }}>{dynamicKpi.agility_score}<span style={{ fontSize: '1rem', color: '#64748b' }}>/100</span></h3>
+              <h3 style={{ color: '#ffffff' }}>{dynamicKpi.agility_score}<span style={{ fontSize: '1rem', color: '#64748b' }}>/100</span></h3>
               <div className="kpi-sub">PQC migration readiness index</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: '#10b981' }}><Cpu size={20} /></div>
           </div>
-        </div>
-
-        {/* ─── Tabs Bar ─── */}
-        <div className="features-tabs-container" style={{ maxWidth: '100%', marginBottom: '2rem' }}>
-          <button 
-            className={`features-tab-btn ${activeTab === 'charts' ? 'active' : ''}`}
-            onClick={() => setActiveTab('charts')}
-          >
-            <BarChart3 className="w-4 h-4" />
-            Analytics & Mosca Sliders
-          </button>
-          <button 
-            className={`features-tab-btn ${activeTab === 'table' ? 'active' : ''}`}
-            onClick={() => setActiveTab('table')}
-          >
-            <Database className="w-4 h-4" />
-            CycloneDX CBOM Grid
-          </button>
-          <button 
-            className={`features-tab-btn ${activeTab === 'blast' ? 'active' : ''}`}
-            onClick={() => setActiveTab('blast')}
-          >
-            <Layers className="w-4 h-4" />
-            5-Area Blast Radius
-          </button>
-          <button 
-            className={`features-tab-btn ${activeTab === 'refactor' ? 'active' : ''}`}
-            onClick={() => setActiveTab('refactor')}
-          >
-            <Sparkles className="w-4 h-4" />
-            AI PQC Code Refactor
-          </button>
-          <button 
-            className={`features-tab-btn ${activeTab === 'json' ? 'active' : ''}`}
-            onClick={() => setActiveTab('json')}
-          >
-            <Eye className="w-4 h-4" />
-            Raw CBOM JSON
-          </button>
         </div>
 
         {/* ─── Analytics Tab with Interactive Mosca Sliders ─── */}
