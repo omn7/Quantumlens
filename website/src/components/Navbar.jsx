@@ -21,6 +21,7 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Home' },
     { to: '/dashboard', label: 'Dashboard' },
+    { to: '/settings/tokens', label: 'PAT Tokens' },
     { to: '/docs', label: 'Docs' },
     { to: '/setup', label: 'Setup' },
     { to: '/community', label: 'Community' },
