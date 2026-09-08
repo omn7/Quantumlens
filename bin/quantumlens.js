@@ -11,7 +11,6 @@ const pythonCmd = process.platform === "win32" ? "python" : "python3";
 
 const child = spawn(pythonCmd, ["-m", "quantum_lens", ...args], {
   stdio: "inherit",
-  shell: true,
 });
 
 child.on("error", (err) => {
