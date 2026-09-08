@@ -10,6 +10,8 @@
   "type": "module",
   "scripts": {
     "start": "node bin/quantumlens.js",
+    "build": "cd website && npm install && npm run build",
+    "vercel-build": "cd website && npm install && npm run build",
     "db:generate": "npx prisma generate",
     "db:push": "npx prisma db push",
     "db:studio": "npx prisma studio",

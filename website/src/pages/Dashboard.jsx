@@ -11,7 +11,7 @@ import {
   Sliders, Server, GitPullRequest, Code2, Info
 } from 'lucide-react'
 
-const API_BASE = typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000'
+const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE_URL) || (typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000')
 
 const cleanPath = (fullPath) => {
   if (!fullPath) return 'unknown'
