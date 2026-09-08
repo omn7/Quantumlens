@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react'
-import QuantumLensKPI from '../components/QuantumLensKPI'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -509,10 +508,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ─── High-Density Engineering Console KPI Matrix ─── */}
-        <div style={{ marginBottom: '2rem' }}>
-          <QuantumLensKPI />
-        </div>
+        {/* ─── KPI Cards Grid ─── */}
         <div className="kpi-grid" style={{ marginBottom: '2rem' }}>
           <div className="kpi-card">
             <div style={{ width: '100%' }}>
