@@ -102,6 +102,39 @@ class ASTScanner:
             ),
             "handler": lambda m: ("KEYGEN", "kem", False, None),
         },
+        # JavaScript / TypeScript / Node.js
+        {
+            "name": "JS/TS Crypto CreateHash",
+            "language": "javascript",
+            "regex": re.compile(
+                r'crypto\.createHash\s*\(\s*["\'](md5|sha1|sha256|sha512)["\']\s*\)', re.IGNORECASE
+            ),
+            "handler": lambda m: (m.group(1).upper(), "hash", False, None),
+        },
+        {
+            "name": "JS/TS Crypto CreateCipher",
+            "language": "javascript",
+            "regex": re.compile(
+                r'crypto\.createCipher(?:iv)?\s*\(\s*["\']([^"\']+)["\']', re.IGNORECASE
+            ),
+            "handler": lambda m: (m.group(1).upper(), "block-cipher", False, None),
+        },
+        {
+            "name": "JS/TS JWT Sign Algorithm",
+            "language": "javascript",
+            "regex": re.compile(
+                r'jwt\.sign\s*\([^)]*algorithm:\s*["\']([^"\']+)["\']', re.IGNORECASE
+            ),
+            "handler": lambda m: (m.group(1).upper(), "signature", False, None),
+        },
+        {
+            "name": "WebCrypto Subtle API",
+            "language": "javascript",
+            "regex": re.compile(
+                r'subtle\.(?:encrypt|decrypt|generateKey|sign|digest)\s*\(\s*\{?\s*name:\s*["\']([^"\']+)["\']', re.IGNORECASE
+            ),
+            "handler": lambda m: (m.group(1).upper(), "kem", False, None),
+        },
         # Python
         {
             "name": "Python JWT Encode",
