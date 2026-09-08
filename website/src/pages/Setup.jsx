@@ -18,10 +18,6 @@ export default function Setup() {
 
   return (
     <main className="setup-page-container" style={{ padding: '2rem 0 6rem', marginTop: '80px' }}>
-      {/* Ambient Radial Background Glows */}
-      <div className="setup-bg-glow-hero" />
-      <div className="setup-bg-glow-side" />
-
       <div className="container">
         <article className="setup-article">
           
