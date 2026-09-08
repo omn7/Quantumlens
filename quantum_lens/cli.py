@@ -67,7 +67,7 @@ def show_cheat_sheet():
     """Renders QuantumLens CLI cheat sheet & options reference."""
     console.print(
         Panel(
-            "[bold green]👁️ QuantumLens Command-Line Interface Cheat Sheet[/bold green]\n\n"
+            "[bold green]QuantumLens Command-Line Interface Cheat Sheet[/bold green]\n\n"
             "[bold cyan]1. General CLI & Subcommand Help[/bold cyan]\n"
             "  [yellow]quantumlens --help[/yellow]         # Global help options\n"
             "  [yellow]qlens --help[/yellow]               # Shorthand alias help\n"
@@ -100,7 +100,7 @@ def show_cheat_sheet():
 def setup_ai_model_interactive():
     """Interactive AI model manager and connection tester."""
     render_logo(console)
-    console.print("[bold cyan]🤖 Air-Gapped Local AI Co-Pilot Setup[/bold cyan]\n")
+    console.print("[bold cyan]Air-Gapped Local AI Co-Pilot Setup[/bold cyan]\n")
 
     ollama = OllamaClient()
     is_active = ollama.is_available()
@@ -137,7 +137,7 @@ def setup_ai_model_interactive():
 def mosca_calculator_interactive():
     """Interactive CLI calculator for Mosca's Theorem (X + Y > Z)."""
     render_logo(console)
-    console.print("[bold cyan]⏳ Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold cyan]\n")
+    console.print("[bold cyan]Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold cyan]\n")
 
     x = FloatPrompt.ask("Enter Data Confidentiality Shelf-Life X (years)", default=10.0)
     y = FloatPrompt.ask("Enter Infrastructure Migration Time Y (years)", default=5.0)
@@ -178,7 +178,7 @@ def mosca_calculator_interactive():
 def blast_radius_preview():
     """Displays 5-Area PQC Architectural Blast-Radius breakdown."""
     render_logo(console)
-    console.print("[bold cyan]⚡ 5-Area PQC Architectural Blast-Radius Audit Blueprint[/bold cyan]\n")
+    console.print("[bold cyan]5-Area PQC Architectural Blast-Radius Audit Blueprint[/bold cyan]\n")
 
     table = Table(title="5 Non-Encryption Architectural Risk Areas", border_style="yellow")
     table.add_column("Area", style="bold yellow")
@@ -228,14 +228,14 @@ def interactive_menu():
         render_logo(console)
 
         console.print("[bold cyan]Select an operation from the options below:[/bold cyan]\n")
-        console.print("  [bold green][1][/bold green] 🚀 [bold white]Start Cryptographic Scan & Launch Dashboard[/bold white]")
-        console.print("  [bold green][2][/bold green] 🤖 [bold white]Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
-        console.print("  [bold green][3][/bold green] ⏳ [bold white]Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
-        console.print("  [bold green][4][/bold green] 📋 [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
-        console.print("  [bold green][5][/bold green] ⚡ [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
-        console.print("  [bold green][6][/bold green] 📚 [bold white]Command-Line Options & Cheat Sheet[/bold white]")
-        console.print("  [bold green][7][/bold green] 🔄 [bold white]Update QuantumLens to Latest Version[/bold white]")
-        console.print("  [bold red][8][/bold red] ❌ [bold white]Exit[/bold white]\n")
+        console.print("  [bold green][1][/bold green] [bold white]Start Cryptographic Scan & Launch Dashboard[/bold white]")
+        console.print("  [bold green][2][/bold green] [bold white]Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
+        console.print("  [bold green][3][/bold green] [bold white]Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
+        console.print("  [bold green][4][/bold green] [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
+        console.print("  [bold green][5][/bold green] [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
+        console.print("  [bold green][6][/bold green] [bold white]Command-Line Options & Cheat Sheet[/bold white]")
+        console.print("  [bold green][7][/bold green] [bold white]Update QuantumLens to Latest Version[/bold white]")
+        console.print("  [bold red][8][/bold red] [bold white]Exit[/bold white]\n")
 
         choice = Prompt.ask("Enter option number [1-8]", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
 
