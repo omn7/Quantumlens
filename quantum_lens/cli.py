@@ -222,51 +222,82 @@ def blast_radius_preview():
 
 
 def interactive_menu():
-    """Main Claude-like interactive CLI launcher loop."""
+    """Main CLI launcher loop with non-blocking Express Scan mode."""
     while True:
         console.clear()
         render_logo(console)
 
         console.print("[bold cyan]Select an operation from the options below:[/bold cyan]\n")
-        console.print("  [bold green][1][/bold green] [bold white]Start Cryptographic Scan & Launch Dashboard[/bold white]")
-        console.print("  [bold green][2][/bold green] [bold white]Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
-        console.print("  [bold green][3][/bold green] [bold white]Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
-        console.print("  [bold green][4][/bold green] [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
-        console.print("  [bold green][5][/bold green] [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
-        console.print("  [bold green][6][/bold green] [bold white]Command-Line Options & Cheat Sheet[/bold white]")
-        console.print("  [bold red][7][/bold red] [bold white]Exit[/bold white]\n")
+        console.print("  [bold green][1][/bold green] [bold white]🚀 Express Scan & Dashboard (Current Directory '.' - Instant)[/bold white]")
+        console.print("  [bold green][2][/bold green] [bold white]📁 Scan Specific Target Directory[/bold white]")
+        console.print("  [bold green][3][/bold green] [bold white]⚙️  Advanced Scan (Custom X/Y/Z, Port & Server Settings)[/bold white]")
+        console.print("  [bold green][4][/bold green] [bold white]🤖 Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
+        console.print("  [bold green][5][/bold green] [bold white]🧮 Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
+        console.print("  [bold green][6][/bold green] [bold white]📋 Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
+        console.print("  [bold green][7][/bold green] [bold white]💥 Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
+        console.print("  [bold green][8][/bold green] [bold white]📖 Command-Line Options & Cheat Sheet[/bold white]")
+        console.print("  [bold red][9][/bold red] [bold white]❌ Exit[/bold white]\n")
 
-        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7"], default="1", show_choices=False)
+        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1", show_choices=False)
 
         if choice == "1":
             console.clear()
             render_logo(console)
-            console.print("[bold cyan]🚀 Configure Cryptographic Scan[/bold cyan]\n")
+            console.print("[bold cyan]🚀 Starting Express Cryptographic Scan & Dashboard on '.'[/bold cyan]\n")
+            execute_scan(
+                target_directory=".",
+                shelf_life=DEFAULT_SHELF_LIFE_X,
+                migration_time=DEFAULT_MIGRATION_TIME_Y,
+                crqc_timeline=DEFAULT_CRQC_TIMELINE_Z,
+                port=DEFAULT_PORT,
+                host=DEFAULT_HOST,
+                no_server=False,
+            )
+            break
+        elif choice == "2":
+            console.clear()
+            render_logo(console)
+            console.print("[bold cyan]📁 Target Directory Scan[/bold cyan]\n")
             target_dir = Prompt.ask("Target codebase directory to scan", default=".")
-            shelf_life = FloatPrompt.ask("Mosca Shelf-Life X (years)", default=DEFAULT_SHELF_LIFE_X)
-            migration_time = FloatPrompt.ask("Mosca Migration Time Y (years)", default=DEFAULT_MIGRATION_TIME_Y)
-            crqc_timeline = FloatPrompt.ask("Mosca Quantum Timeline Z (years)", default=DEFAULT_CRQC_TIMELINE_Z)
+            execute_scan(
+                target_directory=target_dir,
+                shelf_life=DEFAULT_SHELF_LIFE_X,
+                migration_time=DEFAULT_MIGRATION_TIME_Y,
+                crqc_timeline=DEFAULT_CRQC_TIMELINE_Z,
+                port=DEFAULT_PORT,
+                host=DEFAULT_HOST,
+                no_server=False,
+            )
+            break
+        elif choice == "3":
+            console.clear()
+            render_logo(console)
+            console.print("[bold cyan]⚙️ Configure Advanced Cryptographic Scan[/bold cyan]\n")
+            target_dir = Prompt.ask("Target codebase directory to scan", default=".")
+            x = FloatPrompt.ask("Mosca Shelf-Life X (years)", default=DEFAULT_SHELF_LIFE_X)
+            y = FloatPrompt.ask("Mosca Migration Time Y (years)", default=DEFAULT_MIGRATION_TIME_Y)
+            z = FloatPrompt.ask("Mosca Quantum Timeline Z (years)", default=DEFAULT_CRQC_TIMELINE_Z)
             port = IntPrompt.ask("Dashboard Port", default=DEFAULT_PORT)
             host = Prompt.ask("Dashboard Host", default=DEFAULT_HOST)
             no_server = Confirm.ask("Run terminal-only scan without launching web server?", default=False)
 
             execute_scan(
                 target_directory=target_dir,
-                shelf_life=shelf_life,
-                migration_time=migration_time,
-                crqc_timeline=crqc_timeline,
+                shelf_life=x,
+                migration_time=y,
+                crqc_timeline=z,
                 port=port,
                 host=host,
                 no_server=no_server,
             )
             break
-        elif choice == "2":
+        elif choice == "4":
             console.clear()
             setup_ai_model_interactive()
-        elif choice == "3":
+        elif choice == "5":
             console.clear()
             mosca_calculator_interactive()
-        elif choice == "4":
+        elif choice == "6":
             console.clear()
             render_logo(console)
             console.print("[bold cyan]📋 Export CycloneDX v1.6 CBOM[/bold cyan]\n")
@@ -274,15 +305,15 @@ def interactive_menu():
             out_file = Prompt.ask("Output file path", default="cbom.json")
             export_cbom(target_dir, out_file)
             Prompt.ask("\nPress Enter to return to main menu", default="")
-        elif choice == "5":
+        elif choice == "7":
             console.clear()
             blast_radius_preview()
-        elif choice == "6":
+        elif choice == "8":
             console.clear()
             render_logo(console)
             show_cheat_sheet()
             Prompt.ask("\nPress Enter to return to main menu", default="")
-        elif choice == "7":
+        elif choice == "9":
             console.print("\n[bold cyan]Exiting QuantumLens. Keep your cryptography quantum-safe![/bold cyan]")
             sys.exit(0)
 
@@ -582,11 +613,26 @@ def scan(
         "--no-server",
         help="Run analysis and print summary without launching background web server",
     ),
+    interactive: bool = typer.Option(
+        False,
+        "--interactive",
+        "-i",
+        help="Interactively prompt for configuration parameters before scan",
+    ),
 ):
     """
     Executes QuantumLens cryptographic discovery, 5-area PQC blast-radius audit,
     Mosca risk evaluation, CycloneDX 1.6 CBOM output, and launches interactive UI.
     """
+    if interactive:
+        target_directory = Prompt.ask("Target codebase directory to scan", default=target_directory)
+        shelf_life = FloatPrompt.ask("Mosca Shelf-Life X (years)", default=shelf_life)
+        migration_time = FloatPrompt.ask("Mosca Migration Time Y (years)", default=migration_time)
+        crqc_timeline = FloatPrompt.ask("Mosca Quantum Timeline Z (years)", default=crqc_timeline)
+        port = IntPrompt.ask("Dashboard Port", default=port)
+        host = Prompt.ask("Dashboard Host", default=host)
+        no_server = Confirm.ask("Run terminal-only scan without launching web server?", default=no_server)
+
     execute_scan(
         target_directory=target_directory,
         shelf_life=shelf_life,
