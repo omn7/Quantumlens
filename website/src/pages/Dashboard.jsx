@@ -8,7 +8,7 @@ import {
   Key, AlertTriangle, Zap, Cpu, Database, RefreshCw, Search,
   Shield, Layers, BarChart3, Eye, Download, GitBranch, CheckCircle2,
   FileCode2, Sparkles, FileText, Check, Copy, ArrowRight, ExternalLink,
-  Sliders, Server, GitPullRequest, Code2
+  Sliders, Server, GitPullRequest, Code2, Info
 } from 'lucide-react'
 
 const API_BASE = typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000'
@@ -74,6 +74,47 @@ const DEFAULT_SCAN_DATA = {
       component: { name: 'quantum-lens-scan-target', type: 'application' }
     }
   }
+}
+
+function InfoTooltip({ text }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div 
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', cursor: 'pointer', marginLeft: '0.4rem', verticalAlign: 'middle' }}
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+      onClick={(e) => { e.stopPropagation(); setShow(!show); }}
+      title={text}
+    >
+      <Info size={14} style={{ color: '#64748b', transition: 'color 0.15s', flexShrink: 0 }} />
+      {show && (
+        <div style={{
+          position: 'absolute',
+          bottom: '130%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          backgroundColor: '#18181b',
+          color: '#f1f5f9',
+          border: '1px solid #27272a',
+          borderRadius: '6px',
+          padding: '0.45rem 0.75rem',
+          fontSize: '0.73rem',
+          fontWeight: 'normal',
+          textTransform: 'none',
+          whiteSpace: 'normal',
+          width: 'max-content',
+          maxWidth: '240px',
+          boxShadow: '0 10px 25px rgba(0,0,0,0.6)',
+          zIndex: 1000,
+          pointerEvents: 'none',
+          lineHeight: '1.4',
+          letterSpacing: 'normal'
+        }}>
+          {text}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function Dashboard() {
@@ -470,34 +511,42 @@ export default function Dashboard() {
         {/* ─── KPI Cards Grid ─── */}
         <div className="kpi-grid" style={{ marginBottom: '2rem' }}>
           <div className="kpi-card">
-            <div>
-              <div className="kpi-label">Discovered Assets</div>
+            <div style={{ width: '100%' }}>
+              <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>Discovered Assets</span>
+                <InfoTooltip text="Total cryptographic algorithms, keys, and primitives discovered across scanned codebase repositories." />
+              </div>
               <h3 style={{ color: '#ffffff' }}>{dynamicKpi.total_crypto_assets}</h3>
-              <div className="kpi-sub">Crypto primitives & symbols</div>
             </div>
           </div>
 
           <div className="kpi-card">
-            <div>
-              <div className="kpi-label">HNDL Critical Risks</div>
+            <div style={{ width: '100%' }}>
+              <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>HNDL Critical Risks</span>
+                <InfoTooltip text={`Mosca Formula: X (${shelfLifeX}y retention) + Y (${migrationTimeY}y migration) > Z (${crqcTimelineZ}y CRQC timeline) Harvest-Now-Decrypt-Later threats.`} />
+              </div>
               <h3 style={{ color: '#ffffff' }}>{dynamicKpi.hndl_critical_count}</h3>
-              <div className="kpi-sub">Mosca Formula: X ({shelfLifeX}y) + Y ({migrationTimeY}y) &gt; Z ({crqcTimelineZ}y)</div>
             </div>
           </div>
 
           <div className="kpi-card">
-            <div>
-              <div className="kpi-label">Blast Radius Alerts</div>
+            <div style={{ width: '100%' }}>
+              <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>Blast Radius Alerts</span>
+                <InfoTooltip text="5-Area non-encryption structural risks (DB column caps, MTU fragmentation, MCU RAM limits)." />
+              </div>
               <h3 style={{ color: '#ffffff' }}>{dynamicKpi.blast_alert_count}</h3>
-              <div className="kpi-sub">5-Area non-encryption risks</div>
             </div>
           </div>
 
           <div className="kpi-card">
-            <div>
-              <div className="kpi-label">Crypto-Agility Score</div>
+            <div style={{ width: '100%' }}>
+              <div className="kpi-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>Crypto-Agility Score</span>
+                <InfoTooltip text="PQC migration readiness index calculated based on quantum-safe vs legacy cryptographic components." />
+              </div>
               <h3 style={{ color: '#ffffff' }}>{dynamicKpi.agility_score}<span style={{ fontSize: '1rem', color: '#64748b' }}>/100</span></h3>
-              <div className="kpi-sub">PQC migration readiness index</div>
             </div>
           </div>
         </div>
@@ -513,10 +562,8 @@ export default function Dashboard() {
                   <h3 style={{ fontSize: '1.4rem', fontFamily: 'var(--font-heading)', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                     <Sliders size={20} style={{ color: 'var(--color-primary)' }} />
                     Interactive Mosca Theorem Parameter Controls
+                    <InfoTooltip text="Adjust sliders to dynamically re-evaluate X+Y > Z Harvest-Now-Decrypt-Later threats in real-time." />
                   </h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                    Adjust sliders to dynamically re-evaluate $X+Y &gt; Z$ Harvest-Now-Decrypt-Later threats in real-time.
-                  </p>
                 </div>
                 <span className={`badge ${isHndlActive ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}>
                   {isHndlActive ? `HNDL THREAT ACTIVE: ${sumXY}y > ${crqcTimelineZ}y` : `SYSTEM SAFE: ${sumXY}y ≤ ${crqcTimelineZ}y`}
@@ -527,7 +574,10 @@ export default function Dashboard() {
                 {/* Slider X */}
                 <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>Data Shelf-Life (X):</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
+                      Data Shelf-Life (X):
+                      <InfoTooltip text="Required confidentiality duration for sensitive stored data" />
+                    </span>
                     <span style={{ color: 'var(--color-primary)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{shelfLifeX} Years</span>
                   </div>
                   <input 
@@ -538,13 +588,15 @@ export default function Dashboard() {
                     onChange={e => setShelfLifeX(Number(e.target.value))}
                     style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer' }}
                   />
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.4rem' }}>Required confidentiality duration</span>
                 </div>
 
                 {/* Slider Y */}
                 <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>Migration Time (Y):</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
+                      Migration Time (Y):
+                      <InfoTooltip text="Time required to upgrade codebase and infrastructure to PQC" />
+                    </span>
                     <span style={{ color: 'var(--color-primary)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{migrationTimeY} Years</span>
                   </div>
                   <input 
@@ -555,13 +607,15 @@ export default function Dashboard() {
                     onChange={e => setMigrationTimeY(Number(e.target.value))}
                     style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer' }}
                   />
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.4rem' }}>Time required to upgrade codebase</span>
                 </div>
 
                 {/* Slider Z */}
                 <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
-                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>CRQC Arrival (Z):</span>
+                    <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
+                      CRQC Arrival (Z):
+                      <InfoTooltip text="Estimated years until a Cryptographically Relevant Quantum Computer arrives" />
+                    </span>
                     <span style={{ color: 'var(--color-warning)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{crqcTimelineZ} Years</span>
                   </div>
                   <input 
@@ -572,7 +626,6 @@ export default function Dashboard() {
                     onChange={e => setCrqcTimelineZ(Number(e.target.value))}
                     style={{ width: '100%', accentColor: 'var(--color-warning)', cursor: 'pointer' }}
                   />
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.4rem' }}>Estimated years to quantum computer break</span>
                 </div>
               </div>
             </div>
@@ -581,9 +634,12 @@ export default function Dashboard() {
             <div className="grid-2">
               {/* Mosca Theorem Bar */}
               <div className="chart-container glass-card">
-                <div className="chart-title">
-                  <Shield size={18} style={{ color: 'var(--color-primary)' }} /> 
-                  Mosca Theorem Timeline Comparison
+                <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <Shield size={18} style={{ color: 'var(--color-primary)' }} /> 
+                    Mosca Theorem Timeline Comparison
+                  </span>
+                  <InfoTooltip text="Compares combined retention and migration timeline (X+Y) against estimated CRQC arrival (Z)." />
                 </div>
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={moscaData} barSize={50}>
@@ -600,9 +656,12 @@ export default function Dashboard() {
 
               {/* Risk Distribution Pie */}
               <div className="chart-container glass-card">
-                <div className="chart-title">
-                  <AlertTriangle size={18} style={{ color: 'var(--color-warning)' }} /> 
-                  Cryptographic Risk Distribution
+                <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <AlertTriangle size={18} style={{ color: 'var(--color-warning)' }} /> 
+                    Cryptographic Risk Distribution
+                  </span>
+                  <InfoTooltip text="Breakdown of discovered cryptographic assets by risk severity: Critical HNDL, High Risk, or Quantum Safe." />
                 </div>
                 <ResponsiveContainer width="100%" height={260}>
                   <PieChart>
@@ -617,9 +676,12 @@ export default function Dashboard() {
 
               {/* Primitive Class Distribution */}
               <div className="chart-container glass-card">
-                <div className="chart-title">
-                  <Key size={18} style={{ color: 'var(--color-primary)' }} /> 
-                  Primitives by Classification
+                <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <Key size={18} style={{ color: 'var(--color-primary)' }} /> 
+                    Primitives by Classification
+                  </span>
+                  <InfoTooltip text="Distribution of cryptographic primitives by functional class (Asymmetric, Symmetric, Hash, MAC, Key Exchange)." />
                 </div>
                 <ResponsiveContainer width="100%" height={240}>
                   <BarChart data={primitiveData} barSize={44}>
@@ -634,9 +696,12 @@ export default function Dashboard() {
 
               {/* 5-Area Blast Radius Radar */}
               <div className="chart-container glass-card">
-                <div className="chart-title">
-                  <Zap size={18} style={{ color: 'var(--color-warning)' }} /> 
-                  5-Area Blast Radius Heatmap
+                <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <Zap size={18} style={{ color: 'var(--color-warning)' }} /> 
+                    5-Area Blast Radius Heatmap
+                  </span>
+                  <InfoTooltip text="Radar visual analyzing non-encryption vulnerability density across 5 architectural deployment areas." />
                 </div>
                 <ResponsiveContainer width="100%" height={260}>
                   <RadarChart data={blastRadarData}>
@@ -657,7 +722,11 @@ export default function Dashboard() {
           <div className="glass-card animate-fade" style={{ padding: '1.5rem' }}>
             <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
               <div className="toolbar-left">
-                <h2><Database className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> CycloneDX v1.6 CBOM Data Grid</h2>
+                <h2>
+                  <Database className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
+                  CycloneDX v1.6 CBOM Data Grid
+                  <InfoTooltip text="Discovered Cryptographic Primitives, Line Coordinates & Target NIST PQC Mappings." />
+                </h2>
                 <p>Discovered Cryptographic Primitives, Line Coordinates & Target NIST PQC Mappings</p>
               </div>
               <div className="toolbar-right">
@@ -736,8 +805,11 @@ export default function Dashboard() {
           <div className="animate-fade">
             <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
               <div className="toolbar-left">
-                <h2><Layers className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 5-Area PQC Architectural Blast-Radius Scorecard</h2>
-                <p>Non-encryption migration failure point analysis (column caps, MTU fragmentation, MCU stack RAM)</p>
+                <h2>
+                  <Layers className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
+                  5-Area PQC Architectural Blast-Radius Scorecard
+                  <InfoTooltip text="Non-encryption migration failure point analysis (column caps, MTU fragmentation, MCU stack RAM)." />
+                </h2>
               </div>
             </div>
             <div className="blast-grid">
@@ -745,10 +817,12 @@ export default function Dashboard() {
                 <div key={area.area_id} className="glass-card blast-card" style={{ borderColor: 'var(--color-warning)' }}>
                   <div className="blast-card-header">
                     <span className="badge badge-warning">Area {area.area_id} — {area.area_name}</span>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-warning)' }}>Alert Active</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-warning)' }}>Alert Active</span>
+                      <InfoTooltip text={area.remediation_guidance} />
+                    </div>
                   </div>
                   <h4>{area.title}</h4>
-                  <p>{area.remediation_guidance}</p>
                   <div style={{ marginTop: '0.5rem', padding: '0.75rem', backgroundColor: 'var(--bg-inner)', border: '1px solid var(--border-light)' }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: '0.25rem' }}>Remediation Strategy:</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -766,15 +840,21 @@ export default function Dashboard() {
           <div className="glass-card animate-fade" style={{ padding: '2rem' }}>
             <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
               <div className="toolbar-left">
-                <h2><Sparkles className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> AI Co-Pilot PQC Migration Refactor Engine</h2>
-                <p>Synthesize NIST FIPS 203/204 compliant hybrid KEM/DEM wrappers for discovered legacy ciphers</p>
+                <h2>
+                  <Sparkles className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
+                  AI Co-Pilot PQC Migration Refactor Engine
+                  <InfoTooltip text="Synthesize NIST FIPS 203/204 compliant hybrid KEM/DEM wrappers for discovered legacy ciphers." />
+                </h2>
               </div>
             </div>
 
             <div className="grid-2" style={{ gap: '2rem' }}>
               {/* Finding Selection Form */}
               <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.5rem', border: '1px solid var(--border-light)' }}>
-                <h4 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>Select Target Finding to Remediation:</h4>
+                <h4 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span>Select Target Finding:</span>
+                  <InfoTooltip text="Choose a discovered vulnerable component to generate automated PQC code migration diff." />
+                </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
                   {data.risk_results.map((r, idx) => (
                     <div 
@@ -850,8 +930,11 @@ export default function Dashboard() {
           <div className="glass-card animate-fade" style={{ padding: '2rem' }}>
             <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
               <div className="toolbar-left">
-                <h2><Eye className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> Raw CycloneDX v1.6 CBOM Spec Output</h2>
-                <p>Full machine-readable JSON Cryptographic Bill of Material document</p>
+                <h2>
+                  <Eye className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
+                  Raw CycloneDX v1.6 CBOM Spec Output
+                  <InfoTooltip text="Full machine-readable JSON Cryptographic Bill of Material document compliant with CycloneDX 1.6 standard." />
+                </h2>
               </div>
               <div className="toolbar-right">
                 <button className="btn btn-secondary btn-sm" onClick={() => handleExportCBOM('JSON')}>
