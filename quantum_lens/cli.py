@@ -1,9 +1,11 @@
 """
-Typer CLI Entrypoint for QuantumLens (Enterprise Cryptographic Discovery & Analysis Tool).
+Typer CLI Entrypoint & Interactive Launcher for QuantumLens.
+Features Secure Eye ASCII banner, interactive Claude-like launcher menu, and rich audit reporters.
 """
 import os
 import sys
 import time
+import json
 import threading
 from pathlib import Path
 from typing import Optional
@@ -14,6 +16,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn
+from rich.prompt import Prompt, Confirm, FloatPrompt, IntPrompt
 
 from quantum_lens.config import (
     DEFAULT_SHELF_LIFE_X,
@@ -21,7 +24,11 @@ from quantum_lens.config import (
     DEFAULT_CRQC_TIMELINE_Z,
     DEFAULT_PORT,
     DEFAULT_HOST,
+    OLLAMA_PRIMARY_MODEL,
+    OLLAMA_FALLBACK_MODEL,
+    OLLAMA_ENDPOINT,
 )
+from quantum_lens.logo import render_logo
 from quantum_lens.scanner.ast_scanner import ASTScanner
 from quantum_lens.scanner.binary_scanner import BinaryScanner
 from quantum_lens.ai.ollama_client import OllamaClient
@@ -56,68 +63,268 @@ def start_server_in_background(host: str, port: int):
     time.sleep(1.0)
 
 
-@cli_app.callback(invoke_without_command=True)
-def main_callback(ctx: typer.Context):
-    """
-    QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool
-    """
-    if ctx.invoked_subcommand is None:
-        ctx.invoke(
-            scan,
-            target_directory=".",
-            shelf_life=DEFAULT_SHELF_LIFE_X,
-            migration_time=DEFAULT_MIGRATION_TIME_Y,
-            crqc_timeline=DEFAULT_CRQC_TIMELINE_Z,
-            port=DEFAULT_PORT,
-            host=DEFAULT_HOST,
-            no_server=False,
+def show_cheat_sheet():
+    """Renders QuantumLens CLI cheat sheet & options reference."""
+    console.print(
+        Panel(
+            "[bold green]👁️ QuantumLens Command-Line Interface Cheat Sheet[/bold green]\n\n"
+            "[bold cyan]1. General CLI & Subcommand Help[/bold cyan]\n"
+            "  [yellow]quantumlens --help[/yellow]         # Global help options\n"
+            "  [yellow]qlens --help[/yellow]               # Shorthand alias help\n"
+            "  [yellow]quantumlens scan --help[/yellow]    # Specific scan options help\n\n"
+            "[bold cyan]2. Key Flag Parameters & Short Syntax[/bold cyan]\n"
+            "  [yellow]-x, --shelf-life[/yellow]     Data confidentiality shelf-life X (in years)\n"
+            "  [yellow]-y, --migration-time[/yellow] Infrastructure migration time Y (in years)\n"
+            "  [yellow]-z, --crqc-timeline[/yellow]   Quantum computer arrival timeline Z (in years)\n"
+            "  [yellow]-p, --port[/yellow]            FastAPI interactive dashboard port (default: 8000)\n"
+            "  [yellow]--host[/yellow]                Host interface binding for server (default: 127.0.0.1)\n"
+            "  [yellow]--no-server[/yellow]           Run scan without spawning background web server\n\n"
+            "[bold cyan]3. Mosca's Theorem Customization ($X + Y > Z$)[/bold cyan]\n"
+            "  [yellow]quantumlens scan . --shelf-life 15 --migration-time 7 --crqc-timeline 10[/yellow]\n"
+            "  [yellow]quantumlens scan . -x 15 -y 7 -z 10[/yellow]\n\n"
+            "[bold cyan]4. Interactive Web Dashboard Options[/bold cyan]\n"
+            "  [yellow]quantumlens scan . --port 8080[/yellow]                     # Launch dashboard on custom port\n"
+            "  [yellow]quantumlens scan . --host 0.0.0.0 --port 8000[/yellow]       # Expose server to external network\n"
+            "  [yellow]quantumlens scan . --no-server[/yellow]                    # Terminal-only console scan\n\n"
+            "[bold cyan]5. Target Directory & Module Usage[/bold cyan]\n"
+            "  [yellow]quantumlens scan quantum_lens/tests/mock_repo[/yellow]         # Scan target subfolder\n"
+            "  [yellow]quantumlens scan .[/yellow]                                  # Scan current workspace\n"
+            "  [yellow]qlens scan .[/yellow]                                        # Use shorthand alias\n"
+            "  [yellow]python -m quantum_lens scan .[/yellow]                       # Module syntax",
+            title="[bold bright_cyan]CLI Usage & Options Guide[/bold bright_cyan]",
+            border_style="cyan",
+        )
+    )
+
+
+def setup_ai_model_interactive():
+    """Interactive AI model manager and connection tester."""
+    render_logo(console)
+    console.print("[bold cyan]🤖 Air-Gapped Local AI Co-Pilot Setup[/bold cyan]\n")
+
+    ollama = OllamaClient()
+    is_active = ollama.is_available()
+    status_str = "[bold green]ONLINE (Active)[/bold green]" if is_active else "[bold red]OFFLINE (Using Heuristic Fallbacks)[/bold red]"
+
+    table = Table(title="Ollama AI Configuration", border_style="cyan")
+    table.add_column("Setting", style="bold white")
+    table.add_column("Current Value", style="yellow")
+    table.add_row("Ollama API Endpoint", OLLAMA_ENDPOINT)
+    table.add_row("Primary Model", OLLAMA_PRIMARY_MODEL)
+    table.add_row("Fallback Model", OLLAMA_FALLBACK_MODEL)
+    table.add_row("Server Connection", status_str)
+    console.print(table)
+    console.print()
+
+    if not is_active:
+        console.print(
+            Panel(
+                "[bold yellow]How to Start Local Air-Gapped Ollama AI:[/bold yellow]\n\n"
+                "1. Install Ollama from [bold cyan]https://ollama.com[/bold cyan]\n"
+                "2. Run the model in your terminal:\n"
+                "   [bold green]ollama run qwen2.5-coder:1.5b[/bold green]\n"
+                "3. QuantumLens will automatically detect the server at [bold cyan]http://localhost:11434[/bold cyan]",
+                title="[bold yellow]AI Setup Instructions[/bold yellow]",
+                border_style="yellow",
+            )
+        )
+    else:
+        console.print("[bold green]✓ Local Ollama AI co-pilot is connected and ready to synthesize PQC code diffs![/bold green]\n")
+
+    Prompt.ask("\nPress Enter to return to main menu", default="")
+
+
+def mosca_calculator_interactive():
+    """Interactive CLI calculator for Mosca's Theorem (X + Y > Z)."""
+    render_logo(console)
+    console.print("[bold cyan]⏳ Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold cyan]\n")
+
+    x = FloatPrompt.ask("Enter Data Confidentiality Shelf-Life X (years)", default=10.0)
+    y = FloatPrompt.ask("Enter Infrastructure Migration Time Y (years)", default=5.0)
+    z = FloatPrompt.ask("Enter Quantum Computer Arrival Timeline Z (years)", default=8.0)
+
+    sum_xy = round(x + y, 2)
+    is_hndl = sum_xy > z
+
+    console.print()
+    if is_hndl:
+        console.print(
+            Panel(
+                f"[bold red]CRITICAL THREAT: Harvest-Now-Decrypt-Later (HNDL) ACTIVE[/bold red]\n\n"
+                f"[yellow]Retain + Migrate (X + Y):[/yellow] [bold red]{sum_xy} years[/bold red]\n"
+                f"[yellow]CRQC Quantum Arrival (Z):[/yellow] [bold cyan]{z} years[/bold renewal]\n\n"
+                f"Because X + Y ({sum_xy}y) > Z ({z}y), adversaries can intercept encrypted data today\n"
+                f"and decrypt it once a quantum computer arrives before your migration completes.\n"
+                f"Immediate migration to NIST FIPS 203 (ML-KEM) / FIPS 204 (ML-DSA) is required.",
+                title="[bold red]Mosca Evaluation Result[/bold red]",
+                border_style="red",
+            )
+        )
+    else:
+        console.print(
+            Panel(
+                f"[bold green]COMPLIANT: Systems Safe Within Quantum Horizon[/bold green]\n\n"
+                f"[yellow]Retain + Migrate (X + Y):[/yellow] [bold green]{sum_xy} years[/bold green]\n"
+                f"[yellow]CRQC Quantum Arrival (Z):[/yellow] [bold cyan]{z} years[/bold cyan]\n\n"
+                f"Because X + Y ({sum_xy}y) <= Z ({z}y), migration will complete before quantum computers arrive.",
+                title="[bold green]Mosca Evaluation Result[/bold green]",
+                border_style="green",
+            )
         )
 
+    Prompt.ask("\nPress Enter to return to main menu", default="")
 
-@cli_app.command()
-def scan(
-    target_directory: str = typer.Argument(
-        ".", help="Path to project or codebase target directory to scan (defaults to current directory)"
-    ),
-    shelf_life: float = typer.Option(
-        DEFAULT_SHELF_LIFE_X,
-        "--shelf-life",
-        "-x",
-        help="Mosca Theorem Data Shelf-Life X (years)",
-    ),
-    migration_time: float = typer.Option(
-        DEFAULT_MIGRATION_TIME_Y,
-        "--migration-time",
-        "-y",
-        help="Mosca Theorem Migration Time Y (years)",
-    ),
-    crqc_timeline: float = typer.Option(
-        DEFAULT_CRQC_TIMELINE_Z,
-        "--crqc-timeline",
-        "-z",
-        help="Mosca Theorem Quantum Arrival Z (years)",
-    ),
-    port: int = typer.Option(
-        DEFAULT_PORT,
-        "--port",
-        "-p",
-        help="Port for local interactive FastAPI dashboard",
-    ),
-    host: str = typer.Option(
-        DEFAULT_HOST,
-        "--host",
-        help="Host interface for dashboard server",
-    ),
-    no_server: bool = typer.Option(
-        False,
-        "--no-server",
-        help="Run analysis and print summary without launching background web server",
-    ),
+
+def blast_radius_preview():
+    """Displays 5-Area PQC Architectural Blast-Radius breakdown."""
+    render_logo(console)
+    console.print("[bold cyan]⚡ 5-Area PQC Architectural Blast-Radius Audit Blueprint[/bold cyan]\n")
+
+    table = Table(title="5 Non-Encryption Architectural Risk Areas", border_style="yellow")
+    table.add_column("Area", style="bold yellow")
+    table.add_column("Name", style="bold white")
+    table.add_column("Vulnerability Description", style="cyan")
+    table.add_column("Remediation Blueprint", style="bold green")
+
+    table.add_row(
+        "Area 1",
+        "Database Storage",
+        "PQC keys/signatures (ML-DSA-44 >= 2,420 bytes) overflow VARCHAR(n) & MySQL/PostgreSQL 767-byte B-tree index caps.",
+        "Generate ALTER TABLE migrations to TEXT/BLOB.",
+    )
+    table.add_row(
+        "Area 2",
+        "Web Tokens & Cookies",
+        "Asymmetric PQC JWTs expand tokens > 4 KB, breaching browser cookie limits.",
+        "Migrate to server-side Redis session stores with 36-byte UUID tokens.",
+    )
+    table.add_row(
+        "Area 3",
+        "Network Connections",
+        "Large multi-KB PQC handshakes exceed 1,500-byte MTU, causing UDP fragmentation packet loss.",
+        "Implement TLS 1.3 RFC 8879 certificate compression.",
+    )
+    table.add_row(
+        "Area 4",
+        "Code Architecture",
+        "Direct asymmetric encryption (Cipher.doFinal) lacks KEM/DEM hybrid encapsulation.",
+        "Refactor to NIST FIPS 203 ML-KEM-768 + AES-256-GCM hybrid scheme.",
+    )
+    table.add_row(
+        "Area 5",
+        "Edge Devices & Hardware",
+        "MCU RAM <= 64 KB suffers polynomial stack overflow with ML-DSA.",
+        "Migrate edge nodes to stateful hash signatures (FIPS 205 SLH-DSA / LMS).",
+    )
+
+    console.print(table)
+    Prompt.ask("\nPress Enter to return to main menu", default="")
+
+
+def interactive_menu():
+    """Main Claude-like interactive CLI launcher loop."""
+    while True:
+        console.clear()
+        render_logo(console)
+
+        console.print("[bold cyan]Select an operation from the options below:[/bold cyan]\n")
+        console.print("  [bold green][1][/bold green] 🚀 [bold white]Start Cryptographic Scan & Launch Dashboard[/bold white]")
+        console.print("  [bold green][2][/bold green] 🤖 [bold white]Setup & Configure Local AI Model (Ollama / Qwen2.5-Coder)[/bold white]")
+        console.print("  [bold green][3][/bold green] ⏳ [bold white]Mosca's Theorem Threat Calculator ($X + Y > Z$)[/bold white]")
+        console.print("  [bold green][4][/bold green] 📋 [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
+        console.print("  [bold green][5][/bold green] ⚡ [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
+        console.print("  [bold green][6][/bold green] 📚 [bold white]Command-Line Options & Cheat Sheet[/bold white]")
+        console.print("  [bold red][7][/bold red] ❌ [bold white]Exit[/bold white]\n")
+
+        choice = Prompt.ask("Enter option number [1-7]", choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
+
+        if choice == "1":
+            console.clear()
+            render_logo(console)
+            console.print("[bold cyan]🚀 Configure Cryptographic Scan[/bold cyan]\n")
+            target_dir = Prompt.ask("Target codebase directory to scan", default=".")
+            shelf_life = FloatPrompt.ask("Mosca Shelf-Life X (years)", default=DEFAULT_SHELF_LIFE_X)
+            migration_time = FloatPrompt.ask("Mosca Migration Time Y (years)", default=DEFAULT_MIGRATION_TIME_Y)
+            crqc_timeline = FloatPrompt.ask("Mosca Quantum Timeline Z (years)", default=DEFAULT_CRQC_TIMELINE_Z)
+            port = IntPrompt.ask("Dashboard Port", default=DEFAULT_PORT)
+            host = Prompt.ask("Dashboard Host", default=DEFAULT_HOST)
+            no_server = Confirm.ask("Run terminal-only scan without launching web server?", default=False)
+
+            execute_scan(
+                target_directory=target_dir,
+                shelf_life=shelf_life,
+                migration_time=migration_time,
+                crqc_timeline=crqc_timeline,
+                port=port,
+                host=host,
+                no_server=no_server,
+            )
+            break
+        elif choice == "2":
+            console.clear()
+            setup_ai_model_interactive()
+        elif choice == "3":
+            console.clear()
+            mosca_calculator_interactive()
+        elif choice == "4":
+            console.clear()
+            render_logo(console)
+            console.print("[bold cyan]📋 Export CycloneDX v1.6 CBOM[/bold cyan]\n")
+            target_dir = Prompt.ask("Target codebase directory", default=".")
+            out_file = Prompt.ask("Output file path", default="cbom.json")
+            export_cbom(target_dir, out_file)
+            Prompt.ask("\nPress Enter to return to main menu", default="")
+        elif choice == "5":
+            console.clear()
+            blast_radius_preview()
+        elif choice == "6":
+            console.clear()
+            render_logo(console)
+            show_cheat_sheet()
+            Prompt.ask("\nPress Enter to return to main menu", default="")
+        elif choice == "7":
+            console.print("\n[bold cyan]Exiting QuantumLens. Keep your cryptography quantum-safe![/bold cyan]")
+            sys.exit(0)
+
+
+def export_cbom(target_directory: str, output_path: str):
+    """Generates CycloneDX CBOM JSON document for a directory."""
+    target_path = Path(target_directory).resolve()
+    if not target_path.exists():
+        console.print(f"[bold red]Error:[/] Directory '{target_directory}' does not exist.")
+        return
+
+    ast_scanner = ASTScanner()
+    findings = ast_scanner.scan_directory(str(target_path))
+    blast_engine = BlastRadiusEngine()
+    blast_alerts = blast_engine.audit_directory(str(target_path))
+    mosca = MoscaEngine()
+    risk_results = mosca.evaluate_findings(findings, DEFAULT_SHELF_LIFE_X, DEFAULT_MIGRATION_TIME_Y, DEFAULT_CRQC_TIMELINE_Z)
+
+    cbom_builder = CBOMBuilder()
+    cbom_doc = cbom_builder.build_cbom(
+        project_name=target_path.name,
+        target_dir=str(target_path),
+        risk_results=risk_results,
+        blast_alerts=blast_alerts,
+    )
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(cbom_doc, f, indent=2)
+
+    console.print(f"[bold green]✓ CycloneDX 1.6 CBOM successfully exported to:[/] [yellow]{output_path}[/yellow]")
+
+
+def execute_scan(
+    target_directory: str,
+    shelf_life: float,
+    migration_time: float,
+    crqc_timeline: float,
+    port: int,
+    host: str,
+    no_server: bool,
 ):
-    """
-    Executes QuantumLens cryptographic discovery, 5-area PQC blast-radius audit,
-    Mosca risk evaluation, CycloneDX 1.6 CBOM output, and launches interactive UI.
-    """
+    """Core scanner execution logic."""
     target_path = Path(target_directory).resolve()
 
     if not target_path.exists():
@@ -126,10 +333,10 @@ def scan(
 
     console.print(
         Panel.fit(
-            f"[bold cyan]QuantumLens[/] Enterprise Cryptographic Discovery & PQC Analysis Tool\n"
+            f"[bold cyan]QuantumLens Analysis Engine[/bold cyan]\n"
             f"[dim]Target Directory:[/] [yellow]{target_path}[/]\n"
             f"[dim]Mosca Parameters:[/] X={shelf_life}y, Y={migration_time}y, Z={crqc_timeline}y",
-            title="[bold green]Initializing QuantumLens Engine[/]",
+            title="[bold green]Scanning Codebase[/bold green]",
             border_style="cyan",
         )
     )
@@ -269,6 +476,83 @@ def scan(
                 time.sleep(1)
         except KeyboardInterrupt:
             console.print("\n[yellow]Dashboard server stopped.[/]")
+
+
+@cli_app.callback(invoke_without_command=True)
+def main_callback(ctx: typer.Context):
+    """
+    QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool
+    """
+    if ctx.invoked_subcommand is None:
+        interactive_menu()
+
+
+@cli_app.command()
+def scan(
+    target_directory: str = typer.Argument(
+        ".", help="Path to project or codebase target directory to scan (defaults to current directory)"
+    ),
+    shelf_life: float = typer.Option(
+        DEFAULT_SHELF_LIFE_X,
+        "--shelf-life",
+        "-x",
+        help="Mosca Theorem Data Shelf-Life X (years)",
+    ),
+    migration_time: float = typer.Option(
+        DEFAULT_MIGRATION_TIME_Y,
+        "--migration-time",
+        "-y",
+        help="Mosca Theorem Migration Time Y (years)",
+    ),
+    crqc_timeline: float = typer.Option(
+        DEFAULT_CRQC_TIMELINE_Z,
+        "--crqc-timeline",
+        "-z",
+        help="Mosca Theorem Quantum Arrival Z (years)",
+    ),
+    port: int = typer.Option(
+        DEFAULT_PORT,
+        "--port",
+        "-p",
+        help="Port for local interactive FastAPI dashboard",
+    ),
+    host: str = typer.Option(
+        DEFAULT_HOST,
+        "--host",
+        help="Host interface for dashboard server",
+    ),
+    no_server: bool = typer.Option(
+        False,
+        "--no-server",
+        help="Run analysis and print summary without launching background web server",
+    ),
+):
+    """
+    Executes QuantumLens cryptographic discovery, 5-area PQC blast-radius audit,
+    Mosca risk evaluation, CycloneDX 1.6 CBOM output, and launches interactive UI.
+    """
+    execute_scan(
+        target_directory=target_directory,
+        shelf_life=shelf_life,
+        migration_time=migration_time,
+        crqc_timeline=crqc_timeline,
+        port=port,
+        host=host,
+        no_server=no_server,
+    )
+
+
+@cli_app.command()
+def menu():
+    """Launches the interactive Claude-like QuantumLens CLI launcher."""
+    interactive_menu()
+
+
+@cli_app.command()
+def cheat_sheet():
+    """Displays QuantumLens CLI command cheat sheet & options reference."""
+    render_logo(console)
+    show_cheat_sheet()
 
 
 def main():
