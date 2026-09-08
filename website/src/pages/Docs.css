@@ -1,0 +1,654 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Docs Page Scoped Typography & Modern SaaS Theme
+   Style inspired by Beast Insights:
+   - Font: Plus Jakarta Sans / Inter (modern geometric grotesque)
+   - Expanded sidebar width (360px) starting right from top
+   - Larger font size for steps with number badges & subtitles
+   - Natural sidebar height as per need (clean fit-content)
+   - Screen-height min-height for short content, expanding content-wise
+   - Previous & Next bottom navigation controls
+   - Restrained 1-2 color palette suited to the dark navy background
+   - Strictly scoped to .docs-page-container so other pages are unaffected
+   ───────────────────────────────────────────────────────────────────────── */
+
+.docs-page-container {
+  --docs-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --docs-code-font: 'JetBrains Mono', monospace;
+  
+  /* 1-2 Accent colors suited to the dark background */
+  --docs-accent: #38bdf8;          /* Electric Sky Cyan */
+  --docs-accent-glow: rgba(56, 189, 248, 0.12);
+  --docs-accent-subtle: rgba(56, 189, 248, 0.06);
+  --docs-status: #10b981;          /* Subtle Emerald Mint for status badges */
+  
+  /* High-contrast text scale for comfortable reading on dark background */
+  --docs-text-primary: #ffffff;
+  --docs-text-heading: #f8fafc;
+  --docs-text-body: #cbd5e1;       /* Crisp, legible Slate-300 */
+  --docs-text-muted: #94a3b8;      /* Slate-400 for secondary descriptions */
+  --docs-text-dim: #64748b;        /* Slate-500 */
+  
+  /* Dark container & border backgrounds */
+  --docs-card-bg: rgba(10, 16, 28, 0.88);
+  --docs-border: rgba(255, 255, 255, 0.08);
+  --docs-border-hover: rgba(56, 189, 248, 0.3);
+
+  font-family: var(--docs-font) !important;
+  color: var(--docs-text-body);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure all nested elements inside Docs inherit this font */
+.docs-page-container * {
+  font-family: inherit;
+}
+
+/* Monospace overrides for code */
+.docs-page-container code,
+.docs-page-container pre,
+.docs-page-container .code-block,
+.docs-page-container .code-block pre,
+.docs-page-container .code-block code {
+  font-family: var(--docs-code-font) !important;
+}
+
+/* ─── Expanded Documentation Container Width ─── */
+.docs-page-container .container {
+  max-width: 1560px !important;
+  width: 100% !important;
+  padding: 0 3rem !important;
+}
+
+.docs-page-container .docs-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr) !important;
+  gap: 3.5rem !important;
+  align-items: start !important;
+}
+
+/* ─── Redesigned Sidebar: Expanded Width, Larger Step Font, Fit-Content Height ─── */
+.docs-page-container .docs-sidebar {
+  position: sticky !important;
+  top: 88px !important;
+  height: auto !important;
+  min-height: fit-content !important;
+  max-height: calc(100vh - 105px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--docs-card-bg);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 16px !important;
+  padding: 1.35rem 1.15rem;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  z-index: 10;
+}
+
+/* Slim scrollbar for sidebar if content overflows */
+.docs-page-container .docs-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+.docs-page-container .docs-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.2);
+  border-radius: 4px !important;
+}
+
+.docs-page-container .docs-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--docs-border);
+  margin-bottom: 0.85rem;
+}
+
+.docs-page-container .docs-sidebar-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.docs-page-container .docs-sidebar-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--docs-text-primary);
+}
+
+.docs-page-container .docs-sidebar-step-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--docs-accent);
+}
+
+/* ─── Sidebar Navigation: Clean Titles & Appropriate Spacing ─── */
+.docs-page-container .docs-sidebar-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  margin: 0.6rem 0;
+}
+
+.docs-page-container .docs-step-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.82rem 1.05rem;
+  border-radius: 10px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--docs-text-muted);
+}
+
+.docs-page-container .docs-step-nav-btn:hover {
+  background: rgba(56, 189, 248, 0.06);
+  border-color: rgba(56, 189, 248, 0.18);
+  color: var(--docs-text-primary);
+  transform: translateX(3px);
+}
+
+.docs-page-container .docs-step-nav-btn.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.12);
+}
+
+.docs-page-container .docs-step-icon {
+  color: var(--docs-text-dim);
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.docs-page-container .docs-step-nav-btn:hover .docs-step-icon {
+  color: var(--docs-accent);
+}
+
+.docs-page-container .docs-step-nav-btn.active .docs-step-icon {
+  color: var(--docs-accent);
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+
+.docs-page-container .docs-step-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: inherit;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.docs-page-container .docs-step-chevron {
+  color: var(--docs-text-dim);
+  opacity: 0.4;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.docs-page-container .docs-step-nav-btn:hover .docs-step-chevron,
+.docs-page-container .docs-step-nav-btn.active .docs-step-chevron {
+  color: var(--docs-accent);
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Sidebar Footer Card */
+.docs-page-container .docs-sidebar-footer {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--docs-border);
+  background: transparent;
+}
+
+.docs-page-container .docs-footer-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--docs-text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.docs-page-container .docs-footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: var(--docs-status);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+
+.docs-page-container .docs-sidebar-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px !important;
+  text-decoration: none;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(56, 189, 248, 0.22));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--docs-accent);
+  transition: all 0.2s ease;
+}
+
+.docs-page-container .docs-sidebar-cta:hover {
+  background: linear-gradient(135deg, #1d4ed8, #0284c7);
+  color: #ffffff;
+  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+  transform: translateY(-1px);
+}
+
+/* ─── Documentation Content Area (Screen-Height Minimum & Flexible Expansion) ─── */
+.docs-page-container .docs-content {
+  min-width: 0;
+  max-width: 1080px;
+  min-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.docs-page-container .docs-content-body {
+  flex: 1;
+}
+
+/* ─── Hero Header for Current Step (Badges Removed) ─── */
+.docs-page-container .docs-hero {
+  margin-bottom: 2.75rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--docs-border);
+}
+
+.docs-page-container .docs-step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.docs-page-container .docs-indicator-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--docs-accent);
+}
+
+.docs-page-container .docs-indicator-category {
+  font-size: 0.82rem;
+  color: var(--docs-text-muted);
+}
+
+.docs-page-container .docs-main-title {
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--docs-text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.docs-page-container .docs-main-title .docs-title-muted {
+  color: var(--docs-text-muted);
+  font-weight: 600;
+}
+
+.docs-page-container .docs-main-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--docs-text-muted);
+  max-width: 860px;
+  margin-bottom: 0;
+}
+
+/* ─── Section Headings (Medium & Spacious) ─── */
+.docs-page-container .docs-content h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  color: var(--docs-text-primary);
+  margin-top: 2rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--docs-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.docs-page-container .docs-content h2:first-of-type {
+  margin-top: 0;
+}
+
+.docs-page-container .docs-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--docs-text-heading);
+  margin-top: 2rem;
+  margin-bottom: 0.85rem;
+}
+
+/* ─── Paragraphs & Spacing ─── */
+.docs-page-container .docs-content p {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--docs-text-body);
+  margin-bottom: 1.35rem;
+  letter-spacing: -0.005em;
+}
+
+.docs-page-container .docs-content strong {
+  font-weight: 600;
+  color: var(--docs-text-primary);
+}
+
+/* ─── Lists & List Items ─── */
+.docs-page-container .docs-content ul,
+.docs-page-container .docs-content ol {
+  font-size: 0.975rem;
+  line-height: 1.75;
+  color: var(--docs-text-body);
+  margin-bottom: 1.75rem;
+  padding-left: 1.5rem;
+}
+
+.docs-page-container .docs-content li {
+  margin-bottom: 0.65rem;
+  padding-left: 0.25rem;
+}
+
+.docs-page-container .docs-content ul li::marker {
+  color: var(--docs-accent);
+}
+
+.docs-page-container .docs-content ol li::marker {
+  color: var(--docs-accent);
+  font-weight: 600;
+}
+
+/* ─── Inline Code ─── */
+.docs-page-container code {
+  font-family: var(--docs-code-font);
+  font-size: 0.85rem;
+  color: var(--docs-accent);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  padding: 0.2rem 0.45rem;
+  border-radius: 5px !important;
+  word-break: break-word;
+}
+
+/* ─── CodeBlock Component Container ─── */
+.docs-page-container .code-block {
+  margin: 1.75rem 0;
+  border: 1px solid var(--docs-border);
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #05080e;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.docs-page-container .code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  background: rgba(10, 16, 28, 0.85);
+  border-bottom: 1px solid var(--docs-border);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--docs-text-muted);
+}
+
+.docs-page-container .code-block-header span {
+  font-family: var(--docs-code-font) !important;
+  color: var(--docs-accent);
+}
+
+/* ─── Redesigned Blue Copy Button ─── */
+.docs-page-container .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 7px !important;
+  font-family: var(--docs-font) !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.docs-page-container .copy-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 3px 8px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+.docs-page-container .copy-btn:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+}
+
+.docs-page-container .copy-btn.copied {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+.docs-page-container .code-block pre {
+  padding: 1.25rem;
+  margin: 0;
+  background: transparent;
+  line-height: 1.6;
+}
+
+.docs-page-container .code-block pre code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+}
+
+/* ─── API Command Table ─── */
+.docs-page-container .table-wrapper {
+  margin: 1.75rem 0;
+  border: 1px solid var(--docs-border);
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: var(--docs-card-bg);
+}
+
+.docs-page-container .command-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.docs-page-container .command-table th {
+  background: rgba(8, 13, 23, 0.9);
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--docs-border);
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  color: var(--docs-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.docs-page-container .command-table td {
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid var(--docs-border);
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  color: var(--docs-text-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.docs-page-container .command-table tr:last-child td {
+  border-bottom: none;
+}
+
+.docs-page-container .command-table tr:hover td {
+  background: var(--docs-accent-subtle);
+}
+
+/* ─── Bottom Navigation: Previous & Next Controls ─── */
+.docs-page-container .docs-step-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--docs-border);
+}
+
+.docs-page-container .pagination-empty-slot {
+  flex: 1;
+}
+
+.docs-page-container .docs-pagination-btn {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1.1rem 1.5rem;
+  border-radius: 12px !important;
+  background: rgba(12, 18, 32, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  min-width: 260px;
+}
+
+.docs-page-container .docs-pagination-btn.next {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.docs-page-container .docs-pagination-btn:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.2);
+  transform: translateY(-2px);
+}
+
+.docs-page-container .pagination-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--docs-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.docs-page-container .docs-pagination-btn:hover .pagination-icon-box {
+  background: var(--docs-accent);
+  color: #04070d;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.docs-page-container .pagination-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-page-container .pagination-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--docs-text-muted);
+}
+
+.docs-page-container .pagination-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 0.15rem;
+}
+
+/* ─── Responsive Adjustments ─── */
+@media (max-width: 1100px) {
+  .docs-page-container .container {
+    padding: 0 1.5rem !important;
+  }
+  
+  .docs-page-container .docs-layout {
+    grid-template-columns: 300px minmax(0, 1fr) !important;
+    gap: 2.5rem !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .docs-page-container .docs-layout {
+    grid-template-columns: 1fr !important;
+    gap: 2.5rem !important;
+  }
+  
+  .docs-page-container .docs-sidebar {
+    position: static !important;
+    top: auto !important;
+    max-height: none !important;
+  }
+  
+  .docs-page-container .docs-main-title {
+    font-size: 1.85rem;
+  }
+
+  .docs-page-container .docs-step-pagination {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .docs-page-container .docs-pagination-btn {
+    width: 100%;
+    min-width: unset;
+  }
+}

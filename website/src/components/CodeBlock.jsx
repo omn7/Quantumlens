@@ -14,8 +14,8 @@ export default function CodeBlock({ code, language = 'bash', filename }) {
     <div className="code-block">
       <div className="code-block-header">
         <span>{filename || language}</span>
-        <button className="copy-btn" onClick={handleCopy}>
-          {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+        <button className={`copy-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
+          {copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
         </button>
       </div>
       <pre><code>{code}</code></pre>

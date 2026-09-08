@@ -1,0 +1,450 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Setup Page: Simple Article Style (similar to Docs without sidebar)
+   - Wide, spacious reading container (max-width: 1240px)
+   - Clean linear article flow with Docs typography & text colors
+   - Docs-style gradient blue copy buttons (.copy-btn)
+   - Clean tables (.command-table) and code blocks
+   - Starting heading preserved; top pill and bottom next/prev removed
+   ───────────────────────────────────────────────────────────────────────── */
+
+.setup-page-container {
+  --setup-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --setup-code-font: 'JetBrains Mono', monospace;
+
+  /* Text Colors exactly matching Docs.jsx */
+  --setup-text-primary: #ffffff;
+  --setup-text-heading: #f8fafc;
+  --setup-text-body: #cbd5e1;       /* Crisp, legible Slate-300 */
+  --setup-text-muted: #94a3b8;      /* Slate-400 for secondary descriptions */
+  --setup-text-dim: #64748b;        /* Slate-500 */
+
+  /* Accents */
+  --setup-accent: #38bdf8;          /* Electric Sky Cyan */
+  --setup-accent-glow: rgba(56, 189, 248, 0.15);
+  --setup-accent-subtle: rgba(56, 189, 248, 0.06);
+  --setup-status: #10b981;          /* Emerald mint */
+
+  /* Card & Border Backgrounds matching Docs.css */
+  --setup-bg-dark: #070a12;
+  --setup-card-bg: rgba(10, 16, 28, 0.88);
+  --setup-border: rgba(255, 255, 255, 0.08);
+  --setup-border-hover: rgba(56, 189, 248, 0.35);
+
+  font-family: var(--setup-font) !important;
+  color: var(--setup-text-body);
+  line-height: 1.8;
+  background-color: transparent !important;
+  /* Matching Docs.jsx background effect: faint electric cyan technical grid + spotlight */
+  background-image: 
+    radial-gradient(circle at 50% 25%, rgba(34, 211, 238, 0.08) 0%, transparent 65%),
+    linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 25px 25px, 25px 25px;
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.setup-page-container * {
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.setup-page-container code,
+.setup-page-container pre,
+.setup-page-container .code-block,
+.setup-page-container .code-block pre,
+.setup-page-container .code-block code {
+  font-family: var(--setup-code-font) !important;
+}
+
+/* ─── Wide Centered Article Container ─── */
+.setup-page-container .container {
+  max-width: 1240px !important;
+  width: 100% !important;
+  margin: 0 auto;
+  padding: 0 2.5rem !important;
+  position: relative;
+  z-index: 1;
+}
+
+.setup-article {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* ─── Article Header ─── */
+.setup-hero {
+  margin-bottom: 3.5rem;
+  padding-bottom: 2.25rem;
+  border-bottom: 1px solid var(--setup-border);
+}
+
+/* Eyebrow Badge with Combinational Colors */
+.setup-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px !important;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  margin-bottom: 1.25rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.1);
+}
+
+.setup-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50% !important;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8, 0 0 4px #818cf8;
+}
+
+.setup-badge-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+}
+
+.setup-badge-sep {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.setup-badge-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+}
+
+/* Hero Title: Clean, unified single-color (#ffffff) */
+.setup-hero-title {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.15rem;
+}
+
+.setup-hero-title .title-large {
+  font-size: 3.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #ffffff !important;
+}
+
+.setup-hero-title .title-small {
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: #ffffff !important;
+  margin-top: 0.4rem;
+  opacity: 0.9;
+}
+
+/* Reduced Description Text */
+.setup-hero-desc {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: #94a3b8;
+  max-width: 820px;
+  margin-bottom: 0;
+}
+
+/* ─── Section Headings (matching Docs.css) ─── */
+.setup-article h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  color: var(--setup-text-primary);
+  margin-top: 3.25rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--setup-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.setup-article h2:first-of-type {
+  margin-top: 0;
+}
+
+.setup-article h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  color: var(--setup-text-heading);
+  margin-top: 2rem;
+  margin-bottom: 0.85rem;
+}
+
+/* ─── Text & Paragraphs (matching Docs.css) ─── */
+.setup-article p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--setup-text-body);
+  margin-bottom: 1.35rem;
+  letter-spacing: -0.005em;
+}
+
+.setup-article strong {
+  font-weight: 600;
+  color: var(--setup-text-primary);
+}
+
+.setup-article a {
+  color: var(--setup-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.setup-article a:hover {
+  color: #7dd3fc;
+}
+
+/* ─── Lists ─── */
+.setup-article ul,
+.setup-article ol {
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--setup-text-body);
+  margin-bottom: 1.75rem;
+  padding-left: 1.5rem;
+}
+
+.setup-article li {
+  margin-bottom: 0.65rem;
+  padding-left: 0.25rem;
+}
+
+.setup-article ul li::marker {
+  color: var(--setup-accent);
+}
+
+.setup-article ol li::marker {
+  color: var(--setup-accent);
+  font-weight: 600;
+}
+
+/* ─── Callout Card (Bluish-White & Subtle Purple Shades) ─── */
+.setup-callout-card {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.88) 0%, rgba(20, 24, 48, 0.76) 100%);
+  border: 1px solid rgba(165, 180, 252, 0.16);
+  border-radius: 12px !important;
+  padding: 1.4rem 1.65rem;
+  margin: 1.5rem 0 2rem;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.22s ease;
+}
+
+.setup-callout-card:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 6px 24px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.setup-callout-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* ─── Inline Code ─── */
+.setup-page-container code {
+  font-family: var(--setup-code-font);
+  font-size: 0.85rem;
+  color: var(--setup-accent);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  padding: 0.2rem 0.45rem;
+  border-radius: 5px !important;
+}
+
+/* ─── CodeBlock Component Container ─── */
+.setup-page-container .code-block {
+  margin: 1.5rem 0 2rem;
+  border: 1px solid var(--setup-border);
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: #05080e;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.setup-page-container .code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  background: rgba(10, 16, 28, 0.9);
+  border-bottom: 1px solid var(--setup-border);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--setup-text-muted);
+}
+
+.setup-page-container .code-block-header span {
+  font-family: var(--setup-code-font) !important;
+  color: var(--setup-accent);
+}
+
+.setup-page-container .code-block pre {
+  padding: 1.25rem;
+  margin: 0;
+  background: transparent;
+  line-height: 1.6;
+}
+
+.setup-page-container .code-block pre code {
+  background: transparent !important;
+  border: none !important;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+}
+
+/* ─── Docs-Style Gradient Blue Copy Button ─── */
+.setup-page-container .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 7px !important;
+  font-family: var(--setup-font) !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.setup-page-container .copy-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  border-color: #7dd3fc;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 3px 8px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+.setup-page-container .copy-btn:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+}
+
+.setup-page-container .copy-btn.copied {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-color: #34d399;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+/* ─── Command Table (matching Docs.css) ─── */
+.setup-page-container .command-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--setup-border);
+  border-radius: 10px !important;
+  background: rgba(6, 10, 18, 0.6);
+  margin: 1.5rem 0 2.5rem;
+}
+
+.setup-page-container .command-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.setup-page-container .command-table th {
+  background: rgba(8, 13, 23, 0.95);
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--setup-border);
+  color: var(--setup-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.setup-page-container .command-table td {
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid var(--setup-border);
+  color: var(--setup-text-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.setup-page-container .command-table tr:last-child td {
+  border-bottom: none;
+}
+
+.setup-page-container .command-table tr:hover td {
+  background: rgba(56, 189, 248, 0.04);
+}
+
+.setup-page-container .command-table code {
+  color: var(--setup-accent);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px !important;
+}
+
+/* ─── FAQ Section within Article ─── */
+.setup-faq-item {
+  background: var(--setup-card-bg);
+  border: 1px solid var(--setup-border);
+  border-radius: 10px !important;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  transition: all 0.2s ease;
+}
+
+.setup-faq-item:hover {
+  border-color: var(--setup-border-hover);
+}
+
+.setup-faq-question {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--setup-accent);
+  margin-bottom: 0.45rem;
+}
+
+.setup-faq-answer {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--setup-text-body);
+  margin-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .setup-page-container .container {
+    padding: 0 1.25rem !important;
+  }
+
+  .setup-hero-title .title-large {
+    font-size: 2.15rem;
+  }
+
+  .setup-hero-title .title-small {
+    font-size: 1.3rem;
+  }
+}
+
