@@ -55,17 +55,23 @@ scan_state: Dict[str, Any] = {
     "agility_score": 0.0,
 }
 
-# MongoDB Atlas Integration
-MONGO_URI = os.getenv(
-    "DATABASE_URL",
-    "mongodb+srv://jayeshmahajan992_db_user:16LxnRyRpPpLFu5U@quantumlens.yfsbm4l.mongodb.net/quantumlens?retryWrites=true&w=majority&appName=QuantumLens"
-)
+from dotenv import load_dotenv
+
+ENV_PATH = Path(__file__).parent.parent.parent / ".env"
+if ENV_PATH.exists():
+    load_dotenv(dotenv_path=ENV_PATH)
+else:
+    load_dotenv()
+
+# MongoDB Atlas Integration (Loaded strictly from .env)
+MONGO_URI = os.getenv("DATABASE_URL")
 
 mongo_client = None
-try:
-    mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
-except Exception as err:
-    print("MongoDB Atlas Client initialization info:", err)
+if MONGO_URI:
+    try:
+        mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
+    except Exception as err:
+        print("MongoDB Atlas Client initialization info:", err)
 
 TOKENS_FILE_PATH = get_config_dir() / "tokens_db.json"
 USER_SESSION_PATH = get_config_dir() / "user_session.json"
