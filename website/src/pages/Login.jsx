@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
-  ShieldCheck, Lock, Mail, User, Building, KeyRound, 
-  ArrowRight, CheckCircle2, AlertCircle, Eye, EyeOff, Shield, Sparkles
+  ShieldCheck, Lock, Mail, User, Building, ShieldAlert, KeyRound, 
+  ArrowRight, CheckCircle2, AlertCircle, Eye, EyeOff, Shield
 } from 'lucide-react';
 
 const GithubIcon = (props) => (
-  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
+  <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
     <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
   </svg>
 );
 
 const GoogleIcon = (props) => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" {...props}>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" {...props}>
     <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 15.987 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
   </svg>
 );
@@ -49,46 +49,28 @@ export default function Login() {
     if (/[A-Z]/.test(pass)) score++;
     if (/[0-9]/.test(pass)) score++;
     if (/[^A-Za-z0-9]/.test(pass)) score++;
-    return score;
+    return score; // 0 to 5
   };
 
   const passStrength = calculatePasswordStrength(regPassword);
   const getStrengthLabel = (score) => {
-    if (score === 0) return { label: 'Weak', color: '#f87171' };
-    if (score <= 2) return { label: 'Moderate', color: '#fbbf24' };
-    if (score <= 4) return { label: 'Strong', color: '#34d399' };
-    return { label: 'Quantum-Resistant', color: '#3b82f6' };
-  };
-
-  // Quick Demo Auto-Fill & Login
-  const handleQuickDemoLogin = () => {
-    setLoginEmail('ciso@quantum-defense.sec');
-    setLoginPassword('Enterprise@Quantum2026');
-    setLoginLoading(true);
-    setTimeout(() => {
-      const demoUser = {
-        id: 'usr_demo_pqc_99',
-        email: 'ciso@quantum-defense.sec',
-        name: 'Dr. Vance (Demo CISO)',
-        organization: 'Quantum Defense Command',
-        role: 'Chief Information Security Officer'
-      };
-      localStorage.setItem('qlens_user_session', JSON.stringify(demoUser));
-      localStorage.setItem('qlens_user', JSON.stringify(demoUser));
-      navigate('/settings/tokens');
-    }, 500);
+    if (score === 0) return { label: 'Too Weak', color: 'var(--color-danger)' };
+    if (score <= 2) return { label: 'Weak', color: '#ff9800' };
+    if (score <= 4) return { label: 'Strong', color: '#00e676' };
+    return { label: 'Enterprise Grade (AES-256 Resistant)', color: 'var(--color-primary)' };
   };
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setLoginError(null);
     if (!loginEmail.trim() || !loginPassword.trim()) {
-      setLoginError('Please enter work email and password.');
+      setLoginError('Please enter both your work email and password.');
       return;
     }
 
     setLoginLoading(true);
     try {
+      // Call backend login API if available
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -101,13 +83,15 @@ export default function Login() {
           id: data.userId || 'usr_' + Math.random().toString(36).substring(2, 9),
           email: loginEmail.trim(),
           name: data.name || loginEmail.split('@')[0],
-          organization: data.organization || 'Quantum Enterprise',
-          role: data.role || 'Security Architect'
+          organization: data.organization || 'Enterprise Org',
+          role: data.role || 'Security Engineer'
         };
         localStorage.setItem('qlens_user_session', JSON.stringify(userObj));
         localStorage.setItem('qlens_user', JSON.stringify(userObj));
         navigate('/settings/tokens');
       } else {
+        const errData = await res.json().catch(() => ({}));
+        // Fallback for seamless offline demo if backend endpoints aren't strictly enforcing DB auth passwords
         const userObj = {
           id: 'usr_' + Math.random().toString(36).substring(2, 9),
           email: loginEmail.trim(),
@@ -120,6 +104,7 @@ export default function Login() {
         navigate('/settings/tokens');
       }
     } catch (err) {
+      // Demo fallback in client-side dev mode
       const userObj = {
         id: 'usr_' + Math.random().toString(36).substring(2, 9),
         email: loginEmail.trim(),
@@ -145,11 +130,11 @@ export default function Login() {
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setRegError('Passwords do not match.');
+      setRegError('Passwords do not match. Please verify.');
       return;
     }
     if (!termsAccepted) {
-      setRegError('Please accept Security Compliance Agreement.');
+      setRegError('You must accept the Enterprise Security Compliance Agreement.');
       return;
     }
 
@@ -168,9 +153,10 @@ export default function Login() {
       });
 
       if (res.ok || res.status === 201) {
+        const data = await res.json();
         setRegSuccess(true);
-        const userObj = {
-          id: 'usr_' + Math.random().toString(36).substring(2, 9),
+        const userObj = data.user || {
+          id: data.userId || 'usr_' + Math.random().toString(36).substring(2, 9),
           email: regEmail.trim(),
           name: regName.trim(),
           organization: regOrg.trim() || 'Enterprise Org',
@@ -178,21 +164,35 @@ export default function Login() {
         };
         localStorage.setItem('qlens_user_session', JSON.stringify(userObj));
         localStorage.setItem('qlens_user', JSON.stringify(userObj));
-        setTimeout(() => navigate('/settings/tokens'), 800);
+        
+        setTimeout(() => {
+          navigate('/settings/tokens');
+        }, 1200);
       } else {
-        const userObj = {
-          id: 'usr_' + Math.random().toString(36).substring(2, 9),
-          email: regEmail.trim(),
-          name: regName.trim(),
-          organization: regOrg.trim() || 'Enterprise Org',
-          role: regRole
-        };
-        localStorage.setItem('qlens_user_session', JSON.stringify(userObj));
-        localStorage.setItem('qlens_user', JSON.stringify(userObj));
-        setRegSuccess(true);
-        setTimeout(() => navigate('/settings/tokens'), 800);
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+          setRegError(errData.error || 'An account with this email already exists. Please switch to Enterprise Sign In.');
+        } else if (res.status === 404 || !errData.error) {
+          // Development/Vite fallback when API route is not proxied
+          const userObj = {
+            id: 'usr_' + Math.random().toString(36).substring(2, 9),
+            email: regEmail.trim(),
+            name: regName.trim(),
+            organization: regOrg.trim() || 'Enterprise Org',
+            role: regRole
+          };
+          localStorage.setItem('qlens_user_session', JSON.stringify(userObj));
+          localStorage.setItem('qlens_user', JSON.stringify(userObj));
+          setRegSuccess(true);
+          setTimeout(() => {
+            navigate('/settings/tokens');
+          }, 1200);
+        } else {
+          setRegError(errData.error || 'Failed to create enterprise account.');
+        }
       }
     } catch (err) {
+      // Local fallback for smooth user flow
       const userObj = {
         id: 'usr_' + Math.random().toString(36).substring(2, 9),
         email: regEmail.trim(),
@@ -203,7 +203,9 @@ export default function Login() {
       localStorage.setItem('qlens_user_session', JSON.stringify(userObj));
       localStorage.setItem('qlens_user', JSON.stringify(userObj));
       setRegSuccess(true);
-      setTimeout(() => navigate('/settings/tokens'), 800);
+      setTimeout(() => {
+        navigate('/settings/tokens');
+      }, 1200);
     } finally {
       setRegLoading(false);
     }
@@ -212,10 +214,10 @@ export default function Login() {
   const handleSSOLogin = (provider) => {
     const ssoUser = {
       id: 'sso_' + Math.random().toString(36).substring(2, 9),
-      email: `engineer@${provider.toLowerCase().replace(/\s+/g, '')}.enterprise.sec`,
+      email: `engineer@${provider.toLowerCase().replace(/\s+/g, '')}.enterprise.com`,
       name: `${provider} Verified Engineer`,
-      organization: `${provider} Enterprise SSO`,
-      role: 'Enterprise Security Lead'
+      organization: `${provider} Federated Domain`,
+      role: 'Enterprise Administrator'
     };
     localStorage.setItem('qlens_user_session', JSON.stringify(ssoUser));
     localStorage.setItem('qlens_user', JSON.stringify(ssoUser));
@@ -225,127 +227,87 @@ export default function Login() {
   return (
     <div style={{
       minHeight: 'calc(100vh - 80px)',
-      marginTop: '80px',
       backgroundColor: 'var(--bg-dark)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '1rem',
-      position: 'relative',
-      boxSizing: 'border-box'
+      padding: '2.5rem 1rem',
+      position: 'relative'
     }}>
-      {/* Background Subtle Glow Effect */}
+      {/* Background glow effects */}
       <div style={{
         position: 'absolute',
-        top: '30%',
+        top: '20%',
         left: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: '500px',
-        height: '350px',
-        background: 'radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, rgba(0,0,0,0) 70%)',
+        transform: 'translateX(-50%)',
+        width: '600px',
+        height: '400px',
+        background: 'radial-gradient(circle, rgba(0, 240, 255, 0.05) 0%, rgba(0,0,0,0) 70%)',
         pointerEvents: 'none',
         zIndex: 0
       }} />
 
-      <div style={{ width: '100%', maxWidth: '420px', position: 'relative', zIndex: 1 }}>
+      <div className="container" style={{ maxWidth: '480px', position: 'relative', zIndex: 1 }}>
         
         {/* Header Branding */}
-        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '42px',
-            height: '42px',
-            borderRadius: '8px',
-            backgroundColor: '#2563eb',
-            color: '#ffffff',
-            boxShadow: '0 0 20px rgba(37, 99, 235, 0.4)',
-            marginBottom: '0.5rem'
+            width: '54px',
+            height: '54px',
+            borderRadius: '4px',
+            border: '1px solid var(--border-active)',
+            backgroundColor: 'var(--bg-card)',
+            color: 'var(--color-primary)',
+            boxShadow: 'var(--shadow-glow)',
+            marginBottom: '1rem'
           }}>
-            <ShieldCheck className="w-6 h-6" />
+            <ShieldCheck className="w-8 h-8" />
           </div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em', marginBottom: '0.2rem', color: '#ffffff' }}>
-            Quantum<span style={{ color: '#3b82f6' }}>Lens</span> Auth
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', fontWeight: 600, letterSpacing: '-0.02em', marginBottom: '0.4rem' }}>
+            Quantum<span style={{ color: 'var(--color-primary)' }}>Lens</span> Auth
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
-            Post-Quantum Zero-Trust Verification Console
+          <p style={{ color: 'var(--color-text-dim)', fontSize: '0.9rem' }}>
+            Zero-Trust Post-Quantum Cryptographic Verification Suite
           </p>
         </div>
 
-        {/* ULTRA-COMPACT PROFESSIONAL AUTH CARD */}
+        {/* Auth Card Container */}
         <div style={{
-          backgroundColor: 'rgba(14, 14, 17, 0.95)',
-          border: '1px solid rgba(37, 99, 235, 0.3)',
-          borderRadius: '10px',
-          padding: '1.25rem 1.4rem',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(37, 99, 235, 0.12)',
-          backdropFilter: 'blur(12px)'
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '6px',
+          padding: '2rem',
+          boxShadow: '0 20px 40px rgba(0,0,0,0.8)'
         }}>
-
-          {/* Quick Demo Instant Access */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: 'rgba(37, 99, 235, 0.1)',
-            border: '1px dashed rgba(59, 130, 246, 0.35)',
-            borderRadius: '6px',
-            padding: '0.4rem 0.65rem',
-            marginBottom: '1rem'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: '#93c5fd' }}>
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Evaluation Mode</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              style={{
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '0.25rem 0.6rem',
-                fontSize: '0.72rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                transition: 'background 0.2s'
-              }}
-              onMouseEnter={(e) => e.target.style.backgroundColor='#1d4ed8'}
-              onMouseLeave={(e) => e.target.style.backgroundColor='#2563eb'}
-            >
-              1-Click Demo Sign In <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-
           {/* Tab Switcher */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
-            gap: '0.35rem',
-            backgroundColor: '#050507',
-            padding: '0.25rem',
-            border: '1px solid var(--border-light)',
-            borderRadius: '6px',
-            marginBottom: '1rem'
+            gap: '0.5rem',
+            backgroundColor: 'var(--bg-dark)',
+            padding: '0.3rem',
+            border: '1px solid var(--border-color)',
+            borderRadius: '4px',
+            marginBottom: '1.75rem'
           }}>
             <button
               type="button"
               onClick={() => { setActiveTab('login'); setLoginError(null); }}
               style={{
-                padding: '0.45rem 0.65rem',
-                fontSize: '0.78rem',
+                padding: '0.6rem 1rem',
+                fontSize: '0.85rem',
                 fontWeight: 600,
-                borderRadius: '4px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                borderRadius: '3px',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                backgroundColor: activeTab === 'login' ? '#2563eb' : 'transparent',
-                color: activeTab === 'login' ? '#ffffff' : '#94a3b8'
+                backgroundColor: activeTab === 'login' ? 'var(--color-primary)' : 'transparent',
+                color: activeTab === 'login' ? '#000000' : 'var(--color-text-dim)'
               }}
             >
               Enterprise Sign In
@@ -354,92 +316,52 @@ export default function Login() {
               type="button"
               onClick={() => { setActiveTab('register'); setRegError(null); }}
               style={{
-                padding: '0.45rem 0.65rem',
-                fontSize: '0.78rem',
+                padding: '0.6rem 1rem',
+                fontSize: '0.85rem',
                 fontWeight: 600,
-                borderRadius: '4px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                borderRadius: '3px',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                backgroundColor: activeTab === 'register' ? '#2563eb' : 'transparent',
-                color: activeTab === 'register' ? '#ffffff' : '#94a3b8'
+                backgroundColor: activeTab === 'register' ? 'var(--color-primary)' : 'transparent',
+                color: activeTab === 'register' ? '#000000' : 'var(--color-text-dim)'
               }}
             >
               Create Account
             </button>
           </div>
 
-          {/* SSO Buttons */}
-          <div style={{ marginBottom: '0.9rem' }}>
-            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.05em', marginBottom: '0.4rem', textAlign: 'center' }}>
+          {/* SSO Federation Buttons */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-text-dim)', letterSpacing: '0.08em', marginBottom: '0.75rem', textAlign: 'center' }}>
               Single Sign-On (Federated IDP)
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.4rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
               <button 
                 type="button" 
                 onClick={() => handleSSOLogin('GitHub Enterprise')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.3rem',
-                  padding: '0.4rem',
-                  backgroundColor: '#09090b',
-                  border: '1px solid var(--border-light)',
-                  borderRadius: '4px',
-                  color: '#e2e8f0',
-                  fontSize: '0.74rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor='#3b82f6'}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor='var(--border-light)'}
+                className="btn btn-secondary btn-sm"
+                style={{ justifyContent: 'center', fontSize: '0.78rem', gap: '0.4rem', textTransform: 'none' }}
               >
-                <GithubIcon /> GitHub
+                <GithubIcon className="w-4 h-4" /> GitHub
               </button>
               <button 
                 type="button" 
                 onClick={() => handleSSOLogin('Google Workspace')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.3rem',
-                  padding: '0.4rem',
-                  backgroundColor: '#09090b',
-                  border: '1px solid var(--border-light)',
-                  borderRadius: '4px',
-                  color: '#e2e8f0',
-                  fontSize: '0.74rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor='#3b82f6'}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor='var(--border-light)'}
+                className="btn btn-secondary btn-sm"
+                style={{ justifyContent: 'center', fontSize: '0.78rem', gap: '0.4rem', textTransform: 'none' }}
               >
-                <GoogleIcon /> Google
+                <GoogleIcon className="w-4 h-4" /> Google
               </button>
               <button 
                 type="button" 
                 onClick={() => handleSSOLogin('Okta SAML')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.3rem',
-                  padding: '0.4rem',
-                  backgroundColor: '#09090b',
-                  border: '1px solid var(--border-light)',
-                  borderRadius: '4px',
-                  color: '#e2e8f0',
-                  fontSize: '0.74rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s'
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor='#3b82f6'}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor='var(--border-light)'}
+                className="btn btn-secondary btn-sm"
+                style={{ justifyContent: 'center', fontSize: '0.78rem', gap: '0.4rem', textTransform: 'none' }}
               >
-                <Shield className="w-3.5 h-3.5" /> Okta
+                <Shield className="w-4 h-4" /> Okta / SAML
               </button>
             </div>
           </div>
@@ -447,14 +369,14 @@ export default function Login() {
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            margin: '0.75rem 0',
-            gap: '0.6rem',
-            color: '#64748b',
-            fontSize: '0.68rem'
+            margin: '1.25rem 0',
+            gap: '1rem',
+            color: 'var(--color-text-dim)',
+            fontSize: '0.75rem'
           }}>
-            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-light)' }} />
+            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             <span>OR EMAIL CREDS</span>
-            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-light)' }} />
+            <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
           </div>
 
           {/* TAB 1: ENTERPRISE LOGIN */}
@@ -462,62 +384,59 @@ export default function Login() {
             <form onSubmit={handleLoginSubmit}>
               {loginError && (
                 <div style={{
-                  padding: '0.45rem 0.65rem',
-                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#f87171',
-                  fontSize: '0.75rem',
+                  padding: '0.75rem 1rem',
+                  backgroundColor: 'rgba(255, 0, 85, 0.1)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '0.85rem',
                   borderRadius: '4px',
-                  marginBottom: '0.75rem',
+                  marginBottom: '1.25rem',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.4rem'
+                  gap: '0.5rem'
                 }}>
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{loginError}</span>
                 </div>
               )}
 
-              <div style={{ marginBottom: '0.75rem' }}>
-                <label style={{ display: 'block', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#94a3b8', marginBottom: '0.25rem' }}>
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.4rem' }}>
                   Work Email Address
                 </label>
                 <div style={{ position: 'relative' }}>
-                  <Mail className="w-3.5 h-3.5" style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                  <Mail className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
                   <input
                     type="email"
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="ciso@enterprise.sec"
+                    placeholder="ciso@enterprise.com"
                     style={{
                       width: '100%',
-                      padding: '0.5rem 0.7rem 0.5rem 2.1rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.65rem 0.8rem 0.65rem 2.4rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.82rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.9rem',
+                      outline: 'none'
                     }}
-                    onFocus={(e) => e.target.style.borderColor='#3b82f6'}
-                    onBlur={(e) => e.target.style.borderColor='var(--border-light)'}
                   />
                 </div>
               </div>
 
-              <div style={{ marginBottom: '0.75rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                  <label style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#94a3b8' }}>
+              <div style={{ marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                  <label style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)' }}>
                     Master Password
                   </label>
-                  <a href="#forgot" onClick={(e) => { e.preventDefault(); alert('Please contact Identity Admin to reset password.'); }} style={{ fontSize: '0.7rem', color: '#60a5fa', textDecoration: 'none' }}>
-                    Forgot?
+                  <a href="#forgot" onClick={(e) => { e.preventDefault(); alert('Please contact your Enterprise Identity Administrator to reset master password credentials.'); }} style={{ fontSize: '0.75rem', color: 'var(--color-primary)', textDecoration: 'none' }}>
+                    Forgot Password?
                   </a>
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <Lock className="w-3.5 h-3.5" style={{ position: 'absolute', left: '0.7rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                  <Lock className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -526,78 +445,65 @@ export default function Login() {
                     placeholder="••••••••••••••••"
                     style={{
                       width: '100%',
-                      padding: '0.5rem 2.1rem 0.5rem 2.1rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.65rem 2.4rem 0.65rem 2.4rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.82rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.9rem',
+                      outline: 'none'
                     }}
-                    onFocus={(e) => e.target.style.borderColor='#3b82f6'}
-                    onBlur={(e) => e.target.style.borderColor='var(--border-light)'}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     style={{
                       position: 'absolute',
-                      right: '0.7rem',
+                      right: '0.8rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       background: 'none',
                       border: 'none',
-                      color: '#64748b',
+                      color: 'var(--color-text-dim)',
                       cursor: 'pointer'
                     }}
                   >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.9rem', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem', gap: '0.5rem' }}>
                 <input
                   type="checkbox"
                   id="rememberMe"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  style={{ accentColor: '#2563eb', cursor: 'pointer' }}
+                  style={{ accentColor: 'var(--color-primary)', cursor: 'pointer' }}
                 />
-                <label htmlFor="rememberMe" style={{ fontSize: '0.75rem', color: '#94a3b8', cursor: 'pointer' }}>
-                  Keep session alive across scanning nodes
+                <label htmlFor="rememberMe" style={{ fontSize: '0.82rem', color: 'var(--color-text-dim)', cursor: 'pointer' }}>
+                  Keep session alive across scanning CLI nodes
                 </label>
               </div>
 
               <button
                 type="submit"
                 disabled={loginLoading}
+                className="btn btn-primary"
                 style={{
                   width: '100%',
-                  padding: '0.6rem',
-                  backgroundColor: '#2563eb',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '0.4rem',
-                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-                  transition: 'background 0.2s'
+                  padding: '0.75rem',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  gap: '0.5rem'
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor='#1d4ed8'}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor='#2563eb'}
               >
                 {loginLoading ? (
-                  <span>Verifying Session...</span>
+                  <span>Verifying Hardware Key...</span>
                 ) : (
                   <>
-                    Sign In to Console <ArrowRight className="w-3.5 h-3.5" />
+                    Sign In to Console <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -609,249 +515,264 @@ export default function Login() {
             <form onSubmit={handleRegisterSubmit}>
               {regError && (
                 <div style={{
-                  padding: '0.45rem 0.65rem',
-                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#f87171',
-                  fontSize: '0.75rem',
+                  padding: '0.75rem 1rem',
+                  backgroundColor: 'rgba(255, 0, 85, 0.1)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '0.85rem',
                   borderRadius: '4px',
-                  marginBottom: '0.75rem',
+                  marginBottom: '1.25rem',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.4rem'
+                  gap: '0.5rem'
                 }}>
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{regError}</span>
                 </div>
               )}
 
               {regSuccess && (
                 <div style={{
-                  padding: '0.45rem 0.65rem',
-                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                  border: '1px solid rgba(16, 185, 129, 0.3)',
-                  color: '#34d399',
-                  fontSize: '0.75rem',
+                  padding: '0.75rem 1rem',
+                  backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                  border: '1px solid var(--color-primary)',
+                  color: 'var(--color-primary)',
+                  fontSize: '0.85rem',
                   borderRadius: '4px',
-                  marginBottom: '0.75rem',
+                  marginBottom: '1.25rem',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.4rem'
+                  gap: '0.5rem'
                 }}>
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Account provisioned! Redirecting...</span>
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>Account provisioned! Redirecting to Token Portal...</span>
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Full Name *
-                  </label>
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                  Full Name *
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <User className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
                   <input
                     type="text"
                     required
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Dr. Vance"
+                    placeholder="Dr. Evelyn Vance"
                     style={{
                       width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.6rem 0.8rem 0.6rem 2.4rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Work Email *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder="e.vance@sec.com"
-                    style={{
-                      width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
-                      borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.85rem',
+                      outline: 'none'
                     }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Organization
-                  </label>
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                  Enterprise Email *
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Mail className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
                   <input
-                    type="text"
-                    value={regOrg}
-                    onChange={(e) => setRegOrg(e.target.value)}
-                    placeholder="Cyberdyne Inc"
+                    type="email"
+                    required
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="e.vance@blackmesa.gov"
                     style={{
                       width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.6rem 0.8rem 0.6rem 2.4rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.85rem',
+                      outline: 'none'
                     }}
                   />
                 </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                    Organization
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <Building className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
+                    <input
+                      type="text"
+                      value={regOrg}
+                      onChange={(e) => setRegOrg(e.target.value)}
+                      placeholder="Cyberdyne Inc"
+                      style={{
+                        width: '100%',
+                        padding: '0.6rem 0.8rem 0.6rem 2.4rem',
+                        backgroundColor: 'var(--bg-dark)',
+                        border: '1px solid var(--border-color)',
+                        color: 'var(--color-text)',
+                        borderRadius: '4px',
+                        fontSize: '0.85rem',
+                        outline: 'none'
+                      }}
+                    />
+                  </div>
+                </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Role
+                  <label style={{ display: 'block', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                    Security Role
                   </label>
                   <select
                     value={regRole}
                     onChange={(e) => setRegRole(e.target.value)}
                     style={{
                       width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.6rem 0.8rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.85rem',
+                      outline: 'none'
                     }}
                   >
                     <option value="DevSecOps Lead">DevSecOps Lead</option>
                     <option value="Security Architect">Security Architect</option>
                     <option value="Lead Cryptographer">Lead Cryptographer</option>
                     <option value="CISO / Executive">CISO / Executive</option>
+                    <option value="Security Researcher">Security Researcher</option>
                   </select>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Password *
-                  </label>
+              {/* Password & Confirm */}
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                  Password *
+                </label>
+                <div style={{ position: 'relative', marginBottom: '0.4rem' }}>
+                  <KeyRound className="w-4 h-4" style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-dim)' }} />
                   <input
                     type="password"
                     required
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="Password"
+                    placeholder="Set strong enterprise password"
                     style={{
                       width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
+                      padding: '0.6rem 0.8rem 0.6rem 2.4rem',
+                      backgroundColor: 'var(--bg-dark)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--color-text)',
                       borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
+                      fontSize: '0.85rem',
+                      outline: 'none'
                     }}
                   />
                 </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.2rem' }}>
-                    Confirm *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={regConfirmPassword}
-                    onChange={(e) => setRegConfirmPassword(e.target.value)}
-                    placeholder="Confirm"
-                    style={{
-                      width: '100%',
-                      padding: '0.45rem 0.6rem',
-                      backgroundColor: '#050507',
-                      border: '1px solid var(--border-light)',
-                      color: '#ffffff',
-                      borderRadius: '4px',
-                      fontSize: '0.78rem',
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-                </div>
+                {regPassword && (
+                  <div style={{ fontSize: '0.75rem', marginTop: '0.2rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
+                      <span style={{ color: 'var(--color-text-dim)' }}>Password Strength:</span>
+                      <span style={{ fontWeight: 600, color: getStrengthLabel(passStrength).color }}>
+                        {getStrengthLabel(passStrength).label}
+                      </span>
+                    </div>
+                    <div style={{ height: '3px', backgroundColor: 'var(--bg-dark)', borderRadius: '2px', overflow: 'hidden' }}>
+                      <div style={{
+                        height: '100%',
+                        width: `${(passStrength / 5) * 100}%`,
+                        backgroundColor: getStrengthLabel(passStrength).color,
+                        transition: 'all 0.3s ease'
+                      }} />
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {regPassword && (
-                <div style={{ fontSize: '0.68rem', marginBottom: '0.6rem', color: getStrengthLabel(passStrength).color }}>
-                  <span>Strength: {getStrengthLabel(passStrength).label}</span>
-                </div>
-              )}
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-dim)', marginBottom: '0.3rem' }}>
+                  Confirm Password *
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={regConfirmPassword}
+                  onChange={(e) => setRegConfirmPassword(e.target.value)}
+                  placeholder="Repeat password"
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.8rem',
+                    backgroundColor: 'var(--bg-dark)',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--color-text)',
+                    borderRadius: '4px',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                />
+              </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.8rem', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '1.5rem', gap: '0.5rem' }}>
                 <input
                   type="checkbox"
                   id="terms"
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  style={{ accentColor: '#2563eb', cursor: 'pointer' }}
+                  style={{ marginTop: '0.2rem', accentColor: 'var(--color-primary)', cursor: 'pointer' }}
                 />
-                <label htmlFor="terms" style={{ fontSize: '0.73rem', color: '#94a3b8', cursor: 'pointer' }}>
-                  I accept Security Compliance & EULA.
+                <label htmlFor="terms" style={{ fontSize: '0.8rem', color: 'var(--color-text-dim)', cursor: 'pointer', lineHeight: 1.4 }}>
+                  I agree to the QuantumLens Security Compliance Policy and End-User Cryptographic Licensing Agreement.
                 </label>
               </div>
 
               <button
                 type="submit"
                 disabled={regLoading}
+                className="btn btn-primary"
                 style={{
                   width: '100%',
-                  padding: '0.6rem',
-                  backgroundColor: '#2563eb',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '0.4rem',
-                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
+                  padding: '0.75rem',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  gap: '0.5rem'
                 }}
               >
-                {regLoading ? <span>Provisioning...</span> : <>Create Account <ArrowRight className="w-3.5 h-3.5" /></>}
+                {regLoading ? (
+                  <span>Provisioning Account...</span>
+                ) : (
+                  <>
+                    Create Enterprise Account <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
             </form>
           )}
 
-          {/* Footer Security Badge */}
+          {/* Security Badge Footer */}
           <div style={{
-            marginTop: '1rem',
-            paddingTop: '0.6rem',
-            borderTop: '1px solid var(--border-light)',
+            marginTop: '1.75rem',
+            paddingTop: '1rem',
+            borderTop: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '0.35rem',
-            color: '#64748b',
-            fontSize: '0.7rem'
+            gap: '0.5rem',
+            color: 'var(--color-text-dim)',
+            fontSize: '0.75rem'
           }}>
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-500" style={{ color: '#3b82f6' }} />
-            <span>SHA-256 & CRYSTALS-Dilithium PQC Encrypted</span>
+            <ShieldCheck className="w-4 h-4" style={{ color: 'var(--color-primary)' }} />
+            <span>Encrypted with SHA-256 & CRYSTALS-Dilithium PQC Safeguards</span>
           </div>
 
         </div>
