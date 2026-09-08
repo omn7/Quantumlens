@@ -584,10 +584,14 @@ def update():
         except Exception as e:
             progress.update(t1, completed=100, description=f"[yellow]! Git pull skipped: {e}")
 
-        t2 = progress.add_task("[cyan]Upgrading QuantumLens package & dependencies...", total=None)
+        t2 = progress.add_task("[cyan]Upgrading QuantumLens package & dependencies in development mode...", total=None)
         try:
-            subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "git+https://github.com/omn7/cyberpunk.git"], capture_output=True, text=True)
-            progress.update(t2, completed=100, description="[green]✓ Package dependencies updated")
+            subprocess.run([sys.executable, "-m", "pip", "install", "-e", str(repo_dir)], capture_output=True, text=True)
+            try:
+                subprocess.run(["npm", "install", "-g", str(repo_dir)], capture_output=True, text=True, shell=(sys.platform == "win32"))
+            except Exception:
+                pass
+            progress.update(t2, completed=100, description="[green]✓ Package dependencies and CLI shortcuts updated (-e mode)")
         except Exception as e:
             progress.update(t2, completed=100, description=f"[yellow]! Pip upgrade complete: {e}")
 

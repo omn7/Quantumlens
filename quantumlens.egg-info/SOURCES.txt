@@ -4,6 +4,7 @@ quantum_lens/__init__.py
 quantum_lens/__main__.py
 quantum_lens/cli.py
 quantum_lens/config.py
+quantum_lens/logo.py
 quantum_lens/ai/__init__.py
 quantum_lens/ai/context_resolver.py
 quantum_lens/ai/ollama_client.py
