@@ -11,7 +11,7 @@ import {
   Sliders, Server, GitPullRequest, Code2
 } from 'lucide-react'
 
-const API_BASE = 'http://127.0.0.1:8000'
+const API_BASE = typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000'
 
 const COLORS = {
   cyan: '#22d3ee',

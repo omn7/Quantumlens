@@ -14,6 +14,8 @@ from quantum_lens.audit.blast_radius_engine import BlastRadiusAlert
 from quantum_lens.ai.context_resolver import ContextResolver
 from quantum_lens.cbom.builder import CBOMBuilder
 
+from fastapi.staticfiles import StaticFiles
+
 app = FastAPI(title="QuantumLens Dashboard Server", version="1.0.0")
 
 app.add_middleware(
@@ -23,6 +25,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+WEBSITE_DIST_DIR = Path(__file__).parent.parent.parent / "website" / "dist"
+TEMPLATES_DIR = Path(__file__).parent / "templates"
+
+if (WEBSITE_DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(WEBSITE_DIST_DIR / "assets")), name="assets")
 
 scan_state: Dict[str, Any] = {
     "target_dir": "",
@@ -78,15 +86,24 @@ def set_scan_data(
     scan_state["agility_score"] = agility_score
 
 
+def _get_dashboard_html() -> str:
+    dist_index = WEBSITE_DIST_DIR / "index.html"
+    if dist_index.exists():
+        with open(dist_index, "r", encoding="utf-8") as f:
+            return f.read()
+            
+    template_path = TEMPLATES_DIR / "index.html"
+    if template_path.exists():
+        with open(template_path, "r", encoding="utf-8") as f:
+            return f.read()
+            
+    raise HTTPException(status_code=404, detail="Dashboard index.html not found.")
+
+
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
-    """Serves single-page interactive dashboard UI."""
-    template_path = Path(__file__).parent / "templates" / "index.html"
-    if not template_path.exists():
-        raise HTTPException(status_code=404, detail="Dashboard template index.html not found.")
-    
-    with open(template_path, "r", encoding="utf-8") as f:
-        return f.read()
+    """Serves single-page interactive dashboard UI built from website folder."""
+    return _get_dashboard_html()
 
 
 @app.get("/api/scan-results")
@@ -188,3 +205,11 @@ async def generate_ai_refactor(req: RefactorRequest):
         target_pqc=req.target_pqc,
     )
     return JSONResponse(content=diff_data)
+
+
+@app.get("/{full_path:path}", response_class=HTMLResponse)
+async def catch_all(full_path: str):
+    """Fallback catch-all route to support React Router single-page navigation."""
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found.")
+    return _get_dashboard_html()
