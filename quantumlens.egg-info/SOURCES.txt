@@ -23,6 +23,8 @@ quantum_lens/tests/__init__.py
 quantum_lens/tests/mock_repo/__init__.py
 quantum_lens/tests/mock_repo/auth_jwt.py
 quantum_lens/tests/mock_repo/tls_udp_config.py
+quantum_lens/utils/__init__.py
+quantum_lens/utils/clipboard.py
 quantumlens.egg-info/PKG-INFO
 quantumlens.egg-info/SOURCES.txt
 quantumlens.egg-info/dependency_links.txt
