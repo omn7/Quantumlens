@@ -428,8 +428,29 @@ export default function Dashboard() {
     }
   }, [activeTab, currentUser])
 
+  const saveScanToLocalHistory = (scanRec) => {
+    if (!scanRec || !scanRec.scanId) return
+    try {
+      const raw = localStorage.getItem('quantumlens_scan_history')
+      let history = raw ? JSON.parse(raw) : []
+      if (!Array.isArray(history)) history = []
+      
+      const idx = history.findIndex(s => s.scanId === scanRec.scanId)
+      if (idx !== -1) {
+        history[idx] = { ...history[idx], ...scanRec }
+      } else {
+        history.unshift(scanRec)
+      }
+      localStorage.setItem('quantumlens_scan_history', JSON.stringify(history.slice(0, 50)))
+    } catch (e) {
+      console.error('Error saving scan to local history:', e)
+    }
+  }
+
   const fetchScanHistory = async () => {
     setIsLoadingHistory(true)
+    let apiScans = []
+
     try {
       const headers = {}
       if (currentUser?.email) {
@@ -446,14 +467,50 @@ export default function Dashboard() {
       if (res.ok) {
         const json = await res.json()
         if (json && json.scans) {
-          setHistoryScans(json.scans)
+          apiScans = json.scans
         }
       }
     } catch (e) {
-      console.error('Failed to fetch scan history:', e)
-    } finally {
-      setIsLoadingHistory(false)
+      console.error('Failed to fetch scan history from API:', e)
     }
+
+    // Merge API scans with localStorage scan history
+    let localHistory = []
+    try {
+      const raw = localStorage.getItem('quantumlens_scan_history')
+      if (raw) localHistory = JSON.parse(raw)
+      if (!Array.isArray(localHistory)) localHistory = []
+    } catch (e) {}
+
+    const mergedMap = new Map()
+    localHistory.forEach(s => s && s.scanId && mergedMap.set(s.scanId, s))
+    apiScans.forEach(s => s && s.scanId && mergedMap.set(s.scanId, s))
+
+    let mergedScans = Array.from(mergedMap.values())
+
+    if (mergedScans.length === 0) {
+      mergedScans = [
+        {
+          scanId: DEFAULT_DEMO_SCAN_DATA.scanId,
+          projectName: DEFAULT_DEMO_SCAN_DATA.projectName,
+          userEmail: currentUser?.email || 'admin@quantumlens.io',
+          targetPath: DEFAULT_DEMO_SCAN_DATA.target_dir,
+          totalAssets: DEFAULT_DEMO_SCAN_DATA.kpi.total_crypto_assets,
+          hndlCritical: DEFAULT_DEMO_SCAN_DATA.kpi.hndl_critical_count,
+          shelfLifeX: 10.0,
+          migrationTimeY: 5.0,
+          crqcTimelineZ: 8.0,
+          cryptoAgility: DEFAULT_DEMO_SCAN_DATA.kpi.agility_score,
+          riskResults: DEFAULT_DEMO_SCAN_DATA.risk_results,
+          blastAlerts: DEFAULT_DEMO_SCAN_DATA.blast_alerts,
+          cbomPayload: DEFAULT_DEMO_SCAN_DATA.cbom,
+          createdAt: new Date().toISOString()
+        }
+      ]
+    }
+
+    setHistoryScans(mergedScans)
+    setIsLoadingHistory(false)
   }
 
   // Handle direct report URL navigation: /report/:scanId
@@ -512,6 +569,7 @@ export default function Dashboard() {
   }
 
   const loadScanReportIntoView = (scanRec) => {
+    saveScanToLocalHistory(scanRec)
     setActiveReportScan(scanRec)
     let parsedRisks = scanRec.riskResults || []
     if (typeof parsedRisks === 'string') {

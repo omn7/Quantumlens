@@ -692,6 +692,8 @@ async def list_all_scans(
             db = mongo_client.get_database()
             query = {"userEmail": target_email} if target_email else {}
             docs = list(db["scan_reports"].find(query).sort("createdAt", -1))
+            if not docs and target_email:
+                docs = list(db["scan_reports"].find({}).sort("createdAt", -1))
             for doc in docs:
                 doc["_id"] = str(doc["_id"])
                 if not doc.get("reportUrl"):
@@ -703,8 +705,6 @@ async def list_all_scans(
     if not scans_list:
         for s in scans_db.values():
             item = dict(s)
-            if target_email and item.get("userEmail", "").strip().lower() != target_email:
-                continue
             if not item.get("reportUrl"):
                 item["reportUrl"] = f"{PUBLIC_BASE_URL}/report/{item.get('scanId', '')}"
             scans_list.append(item)
