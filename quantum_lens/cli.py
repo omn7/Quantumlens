@@ -15,7 +15,7 @@ import uvicorn
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-from rich.progress import Progress, SpinnerColumn, TextColumn
+from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 from rich.prompt import Prompt, Confirm, FloatPrompt, IntPrompt
 
 from quantum_lens.config import (
@@ -344,40 +344,86 @@ def execute_scan(
 
     with Progress(
         SpinnerColumn("line"),
+        BarColumn(bar_width=25),
+        TaskProgressColumn(),
         TextColumn("[progress.description]{task.description}"),
         console=console,
     ) as progress:
 
-        t1 = progress.add_task("[cyan]Running AST pattern & rule static scanner...", total=None)
+        # Stage 1: AST Scanner
+        t1 = progress.add_task("[cyan]AST Static Scanner initializing...", total=100)
         ast_scanner = ASTScanner()
-        findings = ast_scanner.scan_directory(str(target_path))
-        progress.update(t1, completed=100, description="[green]✓ AST scan complete")
 
-        t2 = progress.add_task("[cyan]Auditing dynamic ELF/PE binary symbols...", total=None)
+        def ast_progress_cb(file_rel: str, idx: int, total_files: int, lines_scanned: int):
+            if total_files > 0:
+                pct = (idx / total_files) * 100
+                progress.update(
+                    t1,
+                    completed=pct,
+                    description=f"[cyan]AST Scanning ({lines_scanned:,} lines): [yellow]{file_rel}[/yellow]"
+                )
+
+        findings = ast_scanner.scan_directory(str(target_path), progress_callback=ast_progress_cb)
+        progress.update(
+            t1,
+            completed=100,
+            description=f"[bold green]✓ AST Scan Complete ({len(findings)} cryptographic assets discovered)[/bold green]"
+        )
+
+        # Stage 2: Binary Scanner
+        t2 = progress.add_task("[cyan]Dynamic Binary Inspector initializing...", total=100)
         binary_scanner = BinaryScanner()
-        binary_findings = binary_scanner.scan_directory(str(target_path))
-        progress.update(t2, completed=100, description="[green]✓ Binary audit complete")
 
-        t3 = progress.add_task("[cyan]Connecting to Air-Gapped Ollama AI Co-Pilot...", total=None)
+        def binary_progress_cb(file_rel: str, idx: int, total_binaries: int):
+            if total_binaries > 0:
+                pct = (idx / total_binaries) * 100
+                progress.update(
+                    t2,
+                    completed=pct,
+                    description=f"[cyan]Inspecting Binary ({idx}/{total_binaries}): [yellow]{file_rel}[/yellow]"
+                )
+
+        binary_findings = binary_scanner.scan_directory(str(target_path), progress_callback=binary_progress_cb)
+        progress.update(
+            t2,
+            completed=100,
+            description=f"[bold green]✓ Binary Symbol Audit Complete ({len(binary_findings)} crypto binaries inspected)[/bold green]"
+        )
+
+        # Stage 3: Air-Gapped Ollama AI Co-Pilot
+        var_findings = [f for f in findings if f.is_variable and f.variable_name]
+        total_vars = len(var_findings)
+        t3 = progress.add_task("[cyan]Connecting Air-Gapped Ollama AI...", total=max(total_vars, 1))
         ollama = OllamaClient()
         resolver = ContextResolver(ollama)
 
-        for f in findings:
-            if f.is_variable and f.variable_name:
+        if total_vars > 0:
+            for idx, f in enumerate(var_findings, start=1):
+                file_name = Path(f.file_path).name
+                progress.update(
+                    t3,
+                    completed=idx,
+                    total=total_vars,
+                    description=f"[cyan]AI Resolving Variable: [yellow]{f.variable_name}[/yellow] in [dim]{file_name}[/dim]"
+                )
                 resolved_algo = resolver.resolve_variable_algorithm(
                     f.variable_name, f.code_snippet, f.file_path
                 )
                 f.algorithm = resolved_algo
+        else:
+            progress.update(t3, completed=1, total=1, description="[cyan]AI Variable Resolution: no unresolved dynamic variables")
 
         ai_status = "Ollama Active" if ollama.is_available() else "Offline Heuristic Fallback"
-        progress.update(t3, completed=100, description=f"[green]✓ AI resolution complete ({ai_status})")
+        progress.update(t3, completed=max(total_vars, 1), description=f"[bold green]✓ AI Context Resolution Complete ({ai_status})[/bold green]")
 
-        t4 = progress.add_task("[cyan]Evaluating 5-Area PQC Architectural Blast-Radius...", total=None)
+        # Stage 4: 5-Area Architectural Audit
+        t4 = progress.add_task("[cyan]Auditing 5-Area PQC Architectural Blast-Radius...", total=5)
         blast_engine = BlastRadiusEngine()
         blast_alerts = blast_engine.audit_directory(str(target_path))
-        progress.update(t4, completed=100, description="[green]✓ 5-Area audit complete")
+        progress.update(t4, completed=5, description=f"[bold green]✓ 5-Area Architectural Audit Complete ({len(blast_alerts)} alert blueprints generated)[/bold green]")
 
-        t5 = progress.add_task("[cyan]Evaluating Mosca Theorem X+Y>Z & Crypto-Agility...", total=None)
+        # Stage 5: Mosca Theorem & Risk Engine
+        t5 = progress.add_task("[cyan]Evaluating Mosca Theorem X+Y>Z & Crypto-Agility...", total=100)
         mosca = MoscaEngine()
         risk_results = mosca.evaluate_findings(
             findings=findings,
@@ -386,9 +432,10 @@ def execute_scan(
             crqc_timeline_z=crqc_timeline,
         )
         agility_score = mosca.calculate_crypto_agility_score(findings, risk_results)
-        progress.update(t5, completed=100, description="[green]✓ Mosca evaluation complete")
+        progress.update(t5, completed=100, description=f"[bold green]✓ Mosca Threat Evaluation Complete (Crypto-Agility Index: {agility_score}/100)[/bold green]")
 
-        t6 = progress.add_task("[cyan]Building CycloneDX v1.6 CBOM Schema...", total=None)
+        # Stage 6: CycloneDX CBOM Builder
+        t6 = progress.add_task("[cyan]Building OWASP CycloneDX v1.6 CBOM Schema...", total=100)
         cbom_builder = CBOMBuilder()
         cbom_doc = cbom_builder.build_cbom(
             project_name=target_path.name,
@@ -396,7 +443,7 @@ def execute_scan(
             risk_results=risk_results,
             blast_alerts=blast_alerts,
         )
-        progress.update(t6, completed=100, description="[green]✓ CycloneDX CBOM serialized")
+        progress.update(t6, completed=100, description=f"[bold green]✓ OWASP CycloneDX 1.6 CBOM Serialized ({len(risk_results)} cryptographic components)[/bold green]")
 
     console.print("\n[bold border]=== QuantumLens Discovery & Risk Executive Summary ===[/]")
 

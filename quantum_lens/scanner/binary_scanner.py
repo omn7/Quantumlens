@@ -4,7 +4,7 @@ Dynamic ELF and PE binary symbol inspector for discovering cryptographic shared 
 import os
 import re
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Callable
 
 try:
     from elftools.elf.elffile import ELFFile
@@ -72,7 +72,11 @@ class BinaryScanner:
         "mbedtls_pk_encrypt",
     ]
 
-    def scan_directory(self, target_dir: str) -> List[BinaryFinding]:
+    def scan_directory(
+        self,
+        target_dir: str,
+        progress_callback: Optional[Callable[[str, int, int], None]] = None,
+    ) -> List[BinaryFinding]:
         """Scans directory for ELF / PE binaries and dynamic shared libraries."""
         findings: List[BinaryFinding] = []
         target_path = Path(target_dir).resolve()
@@ -80,19 +84,33 @@ class BinaryScanner:
         if not target_path.exists():
             return findings
 
-        for root, _, files in os.walk(target_path):
+        binary_files: List[Path] = []
+        for root, dirs, files in os.walk(target_path):
+            dirs[:] = [
+                d for d in dirs
+                if not d.startswith(".") and d not in ("node_modules", "__pycache__", "venv", ".venv", "build", "dist")
+            ]
             for file_name in files:
                 full_path = Path(root) / file_name
-                
-                if not (
+                if (
                     file_name.endswith((".so", ".dll", ".exe", ".dylib", ".bin", ".elf"))
                     or self._is_binary_magic(full_path)
                 ):
-                    continue
+                    binary_files.append(full_path)
 
-                finding = self.inspect_binary(str(full_path))
-                if finding and (finding.crypto_libraries or finding.imported_symbols):
-                    findings.append(finding)
+        total_binaries = len(binary_files)
+        for idx, full_path in enumerate(binary_files, start=1):
+            try:
+                rel_path = str(full_path.relative_to(target_path))
+            except ValueError:
+                rel_path = str(full_path)
+
+            if progress_callback:
+                progress_callback(rel_path, idx, total_binaries)
+
+            finding = self.inspect_binary(str(full_path))
+            if finding and (finding.crypto_libraries or finding.imported_symbols):
+                findings.append(finding)
 
         return findings
 

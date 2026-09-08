@@ -6,9 +6,7 @@ import re
 import subprocess
 import json
 from pathlib import Path
-from typing import List, Dict, Any, Optional
-
-from quantum_lens.config import PQC_MIGRATION_MAP
+from typing import List, Dict, Any, Optional, Callable
 
 
 class ASTScanFinding:
@@ -194,8 +192,15 @@ class ASTScanner:
             rules_path = str(base_dir / "rules" / "crypto_rules.yaml")
         self.rules_path = rules_path
 
-    def scan_directory(self, target_dir: str) -> List[ASTScanFinding]:
-        """Scans the target directory using semgrep if available, falling back to regex engine."""
+    def scan_directory(
+        self,
+        target_dir: str,
+        progress_callback: Optional[Callable[[str, int, int, int], None]] = None,
+    ) -> List[ASTScanFinding]:
+        """
+        Scans the target directory using semgrep if available, falling back to regex engine.
+        progress_callback: (file_rel_path, current_file_index, total_files, lines_scanned_so_far)
+        """
         findings: List[ASTScanFinding] = []
         target_path = Path(target_dir).resolve()
 
@@ -208,7 +213,7 @@ class ASTScanner:
             findings.extend(semgrep_findings)
 
         # Fallback / complementary pattern scan
-        regex_findings = self._fallback_regex_scan(target_path)
+        regex_findings = self._fallback_regex_scan(target_path, progress_callback=progress_callback)
         
         # Deduplicate findings based on file_path and line_number
         existing_keys = {(f.file_path, f.line_number) for f in findings}
@@ -263,8 +268,12 @@ class ASTScanner:
             pass
         return None
 
-    def _fallback_regex_scan(self, target_path: Path) -> List[ASTScanFinding]:
-        """Pure Python fallback regex scanner."""
+    def _fallback_regex_scan(
+        self,
+        target_path: Path,
+        progress_callback: Optional[Callable[[str, int, int, int], None]] = None,
+    ) -> List[ASTScanFinding]:
+        """Pure Python fallback regex scanner with live progress reporting."""
         findings: List[ASTScanFinding] = []
         valid_exts = {
             ".java",
@@ -280,47 +289,67 @@ class ASTScanner:
             ".json",
             ".yaml",
             ".yml",
+            ".js",
+            ".ts",
         }
 
-        for root, _, files in os.walk(target_path):
+        file_list: List[Path] = []
+        for root, dirs, files in os.walk(target_path):
+            dirs[:] = [
+                d for d in dirs
+                if not d.startswith(".") and d not in ("node_modules", "__pycache__", "venv", ".venv", "build", "dist")
+            ]
             for file_name in files:
                 ext = Path(file_name).suffix.lower()
-                if ext not in valid_exts:
-                    continue
+                if ext in valid_exts:
+                    file_list.append(Path(root) / file_name)
 
-                full_path = Path(root) / file_name
+        total_files = len(file_list)
+        accumulated_lines = 0
 
-                try:
-                    with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
-                        lines = f.readlines()
-                except Exception:
-                    continue
+        for idx, full_path in enumerate(file_list, start=1):
+            try:
+                rel_path = str(full_path.relative_to(target_path))
+            except ValueError:
+                rel_path = str(full_path)
 
-                for line_idx, line in enumerate(lines, start=1):
-                    for pattern in self.FALLBACK_PATTERNS:
-                        match = pattern["regex"].search(line)
-                        if match:
-                            algo, prim, is_var, var_name = pattern["handler"](match)
-                            
-                            key_len = None
-                            key_match = re.search(r"(\d{3,4})", algo)
-                            if key_match:
-                                try:
-                                    key_len = int(key_match.group(1))
-                                except ValueError:
-                                    pass
+            try:
+                with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
+                    lines = f.readlines()
+            except Exception:
+                lines = []
 
-                            finding = ASTScanFinding(
-                                file_path=str(full_path),
-                                line_number=line_idx,
-                                code_snippet=line,
-                                algorithm=algo,
-                                primitive_class=prim,
-                                key_length=key_len,
-                                is_variable=is_var,
-                                variable_name=var_name,
-                                language=pattern["language"],
-                                raw_match=match.group(0),
-                            )
-                            findings.append(finding)
+            accumulated_lines += len(lines)
+
+            if progress_callback:
+                progress_callback(rel_path, idx, total_files, accumulated_lines)
+
+            for line_idx, line in enumerate(lines, start=1):
+                for pattern in self.FALLBACK_PATTERNS:
+                    match = pattern["regex"].search(line)
+                    if match:
+                        algo, prim, is_var, var_name = pattern["handler"](match)
+                        
+                        key_len = None
+                        key_match = re.search(r"(\d{3,4})", algo)
+                        if key_match:
+                            try:
+                                key_len = int(key_match.group(1))
+                            except ValueError:
+                                pass
+
+                        finding = ASTScanFinding(
+                            file_path=str(full_path),
+                            line_number=line_idx,
+                            code_snippet=line,
+                            algorithm=algo,
+                            primitive_class=prim,
+                            key_length=key_len,
+                            is_variable=is_var,
+                            variable_name=var_name,
+                            language=pattern["language"],
+                            raw_match=match.group(0),
+                        )
+                        findings.append(finding)
         return findings
+
