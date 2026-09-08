@@ -14,22 +14,23 @@ import {
 const API_BASE = typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000'
 
 const COLORS = {
-  cyan: '#22d3ee',
+  blue: '#2563eb',
+  sky: '#38bdf8',
+  cyan: '#2563eb',
   amber: '#f59e0b',
   red: '#f43f5e',
   mint: '#10b981',
-  blue: '#38bdf8',
   slate: '#475569',
 }
 
 const tooltipStyle = {
-  backgroundColor: '#0c121e',
-  border: '1px solid #22d3ee',
-  borderRadius: '0px',
+  backgroundColor: '#121620',
+  border: '1px solid #232b3c',
+  borderRadius: '8px',
   fontSize: '0.8rem',
-  color: '#f8fafc',
-  boxShadow: '4px 4px 0px 0px #04070d',
-  fontFamily: 'Courier Prime, monospace',
+  color: '#ffffff',
+  boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
+  fontFamily: 'Inter, sans-serif',
 }
 
 // Rich Default Fallback Data (Ensures UI frame is 100% active, interactive, and never shows offline error screens)
@@ -256,13 +257,13 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0d1117', color: '#ffffff' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#07090e', color: '#ffffff', fontFamily: 'Inter, sans-serif' }}>
       
       {/* ─── Left Sidebar (88startech screenshot design) ─── */}
       <aside style={{
         width: '240px',
-        backgroundColor: '#131722',
-        borderRight: '1px solid #232b3c',
+        backgroundColor: '#0d111a',
+        borderRight: '1px solid #1c2230',
         display: 'flex',
         flexDirection: 'column',
         justify: 'space-between',

@@ -1,34 +1,34 @@
 :root {
-  /* Color System - Industry Standard 88startech Sleek Dark Theme */
-  --bg-dark: #0d1117;
-  --bg-sidebar: #131722;
-  --bg-card: #171d29;
-  --bg-card-hover: #1e2536;
-  --bg-inner: #111520;
-  --border-light: #232b3c;
+  /* Color System - Industry Standard 88startech Completely Black Dark Theme */
+  --bg-dark: #07090e;
+  --bg-sidebar: #0d111a;
+  --bg-card: #121622;
+  --bg-card-hover: #181e2b;
+  --bg-inner: #0a0d14;
+  --border-light: #1c2230;
   --border-active: #2563eb; /* Royal Blue */
   
-  /* Accents */
-  --color-primary: #2563eb;        /* Royal Blue (Matches 88startech screenshot active state) */
-  --color-primary-glow: rgba(37, 99, 235, 0.2);
-  --color-cyan: #06b6d4;           /* Tech Cyan */
-  --color-cyan-glow: rgba(6, 182, 212, 0.15);
-  --color-success: #10b981;        /* Emerald Green */
-  --color-success-glow: rgba(16, 185, 129, 0.15);
-  --color-error: #f43f5e;          /* Rose Red */
-  --color-error-glow: rgba(244, 63, 94, 0.15);
-  --color-warning: #f59e0b;        /* Amber Gold */
-  --color-warning-glow: rgba(245, 158, 11, 0.15);
-  --color-accent: #3b82f6;         /* Bright Blue */
+  /* Constant Royal Blue Accent System (Unified Constant Colors) */
+  --color-primary: #2563eb;        /* Royal Blue (Matches 88startech screenshot) */
+  --color-primary-glow: rgba(37, 99, 235, 0.15);
+  --color-cyan: #3b82f6;           /* Unified Blue */
+  --color-cyan-glow: rgba(59, 130, 246, 0.15);
+  --color-success: #10b981;        /* Subtle Emerald Green */
+  --color-success-glow: rgba(16, 185, 129, 0.12);
+  --color-error: #f43f5e;          /* Subtle Rose Red */
+  --color-error-glow: rgba(244, 63, 94, 0.12);
+  --color-warning: #f59e0b;        /* Subtle Amber Gold */
+  --color-warning-glow: rgba(245, 158, 11, 0.12);
+  --color-accent: #3b82f6;         /* Bright Blue Accent */
   
   /* Texts */
-  --text-primary: #ffffff;         /* Pure White */
+  --text-primary: #ffffff;         /* Crisp Pure White */
   --text-secondary: #94a3b8;       /* Muted Slate Grey */
-  --text-muted: #64748b;           /* Dark Slate */
+  --text-muted: #64748b;           /* Deep Slate */
   
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Typography - Clean Inter Sans-Serif Font directly from screenshot */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
   
   font-family: var(--font-sans);
