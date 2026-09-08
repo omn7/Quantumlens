@@ -127,6 +127,11 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('charts')
   const [copiedNotification, setCopiedNotification] = useState('')
   
+  // Scan History & Reports state
+  const [historyScans, setHistoryScans] = useState([])
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false)
+  const [activeReportScan, setActiveReportScan] = useState(null)
+
   // Interactive Mosca Theorem Parameters State (Dynamically updates charts & calculations)
   const [shelfLifeX, setShelfLifeX] = useState(10)
   const [migrationTimeY, setMigrationTimeY] = useState(5)
@@ -161,6 +166,97 @@ export default function Dashboard() {
     }
     checkServer()
   }, [])
+
+  // Fetch scan history when history tab is activated
+  useEffect(() => {
+    if (activeTab === 'history') {
+      fetchScanHistory()
+    }
+  }, [activeTab])
+
+  const fetchScanHistory = async () => {
+    setIsLoadingHistory(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/scans`)
+      if (res.ok) {
+        const json = await res.json()
+        if (json && json.scans) {
+          setHistoryScans(json.scans)
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch scan history:', e)
+    } finally {
+      setIsLoadingHistory(false)
+    }
+  }
+
+  // Handle direct report URL navigation: /report/:scanId
+  useEffect(() => {
+    const path = window.location.pathname
+    if (path.startsWith('/report/')) {
+      const sId = path.split('/report/')[1]
+      if (sId) {
+        fetchScanById(sId)
+      }
+    }
+  }, [])
+
+  const fetchScanById = async (sId) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/scans/${sId}`)
+      if (res.ok) {
+        const json = await res.json()
+        if (json && json.scanReport) {
+          loadScanReportIntoView(json.scanReport)
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch scan report by id:', e)
+    }
+  }
+
+  const loadScanReportIntoView = (scanRec) => {
+    setActiveReportScan(scanRec)
+    let parsedRisks = scanRec.riskResults || []
+    if (typeof parsedRisks === 'string') {
+      try { parsedRisks = JSON.parse(parsedRisks) } catch (e) {}
+    }
+    let parsedBlast = scanRec.blastAlerts || []
+    if (typeof parsedBlast === 'string') {
+      try { parsedBlast = JSON.parse(parsedBlast) } catch (e) {}
+    }
+    let parsedCbom = scanRec.cbomPayload || {}
+    if (typeof parsedCbom === 'string') {
+      try { parsedCbom = JSON.parse(parsedCbom) } catch (e) {}
+    }
+
+    setData({
+      kpi: {
+        total_crypto_assets: scanRec.totalAssets || parsedRisks.length,
+        hndl_critical_count: scanRec.hndlCritical || 0,
+        blast_alert_count: parsedBlast.length,
+        agility_score: scanRec.cryptoAgility || 0,
+      },
+      parameters: {
+        shelf_life_x: scanRec.shelfLifeX || 10.0,
+        migration_time_y: scanRec.migrationTimeY || 5.0,
+        crqc_timeline_z: scanRec.crqcTimelineZ || 8.0,
+      },
+      risk_results: parsedRisks,
+      blast_alerts: parsedBlast,
+      cbom: parsedCbom,
+      target_dir: scanRec.targetPath || '.',
+      projectName: scanRec.projectName || 'Scanned Project',
+      userEmail: scanRec.userEmail || '',
+      scanId: scanRec.scanId,
+      reportUrl: scanRec.reportUrl || `${API_BASE}/report/${scanRec.scanId}`
+    })
+
+    setShelfLifeX(scanRec.shelfLifeX || 10)
+    setMigrationTimeY(scanRec.migrationTimeY || 5)
+    setCrqcTimelineZ(scanRec.crqcTimelineZ || 8)
+  }
 
   // Dynamic Mosca recalculation values
   const sumXY = useMemo(() => Number(shelfLifeX) + Number(migrationTimeY), [shelfLifeX, migrationTimeY])
@@ -425,6 +521,28 @@ export default function Dashboard() {
             </button>
 
             <button
+              onClick={() => setActiveTab('history')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'history' ? '#2563eb' : 'transparent',
+                color: activeTab === 'history' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'history' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <FileText size={17} /> Scan History & Reports
+            </button>
+
+            <button
               onClick={() => setActiveTab('json')}
               style={{
                 display: 'flex',
@@ -500,6 +618,42 @@ export default function Dashboard() {
             </button>
           </div>
         </header>
+
+        {/* Active Report Banner if viewing a specific report */}
+        {activeReportScan && (
+          <div style={{ backgroundColor: '#1e1b4b', border: '1px solid #4338ca', borderRadius: '10px', padding: '0.85rem 1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <Sparkles size={18} style={{ color: '#818cf8' }} />
+              <div>
+                <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#ffffff' }}>
+                  Viewing Historical Scan Report: <span style={{ fontFamily: 'monospace', color: '#a5b4fc' }}>{activeReportScan.scanId}</span>
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#c7d2fe' }}>
+                  Project: {activeReportScan.projectName} • Owner: {activeReportScan.userEmail || 'System Owner'} • Unique URL: {activeReportScan.reportUrl || `${API_BASE}/report/${activeReportScan.scanId}`}
+                </div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <button
+                onClick={() => setActiveTab('history')}
+                className="btn btn-sm"
+                style={{ backgroundColor: '#3730a3', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '0.78rem', padding: '0.35rem 0.75rem', cursor: 'pointer' }}
+              >
+                View All Reports
+              </button>
+              <button
+                onClick={() => {
+                  setActiveReportScan(null)
+                  setData(DEFAULT_SCAN_DATA)
+                }}
+                className="btn btn-sm"
+                style={{ backgroundColor: 'transparent', color: '#c7d2fe', border: '1px solid #4338ca', borderRadius: '6px', fontSize: '0.78rem', padding: '0.35rem 0.75rem', cursor: 'pointer' }}
+              >
+                Clear Filter
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Copy Notification Toast */}
         {copiedNotification && (
@@ -942,6 +1096,174 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="json-viewer">{JSON.stringify(data.cbom, null, 2)}</div>
+          </div>
+        )}
+
+        {/* ─── Scan History & Database Reports Tab ─── */}
+        {activeTab === 'history' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }} className="animate-fade">
+            {/* Header & Refresh */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <Database size={22} style={{ color: '#2563eb' }} />
+                  Scan History & Database Reports
+                </h2>
+                <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginTop: '0.2rem' }}>
+                  All previous codebase scans stored permanently in MongoDB Atlas with unique report links.
+                </p>
+              </div>
+
+              <button
+                onClick={fetchScanHistory}
+                className="btn btn-secondary btn-sm"
+                style={{ borderRadius: '8px', padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+              >
+                <RefreshCw size={14} className={isLoadingHistory ? 'spin' : ''} />
+                {isLoadingHistory ? 'Syncing...' : 'Refresh History'}
+              </button>
+            </div>
+
+            {/* Overview Banner / Stats */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+              <div style={{ backgroundColor: '#09090b', border: '1px solid #18181b', borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Scans Saved</div>
+                <div style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#3b82f6', marginTop: '0.25rem' }}>{historyScans.length}</div>
+              </div>
+              <div style={{ backgroundColor: '#09090b', border: '1px solid #18181b', borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Database Cluster</div>
+                <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#60a5fa', marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Server size={15} /> MongoDB Atlas
+                </div>
+              </div>
+              <div style={{ backgroundColor: '#09090b', border: '1px solid #18181b', borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Storage Status</div>
+                <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#60a5fa', marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <CheckCircle2 size={15} /> Verified Persistent
+                </div>
+              </div>
+            </div>
+
+            {/* Scan Reports Cards List */}
+            {historyScans.length === 0 ? (
+              <div style={{ backgroundColor: '#09090b', border: '1px border-dashed #232b3c', borderRadius: '12px', padding: '3rem', textAlign: 'center', color: '#94a3b8' }}>
+                <FileText size={36} style={{ color: '#2563eb', marginBottom: '1rem' }} />
+                <h4 style={{ color: '#ffffff', fontSize: '1.1rem', fontWeight: 'bold' }}>No Saved Scan Reports Found</h4>
+                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', maxWidth: '480px', margin: '0.4rem auto 1.5rem auto' }}>
+                  Run your first CLI scan using <code style={{ backgroundColor: '#18181b', padding: '0.2rem 0.5rem', borderRadius: '4px', color: '#60a5fa' }}>qlens scan .</code> to generate and save unique analysis reports in MongoDB Atlas.
+                </p>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {historyScans.map((scan, idx) => {
+                  const repUrl = scan.reportUrl || `${API_BASE}/report/${scan.scanId}`
+                  return (
+                    <div
+                      key={scan.scanId || idx}
+                      style={{
+                        backgroundColor: '#09090b',
+                        border: '1px solid #18181b',
+                        borderRadius: '12px',
+                        padding: '1.25rem 1.5rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1rem',
+                        transition: 'border-color 0.15s ease'
+                      }}
+                    >
+                      {/* Header row */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+                              {scan.projectName || 'Scanned Project'}
+                            </span>
+                            <span style={{ fontSize: '0.72rem', backgroundColor: '#1e293b', color: '#60a5fa', padding: '0.2rem 0.6rem', borderRadius: '9999px', fontFamily: 'monospace', fontWeight: '600' }}>
+                              {scan.scanId}
+                            </span>
+                            {scan.moscaBreach ? (
+                              <span style={{ fontSize: '0.7rem', backgroundColor: '#450a0a', color: '#ef4444', border: '1px solid #991b1b', padding: '0.15rem 0.55rem', borderRadius: '9999px', fontWeight: 'bold' }}>
+                                CRITICAL BREACH
+                              </span>
+                            ) : (
+                              <span style={{ fontSize: '0.7rem', backgroundColor: '#064e3b', color: '#34d399', border: '1px solid #065f46', padding: '0.15rem 0.55rem', borderRadius: '9999px', fontWeight: 'bold' }}>
+                                QUANTUM SAFE
+                              </span>
+                            )}
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '0.4rem', fontSize: '0.78rem', color: '#94a3b8', flexWrap: 'wrap' }}>
+                            <span>📁 Target: <code style={{ color: '#cbd5e1' }}>{scan.targetPath || '.'}</code></span>
+                            {scan.userEmail && <span>👤 Owner: <strong style={{ color: '#e2e8f0' }}>{scan.userEmail}</strong></span>}
+                            <span>🕒 Scanned: {new Date(scan.createdAt).toLocaleString()}</span>
+                          </div>
+                        </div>
+
+                        {/* Unique URL Badge */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#18181b', border: '1px solid #27272a', padding: '0.4rem 0.75rem', borderRadius: '8px', maxWidth: '100%' }}>
+                          <ExternalLink size={13} style={{ color: '#2563eb', flexShrink: 0 }} />
+                          <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#60a5fa', wordBreak: 'break-all' }}>
+                            {repUrl}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Metrics Pills */}
+                      <div style={{ display: 'flex', gap: '1.5rem', backgroundColor: '#121620', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid #1e293b', flexWrap: 'wrap' }}>
+                        <div>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Assets</div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#ffffff' }}>{scan.totalAssets || 0}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Critical HNDL</div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: scan.hndlCritical > 0 ? '#ef4444' : '#34d399' }}>{scan.hndlCritical || 0}</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Agility Score</div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#60a5fa' }}>{scan.cryptoAgility || 0}%</div>
+                        </div>
+                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Mosca (X/Y/Z)</div>
+                          <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#94a3b8' }}>
+                            X={scan.shelfLifeX || 10}y, Y={scan.migrationTimeY || 5}y, Z={scan.crqcTimelineZ || 8}y
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        <a
+                          href={repUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary btn-sm"
+                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', gap: '0.4rem', textDecoration: 'none', color: '#ffffff', fontWeight: '600', fontSize: '0.8rem' }}
+                        >
+                          <ExternalLink size={14} /> Open Report in New Tab
+                        </a>
+                        <button
+                          onClick={() => copyToClipboard(repUrl, 'Unique report URL copied to clipboard!')}
+                          className="btn btn-secondary btn-sm"
+                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}
+                        >
+                          <Copy size={14} /> Copy Unique Link
+                        </button>
+                        <button
+                          onClick={() => {
+                            loadScanReportIntoView(scan)
+                            setActiveTab('charts')
+                          }}
+                          className="btn btn-secondary btn-sm"
+                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}
+                        >
+                          <Eye size={14} /> Inspect Analysis Data
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
         )}
 

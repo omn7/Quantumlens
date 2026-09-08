@@ -69,9 +69,13 @@ MONGO_URI = os.getenv("DATABASE_URL")
 mongo_client = None
 if MONGO_URI:
     try:
-        mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
+        import certifi
+        mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000, tlsCAFile=certifi.where())
     except Exception as err:
-        print("MongoDB Atlas Client initialization info:", err)
+        try:
+            mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000, tlsAllowInvalidCertificates=True)
+        except Exception as err2:
+            print("MongoDB Atlas Client initialization info:", err2)
 
 TOKENS_FILE_PATH = get_config_dir() / "tokens_db.json"
 USER_SESSION_PATH = get_config_dir() / "user_session.json"
@@ -489,11 +493,13 @@ async def upload_scan_report(
     if not user_id:
         raise HTTPException(status_code=401, detail="Unauthorized: Personal Access Token has no registered user owner in system.")
 
-    scan_id = f"scan_{uuid.uuid4().hex[:12]}"
+    scan_id = f"qlens_report_{uuid.uuid4().hex[:12]}"
+    report_url = f"http://127.0.0.1:8000/report/{scan_id}"
     
     # Store scan report record in MongoDB Atlas & local memory
     scan_record = {
         "scanId": scan_id,
+        "reportUrl": report_url,
         "userId": user_id,
         "userEmail": token_rec.get("userEmail"),
         "userName": token_rec.get("userName"),
@@ -536,8 +542,6 @@ async def upload_scan_report(
     if req.crqcTimelineZ is not None:
         scan_state["crqc_timeline_z"] = req.crqcTimelineZ
 
-    report_url = f"http://127.0.0.1:8000/report/{scan_id}"
-    
     return JSONResponse(
         status_code=201,
         content={
@@ -550,6 +554,33 @@ async def upload_scan_report(
             "message": "Scan report successfully stored in MongoDB Atlas database and verified.",
         },
     )
+
+
+@app.get("/api/scans")
+async def list_all_scans():
+    """Lists all stored scan reports from MongoDB Atlas / memory for history view."""
+    scans_list = []
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            docs = list(db["scan_reports"].find().sort("createdAt", -1))
+            for doc in docs:
+                doc["_id"] = str(doc["_id"])
+                if not doc.get("reportUrl"):
+                    doc["reportUrl"] = f"http://127.0.0.1:8000/report/{doc.get('scanId', '')}"
+                scans_list.append(doc)
+        except Exception as e:
+            print("Error fetching scan reports from MongoDB:", e)
+            
+    if not scans_list:
+        for s in scans_db.values():
+            item = dict(s)
+            if not item.get("reportUrl"):
+                item["reportUrl"] = f"http://127.0.0.1:8000/report/{item.get('scanId', '')}"
+            scans_list.append(item)
+        scans_list.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
+
+    return JSONResponse(content={"success": True, "count": len(scans_list), "scans": scans_list})
 
 
 @app.get("/report/{scan_id}", response_class=HTMLResponse)
