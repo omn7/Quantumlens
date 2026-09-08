@@ -1,94 +1,61 @@
-import { useState } from 'react'
 import CodeBlock from '../components/CodeBlock'
-import { 
-  BookOpen, Shield, Layers, Database, Clock, Brain, Globe, Cpu, Zap, 
-  Activity, Code2, Server, ChevronDown, ChevronUp, Maximize2, Minimize2,
-  Terminal, AlertTriangle, Sparkles, Sliders, ExternalLink
-} from 'lucide-react'
+import { BookOpen, Shield, Layers, Database, Clock, Brain, Globe, Cpu, Zap, Binary, Activity, Code2, Server } from 'lucide-react'
 import './Docs.css'
 
 export default function Docs() {
-  const [activeApiFilter, setActiveApiFilter] = useState('all')
-  const [expandedEndpoints, setExpandedEndpoints] = useState({
-    'scan-results': true,
-    'recalculate': true,
-    'refactor': false
-  })
-
-  const toggleEndpoint = (key) => {
-    setExpandedEndpoints(prev => ({
-      ...prev,
-      [key]: !prev[key]
-    }))
-  }
-
-  const expandAll = () => {
-    setExpandedEndpoints({
-      'scan-results': true,
-      'recalculate': true,
-      'refactor': true
-    })
-  }
-
-  const collapseAll = () => {
-    setExpandedEndpoints({
-      'scan-results': false,
-      'recalculate': false,
-      'refactor': false
-    })
-  }
-
   return (
-    <main className="docs-page-container" style={{ padding: '1.25rem 0 6rem', marginTop: '80px' }}>
+    <main className="docs-page-container" style={{ padding: '3.5rem 0 6rem', marginTop: '80px' }}>
       <div className="container">
         <div className="docs-layout">
 
-          {/* ─── Redesigned Full-Height Sticky Sidebar Nav ─── */}
+          {/* ─── Full Page Height Sidebar Nav ─── */}
           <aside className="docs-sidebar">
-            <div className="docs-sidebar-header">
-              <div className="docs-sidebar-title-row">
-                <BookOpen size={16} style={{ color: 'var(--docs-accent)' }} />
-                <span className="docs-sidebar-tag">Documentation</span>
-              </div>
-              <span className="docs-sidebar-version">v1.6</span>
-            </div>
-
-            <div className="docs-sidebar-scrollable">
-              <div className="docs-nav-group">
-                <span className="docs-nav-group-title">Getting Started</span>
-                <nav>
-                  <a href="#overview"><Activity size={15} /> Overview</a>
-                  <a href="#architecture"><Layers size={15} /> Architecture</a>
-                </nav>
+            <div className="docs-sidebar-inner">
+              <div className="docs-sidebar-header">
+                <div className="docs-sidebar-title-row">
+                  <BookOpen size={16} style={{ color: 'var(--docs-accent)' }} />
+                  <span className="docs-sidebar-tag">Documentation</span>
+                </div>
+                <span className="docs-sidebar-version">v1.6</span>
               </div>
 
-              <div className="docs-nav-group">
-                <span className="docs-nav-group-title">Core Engines</span>
-                <nav>
-                  <a href="#scanner"><Code2 size={15} /> Code Scanner</a>
-                  <a href="#mosca"><Clock size={15} /> Mosca Theorem</a>
-                  <a href="#blast-radius"><Zap size={15} /> Blast Radius</a>
-                  <a href="#cbom"><Shield size={15} /> CycloneDX CBOM</a>
-                </nav>
+              <div className="docs-sidebar-scrollable">
+                <div className="docs-nav-group">
+                  <span className="docs-nav-group-title">Getting Started</span>
+                  <nav>
+                    <a href="#overview"><Activity size={15} /> Overview</a>
+                    <a href="#architecture"><Layers size={15} /> Architecture</a>
+                  </nav>
+                </div>
+
+                <div className="docs-nav-group">
+                  <span className="docs-nav-group-title">Core Engines</span>
+                  <nav>
+                    <a href="#scanner"><Code2 size={15} /> Code Scanner</a>
+                    <a href="#mosca"><Clock size={15} /> Mosca Theorem</a>
+                    <a href="#blast-radius"><Zap size={15} /> Blast Radius</a>
+                    <a href="#cbom"><Shield size={15} /> CycloneDX CBOM</a>
+                  </nav>
+                </div>
+
+                <div className="docs-nav-group">
+                  <span className="docs-nav-group-title">Integrations &amp; API</span>
+                  <nav>
+                    <a href="#ai-copilot"><Brain size={15} /> AI Co-Pilot</a>
+                    <a href="#api"><Server size={15} /> API Reference</a>
+                  </nav>
+                </div>
               </div>
 
-              <div className="docs-nav-group">
-                <span className="docs-nav-group-title">Integrations &amp; API</span>
-                <nav>
-                  <a href="#ai-copilot"><Brain size={15} /> AI Co-Pilot</a>
-                  <a href="#api"><Server size={15} /> API Reference</a>
-                </nav>
+              <div className="docs-sidebar-footer">
+                <div className="docs-footer-status">
+                  <span className="docs-footer-dot" />
+                  <span>Quantum Ready</span>
+                </div>
+                <a href="/dashboard" className="docs-sidebar-cta">
+                  Launch Dashboard &rarr;
+                </a>
               </div>
-            </div>
-
-            <div className="docs-sidebar-footer">
-              <div className="docs-footer-status">
-                <span className="docs-footer-dot" />
-                <span>Quantum Ready</span>
-              </div>
-              <a href="/dashboard" className="docs-sidebar-cta">
-                Launch Dashboard &rarr;
-              </a>
             </div>
           </aside>
 
@@ -227,318 +194,29 @@ Example Calculation:
               QuantumLens integrates with local air-gapped <strong>Ollama LLMs</strong> to resolve dynamic cipher variables and synthesize PQC migration code diffs with hybrid KEM/DEM constructions.
             </p>
 
-            {/* ─── Redesigned API Reference Section (Matches User Reference Image) ─── */}
             <h2 id="api">
               <Server size={20} style={{ color: 'var(--docs-accent)' }} />
               API Reference
             </h2>
-            <p>
-              When the local dashboard server is running, the following REST API endpoints are exposed on <code>http://localhost:8000</code>.
-            </p>
+            <p>When the web dashboard is running, the following REST API endpoints are available on localhost:8000:</p>
 
-            {/* Top Filter Tabs (Visa / Mastercard style tabs from photo) */}
-            <div className="api-filter-tabs">
-              <button 
-                className={`api-tab-btn ${activeApiFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setActiveApiFilter('all')}
-              >
-                <Server size={14} />
-                <span>All Endpoints</span>
-                <span className="api-tab-count">3</span>
-              </button>
-              <button 
-                className={`api-tab-btn ${activeApiFilter === 'discovery' ? 'active' : ''}`}
-                onClick={() => setActiveApiFilter('discovery')}
-              >
-                <Shield size={14} />
-                <span>Discovery &amp; CBOM</span>
-                <span className="api-tab-count">1</span>
-              </button>
-              <button 
-                className={`api-tab-btn ${activeApiFilter === 'risk' ? 'active' : ''}`}
-                onClick={() => setActiveApiFilter('risk')}
-              >
-                <Sliders size={14} />
-                <span>Mosca Timeline</span>
-                <span className="api-tab-count">1</span>
-              </button>
-              <button 
-                className={`api-tab-btn ${activeApiFilter === 'ai' ? 'active' : ''}`}
-                onClick={() => setActiveApiFilter('ai')}
-              >
-                <Sparkles size={14} />
-                <span>AI Refactoring</span>
-                <span className="api-tab-count">1</span>
-              </button>
+            <div className="table-wrapper">
+              <table className="command-table">
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><code>GET</code></td><td><code>/api/scan-results</code></td><td>Returns findings, KPI metrics, blast alerts, and full CBOM JSON</td></tr>
+                  <tr><td><code>POST</code></td><td><code>/api/recalculate</code></td><td>Recalculates Mosca risk with new X, Y, Z slider parameter values</td></tr>
+                  <tr><td><code>POST</code></td><td><code>/api/ai/refactor</code></td><td>Triggers AI co-pilot PQC code refactoring diff generation</td></tr>
+                </tbody>
+              </table>
             </div>
 
-            {/* Main Overview Card (Visa Chargeback Reason Codes style header card) */}
-            <div className="api-overview-card">
-              <div className="api-overview-icon-badge">
-                <Server size={22} />
-              </div>
-              <div className="api-overview-text">
-                <h3 className="api-overview-title">QuantumLens Core REST Service</h3>
-                <p className="api-overview-description">
-                  FastAPI service architecture providing real-time AST cryptographic asset discovery, live Mosca Theorem risk evaluations, and local air-gapped AI patch diff synthesis with strict JSON schema enforcement.
-                </p>
-              </div>
-            </div>
-
-            {/* Action Bar (Expand all / Collapse all) */}
-            <div className="api-actions-bar">
-              <div className="api-actions-left">
-                <button className="api-action-btn" onClick={expandAll}>
-                  <Maximize2 size={13} />
-                  <span>Expand all</span>
-                </button>
-                <span className="api-action-sep">|</span>
-                <button className="api-action-btn" onClick={collapseAll}>
-                  <Minimize2 size={13} />
-                  <span>Collapse all</span>
-                </button>
-              </div>
-              <div className="api-actions-right">
-                <span className="api-base-tag">
-                  Base URL: <code>http://127.0.0.1:8000</code>
-                </span>
-              </div>
-            </div>
-
-            {/* Section Category Header (Fraud 5 reason codes style from photo) */}
-            <div className="api-category-header">
-              <div className="api-category-icon-box">
-                <Layers size={18} />
-              </div>
-              <div className="api-category-meta">
-                <h3 className="api-category-title">Endpoints &amp; Specifications</h3>
-                <span className="api-category-count">
-                  {activeApiFilter === 'all' ? '3 active routes' : '1 filtered route'}
-                </span>
-              </div>
-            </div>
-
-            {/* Accordion Endpoint Cards (10.1, 10.2 style cards from photo) */}
-            <div className="api-cards-container">
-
-              {/* Endpoint 1: GET /api/scan-results */}
-              {(activeApiFilter === 'all' || activeApiFilter === 'discovery') && (
-                <div className={`api-endpoint-card ${expandedEndpoints['scan-results'] ? 'expanded' : ''}`}>
-                  <div 
-                    className="api-card-header" 
-                    onClick={() => toggleEndpoint('scan-results')}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <div className="api-card-header-left">
-                      <div className="api-method-badge get">GET</div>
-                      <div className="api-title-group">
-                        <div className="api-route-title">
-                          <code>/api/scan-results</code>
-                          <span className="api-title-tag">Discovery &amp; CBOM</span>
-                        </div>
-                        <p className="api-route-description">
-                          Retrieves AST findings, 5-area blast-radius alerts, CycloneDX 1.6 CBOM document, and KPI metrics.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="api-card-header-right">
-                      <div className="api-meta-pill">
-                        <Clock size={13} />
-                        <span>200 OK &bull; application/json</span>
-                      </div>
-                      <div className="api-chevron">
-                        {expandedEndpoints['scan-results'] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </div>
-                    </div>
-                  </div>
-
-                  {expandedEndpoints['scan-results'] && (
-                    <div className="api-card-body">
-                      <div className="api-param-section">
-                        <span className="api-section-label">HTTP Request</span>
-                        <CodeBlock 
-                          language="bash" 
-                          filename="cURL Request" 
-                          code={`curl -X GET http://localhost:8000/api/scan-results`} 
-                        />
-                      </div>
-
-                      <div className="api-param-section">
-                        <span className="api-section-label">Response Schema (200 OK)</span>
-                        <CodeBlock 
-                          language="json" 
-                          filename="response-schema.json" 
-                          code={`{
-  "target_dir": "c:/projects/crypto-service",
-  "parameters": {
-    "shelf_life_x": 10.0,
-    "migration_time_y": 5.0,
-    "crqc_timeline_z": 8.0
-  },
-  "kpi": {
-    "total_crypto_assets": 22,
-    "hndl_critical_count": 22,
-    "quantum_safe_count": 1,
-    "blast_alert_count": 17,
-    "agility_score": 16.8
-  },
-  "risk_results": [
-    {
-      "finding_id": "find_01",
-      "algorithm": "RSA-2048",
-      "is_hndl_threat": true,
-      "risk_level": "CRITICAL",
-      "target_pqc": "NIST FIPS 203 (ML-KEM-768)"
-    }
-  ],
-  "blast_alerts": [],
-  "cbom": {
-    "bomFormat": "CycloneDX",
-    "specVersion": "1.6",
-    "components": []
-  }
-}`} 
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Endpoint 2: POST /api/recalculate */}
-              {(activeApiFilter === 'all' || activeApiFilter === 'risk') && (
-                <div className={`api-endpoint-card ${expandedEndpoints['recalculate'] ? 'expanded' : ''}`}>
-                  <div 
-                    className="api-card-header" 
-                    onClick={() => toggleEndpoint('recalculate')}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <div className="api-card-header-left">
-                      <div className="api-method-badge post">POST</div>
-                      <div className="api-title-group">
-                        <div className="api-route-title">
-                          <code>/api/recalculate</code>
-                          <span className="api-title-tag">Mosca Threat Engine</span>
-                        </div>
-                        <p className="api-route-description">
-                          Dynamically recalculates Mosca inequality (X+Y &gt; Z) and Crypto-Agility score when UI sliders change.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="api-card-header-right">
-                      <div className="api-meta-pill">
-                        <Clock size={13} />
-                        <span>Latency &lt; 15ms</span>
-                      </div>
-                      <div className="api-chevron">
-                        {expandedEndpoints['recalculate'] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </div>
-                    </div>
-                  </div>
-
-                  {expandedEndpoints['recalculate'] && (
-                    <div className="api-card-body">
-                      <div className="api-param-section">
-                        <span className="api-section-label">Request Body (JSON)</span>
-                        <CodeBlock 
-                          language="json" 
-                          filename="recalculate-request.json" 
-                          code={`{
+            <h3>POST /api/recalculate — Request Body Format</h3>
+            <CodeBlock language="json" filename="recalculate-request.json" code={`{
   "shelf_life_x": 12.0,
   "migration_time_y": 4.0,
   "crqc_timeline_z": 10.0
-}`} 
-                        />
-                      </div>
-
-                      <div className="api-param-section">
-                        <span className="api-section-label">HTTP cURL Example</span>
-                        <CodeBlock 
-                          language="bash" 
-                          filename="recalculate-curl.sh" 
-                          code={`curl -X POST http://localhost:8000/api/recalculate \\
-  -H "Content-Type: application/json" \\
-  -d '{"shelf_life_x": 12.0, "migration_time_y": 4.0, "crqc_timeline_z": 10.0}'`} 
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Endpoint 3: POST /api/ai/refactor */}
-              {(activeApiFilter === 'all' || activeApiFilter === 'ai') && (
-                <div className={`api-endpoint-card ${expandedEndpoints['refactor'] ? 'expanded' : ''}`}>
-                  <div 
-                    className="api-card-header" 
-                    onClick={() => toggleEndpoint('refactor')}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <div className="api-card-header-left">
-                      <div className="api-method-badge ai">POST</div>
-                      <div className="api-title-group">
-                        <div className="api-route-title">
-                          <code>/api/ai/refactor</code>
-                          <span className="api-title-tag">Air-Gapped AI Patching</span>
-                        </div>
-                        <p className="api-route-description">
-                          Triggers local Ollama LLM (or deterministic heuristic fallback) to synthesize PQC migration code and unified git diffs.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="api-card-header-right">
-                      <div className="api-meta-pill">
-                        <Sparkles size={13} />
-                        <span>Ollama / Heuristic Fallback</span>
-                      </div>
-                      <div className="api-chevron">
-                        {expandedEndpoints['refactor'] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      </div>
-                    </div>
-                  </div>
-
-                  {expandedEndpoints['refactor'] && (
-                    <div className="api-card-body">
-                      <div className="api-param-section">
-                        <span className="api-section-label">Request Body (JSON)</span>
-                        <CodeBlock 
-                          language="json" 
-                          filename="refactor-request.json" 
-                          code={`{
-  "finding_id": "f_rsa_2048",
-  "file_path": "backend/crypto.py",
-  "code_snippet": "cipher = Cipher(algorithms.RSA(key), modes.ECB())",
-  "algorithm": "RSA",
-  "target_pqc": "ML-KEM-768"
-}`} 
-                        />
-                      </div>
-
-                      <div className="api-param-section">
-                        <span className="api-section-label">HTTP cURL Example</span>
-                        <CodeBlock 
-                          language="bash" 
-                          filename="refactor-curl.sh" 
-                          code={`curl -X POST http://localhost:8000/api/ai/refactor \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "finding_id": "f_rsa_2048",
-    "file_path": "backend/crypto.py",
-    "code_snippet": "cipher = Cipher(algorithms.RSA(key), modes.ECB())",
-    "algorithm": "RSA",
-    "target_pqc": "ML-KEM-768"
-  }'`} 
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-            </div>
+}`} />
 
           </div>
         </div>
