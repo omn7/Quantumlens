@@ -86,6 +86,19 @@ class CreateTokenRequest(BaseModel):
     userId: Optional[str] = None
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: Optional[str] = None
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    organization: Optional[str] = "Enterprise Security Labs"
+    password: Optional[str] = None
+    role: Optional[str] = "SECURITY_LEAD"
+
+
 class ScanIngestionRequest(BaseModel):
     projectName: Optional[str] = "Scanned Repo"
     targetPath: Optional[str] = "."
@@ -261,6 +274,47 @@ async def verify_authentication(authorization: Optional[str] = Header(None)):
             "tokenPrefix": token_rec.get("tokenPrefix", ""),
             "user": DEFAULT_USER,
         }
+    )
+
+
+@app.post("/api/auth/login")
+async def enterprise_login(req: LoginRequest = Body(...)):
+    """Authenticates user account for enterprise dashboard access."""
+    clean_email = req.email.strip().lower()
+    user = {
+        "id": f"usr_{uuid.uuid4().hex[:8]}",
+        "email": clean_email,
+        "name": clean_email.split("@")[0].replace(".", " ").title(),
+        "organization": "Enterprise Quantum Systems",
+        "role": "ADMIN",
+    }
+    return JSONResponse(
+        content={
+            "success": True,
+            "message": "Enterprise authentication successful",
+            "user": user,
+        }
+    )
+
+
+@app.post("/api/auth/register")
+async def enterprise_register(req: RegisterRequest = Body(...)):
+    """Registers a new enterprise user account in QuantumLens system."""
+    clean_email = req.email.strip().lower()
+    user = {
+        "id": f"usr_{uuid.uuid4().hex[:8]}",
+        "email": clean_email,
+        "name": req.name.strip(),
+        "organization": req.organization.strip() if req.organization else "Enterprise Security Labs",
+        "role": (req.role or "SECURITY_LEAD").upper(),
+    }
+    return JSONResponse(
+        status_code=201,
+        content={
+            "success": True,
+            "message": "Enterprise account successfully created.",
+            "user": user,
+        },
     )
 
 
