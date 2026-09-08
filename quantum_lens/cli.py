@@ -460,14 +460,15 @@ def sync_scan_report_to_cloud(
     token = get_active_token()
     api_url = get_api_url()
 
+    # Route cloud synchronization to Vercel production API when api_url is local
+    cloud_target_url = api_url
+    if not cloud_target_url or "127.0.0.1" in cloud_target_url or "localhost" in cloud_target_url:
+        cloud_target_url = os.getenv("PUBLIC_BASE_URL", "https://quantumlens1.vercel.app")
+
     if not token:
-        console.print(
-            "\n[bold yellow]⚠️ Cloud Sync Notice:[/] Running scan without cloud PAT pair. "
-            "Scan report saved to local dashboard. Run [bold cyan]qlens auth login[/bold cyan] to enable remote cloud synchronization."
-        )
         return None
 
-    console.print("\n[bold cyan]☁️ Synchronizing scan report to QuantumLens Cloud API...[/bold cyan]")
+    console.print(f"\n[bold cyan]☁️ Synchronizing scan report to QuantumLens Cloud API ({cloud_target_url})...[/bold cyan]")
 
     hndl_count = sum(1 for r in risk_results if getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")))
     mosca_breach = any(getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")) for r in risk_results)
@@ -491,7 +492,7 @@ def sync_scan_report_to_cloud(
         "blastAlerts": blast_data,
     }
 
-    endpoint = f"{api_url.rstrip('/')}/api/scans"
+    endpoint = f"{cloud_target_url.rstrip('/')}/api/scans"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -502,7 +503,7 @@ def sync_scan_report_to_cloud(
         res = requests.post(endpoint, json=payload, headers=headers, timeout=5.0)
         if res.status_code in (200, 201):
             data = res.json()
-            report_url = data.get("url") or f"{api_url}/report/{data.get('scanId')}"
+            report_url = data.get("url") or f"{cloud_target_url}/report/{data.get('scanId')}"
             console.print(
                 Panel(
                     f"[bold green]✓ Scan Report Successfully Synchronized to Cloud![/bold green]\n\n"
@@ -514,9 +515,9 @@ def sync_scan_report_to_cloud(
             )
             return report_url
         else:
-            console.print(f"[bold yellow]⚠️ Cloud Sync Server Note (HTTP {res.status_code}):[/bold yellow] {res.text}")
-    except Exception as e:
-        console.print(f"[bold yellow]⚠️ Cloud Sync Remote Target Unreachable:[/] {api_url} ({str(e)})")
+            console.print(f"[dim]ℹ Cloud Sync Note (HTTP {res.status_code}): {res.text}[/dim]")
+    except Exception:
+        console.print(f"[dim]ℹ Cloud sync target ({cloud_target_url}) is offline. Scan report saved locally.[/dim]")
 
     return None
 
