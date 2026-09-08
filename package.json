@@ -7,8 +7,21 @@
     "quantumlens": "bin/quantumlens.js",
     "qlens": "bin/quantumlens.js"
   },
+  "type": "module",
   "scripts": {
-    "start": "node bin/quantumlens.js"
+    "start": "node bin/quantumlens.js",
+    "db:generate": "npx prisma generate",
+    "db:push": "npx prisma db push",
+    "db:studio": "npx prisma studio",
+    "db:save-cbom": "node scripts/prisma-cbom-service.js",
+    "db:auth-test": "node scripts/auth-service.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "prisma": "^5.22.0"
   },
   "keywords": [
     "pqc",

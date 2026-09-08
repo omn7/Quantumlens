@@ -1,0 +1,157 @@
+// QuantumLens Prisma Database Schema (MongoDB Edition with Native JSON & Authentication)
+// Designed for OWASP CycloneDX v1.6 Cryptographic Bill of Materials (CBOM) Storage & User Authentication
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------
+// User Authentication & RBAC Management
+// ------------------------------------------------------
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ANALYST") // ADMIN, ANALYST, AUDITOR
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  scans        Scan[]   // Scans uploaded or triggered by user
+
+  @@map("users")
+}
+
+// ------------------------------------------------------
+// Project / Repository Target
+// ------------------------------------------------------
+model Project {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  repositoryUrl String?
+  defaultBranch String   @default("main")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  scans         Scan[]
+
+  @@map("projects")
+}
+
+// ------------------------------------------------------
+// Scan Execution & CycloneDX CBOM JSON Document Header
+// ------------------------------------------------------
+model Scan {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId         String?  @db.ObjectId
+  project           Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId            String?  @db.ObjectId
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // CycloneDX v1.6 Header Specifications
+  bomFormat         String   @default("CycloneDX")
+  specVersion       String   @default("1.6")
+  serialNumber      String   @default("urn:uuid:auto-generated")
+  version           Int      @default(1)
+
+  // Aggregate Metrics & Mosca Theorem Parameters
+  totalCryptoAssets Int      @default(0)
+  hndlCriticalCount Int      @default(0)
+  blastAlertCount   Int      @default(0)
+  agilityScore      Int      @default(0)
+
+  // Mosca Theorem Formula Thresholds (X + Y > Z)
+  shelfLifeX        Float    @default(10.0) // Data Shelf-Life (Years)
+  migrationTimeY    Float    @default(5.0)  // Migration Time (Years)
+  crqcTimelineZ     Float    @default(8.0)  // CRQC Quantum Computer Arrival (Years)
+
+  // Native MongoDB JSON Storage for Full CycloneDX v1.6 CBOM Document
+  cbomDocument      Json     // Stored natively as BSON/JSON document object in MongoDB
+
+  createdAt         DateTime @default(now())
+
+  cryptoAssets      CryptoAsset[]
+  blastAlerts       BlastRadiusAlert[]
+
+  @@map("scans")
+}
+
+// ------------------------------------------------------
+// Discovered Cryptographic Asset / CBOM Component
+// ------------------------------------------------------
+model CryptoAsset {
+  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
+  scanId                String   @db.ObjectId
+  scan                  Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  // Component Details & Code Coordinates
+  algorithm             String   // e.g. RSA-2048, ECDHE-P256, AES-128-ECB, SHA-1
+  primitiveClass        String   // ASYMMETRIC, SYMMETRIC, HASH, KEY_EXCHANGE, MAC, SIGNATURE
+  filePath              String   // Source file location e.g. backend/auth.py
+  lineNumber            Int      @default(1)
+  codeSnippet           String?  // Code snippet context
+
+  // Mosca Theorem Risk Ratings
+  riskLevel             String   // CRITICAL_HNDL, HIGH_RISK, QUANTUM_SAFE
+  isHndlThreat          Boolean  @default(false)
+  isQuantumSafe         Boolean  @default(false)
+  
+  // Security Level Bits
+  classicalSecurityBits Int      @default(128)
+  quantumSecurityBits   Int      @default(0)
+
+  // Target NIST Post-Quantum Cryptography Mapping
+  targetNistPqc         String   // e.g. NIST ML-KEM-768 (FIPS 203), NIST ML-DSA-65 (FIPS 204)
+
+  // Native MongoDB JSON fields for Evidence and Properties
+  evidence              Json?    // Stored natively as JSON
+  properties            Json?    // Stored natively as JSON array of { name, value }
+
+  createdAt             DateTime @default(now())
+
+  patches               RemediationPatch[]
+
+  @@map("crypto_assets")
+}
+
+// ------------------------------------------------------
+// 5-Area PQC Architectural Blast Radius Audit Alerts
+// ------------------------------------------------------
+model BlastRadiusAlert {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  scanId              String   @db.ObjectId
+  scan                Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  areaId              Int      // 1: Database, 2: Tokens/Cookies, 3: Network, 4: Code Arch, 5: Edge HW
+  areaName            String   // Area Title
+  title               String   // Alert Summary
+  remediationGuidance String   // Detailed Architecture Recommendation
+  severity            String   @default("HIGH") // HIGH, MEDIUM, LOW
+
+  createdAt           DateTime @default(now())
+
+  @@map("blast_radius_alerts")
+}
+
+// ------------------------------------------------------
+// AI Co-Pilot PQC Remediation Diff Patches
+// ------------------------------------------------------
+model RemediationPatch {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  assetId       String      @db.ObjectId
+  asset         CryptoAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  targetPqc     String      // NIST PQC target
+  patchDiff     String      // Git unified diff text
+  status        String      @default("PENDING") // PENDING, APPLIED, REJECTED
+  
+  createdAt     DateTime    @default(now())
+
+  @@map("remediation_patches")
+}
