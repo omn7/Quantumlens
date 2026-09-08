@@ -1376,63 +1376,62 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
           </div>
         )}
 
-        {/* ─── AI PQC Code Refactoring & Remediation Tab ─── */}
+        {/* ─── AI PQC Code Refactoring & Remediation Tab (Full-Width Vertical Layout) ─── */}
         {activeTab === 'refactor' && (
-          <div className="glass-card animate-fade" style={{ padding: '2rem' }}>
-            <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
-              <div className="toolbar-left">
-                <h2>
-                  <Sparkles className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
-                  AI Co-Pilot PQC Migration Refactor Engine
-                  <InfoTooltip text="Synthesize NIST FIPS 203/204 compliant hybrid KEM/DEM wrappers for discovered legacy ciphers." />
-                </h2>
-              </div>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }} className="animate-fade">
+            
+            {/* ── TOP SECTION: Full-Width Target Cryptographic Findings Data Table ── */}
+            <div className="glass-card" style={{ padding: '1.75rem', borderRadius: '12px' }}>
+              {/* Header & Filter Controls */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.3rem', fontWeight: '700', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.6rem', margin: 0 }}>
+                    <Sparkles size={20} style={{ color: '#3b82f6' }} />
+                    Discovered Cryptographic Findings ({filteredRefactorFindings.length} Items)
+                    <InfoTooltip text="Select any discovered vulnerable component to view automated code diffs and detailed AI migration strategy." />
+                  </h3>
+                  <p style={{ color: '#94a3b8', fontSize: '0.82rem', marginTop: '0.3rem', margin: '0.3rem 0 0 0' }}>
+                    Click any row below to synthesize NIST FIPS 203/204 compliant hybrid KEM/DEM patch diffs and technical reports.
+                  </p>
+                </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 380px) minmax(0, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
-              {/* Finding Selection Form */}
-              <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)', borderRadius: '12px', minWidth: 0 }}>
-                <h4 style={{ fontSize: '1rem', marginBottom: '0.85rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>Target Cryptographic Findings ({filteredRefactorFindings.length}):</span>
-                  <InfoTooltip text="Choose a discovered vulnerable component to generate automated PQC code migration diff." />
-                </h4>
-
-                {/* Filter & Search Bar Strip */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '0.85rem' }}>
-                  <div style={{ position: 'relative' }}>
+                {/* Filter Strip */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  {/* Search Input */}
+                  <div style={{ position: 'relative', width: '260px' }}>
                     <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
                     <input
                       type="text"
-                      placeholder="Filter finding or file..."
+                      placeholder="Search file path or algorithm..."
                       value={refactorSearch}
                       onChange={(e) => setRefactorSearch(e.target.value)}
                       style={{
                         width: '100%',
-                        backgroundColor: '#0d1117',
-                        border: '1px solid #21262d',
-                        borderRadius: '6px',
+                        backgroundColor: '#090d16',
+                        border: '1px solid #232b3c',
+                        borderRadius: '8px',
                         padding: '0.45rem 0.75rem 0.45rem 2.2rem',
                         color: '#f0f6fc',
-                        fontSize: '0.78rem',
+                        fontSize: '0.8rem',
                         outline: 'none'
                       }}
                     />
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.4rem' }}>
+                  {/* Filter Pills */}
+                  <div style={{ display: 'flex', gap: '0.35rem', backgroundColor: '#090d16', padding: '0.25rem', borderRadius: '8px', border: '1px solid #232b3c' }}>
                     {['ALL', 'CRITICAL', 'HIGH'].map((f) => (
                       <button
                         key={f}
                         onClick={() => setRefactorFilter(f)}
                         style={{
-                          backgroundColor: refactorFilter === f ? '#2563eb' : '#161b22',
-                          border: '1px solid',
-                          borderColor: refactorFilter === f ? '#2563eb' : '#30363d',
-                          color: refactorFilter === f ? '#ffffff' : '#8b949e',
-                          padding: '0.2rem 0.6rem',
-                          borderRadius: '4px',
-                          fontSize: '0.7rem',
-                          fontWeight: '500',
+                          backgroundColor: refactorFilter === f ? '#2563eb' : 'transparent',
+                          border: 'none',
+                          color: refactorFilter === f ? '#ffffff' : '#94a3b8',
+                          padding: '0.3rem 0.75rem',
+                          borderRadius: '6px',
+                          fontSize: '0.75rem',
+                          fontWeight: '600',
                           cursor: 'pointer',
                           transition: 'all 0.15s'
                         }}
@@ -1442,188 +1441,181 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
                     ))}
                   </div>
                 </div>
-
-                {/* Clean Borderless List */}
-                <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '380px', overflowY: 'auto', borderTop: '1px solid #161b22' }}>
-                  {filteredRefactorFindings.length === 0 ? (
-                    <div style={{ padding: '1.5rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.82rem' }}>
-                      No cryptographic findings match filter.
-                    </div>
-                  ) : (
-                    filteredRefactorFindings.map((r, idx) => {
-                      const isSelected = selectedFindingIndex === idx
-                      return (
-                        <div 
-                          key={idx}
-                          onClick={() => {
-                            setSelectedFindingIndex(idx)
-                            handleGeneratePatch(idx)
-                          }}
-                          style={{
-                            padding: '0.65rem 0.75rem',
-                            borderBottom: '1px solid #161b22',
-                            borderLeft: isSelected ? '3px solid #3b82f6' : '3px solid transparent',
-                            backgroundColor: isSelected ? 'rgba(37, 99, 235, 0.12)' : 'transparent',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            transition: 'all 0.15s ease',
-                            overflow: 'hidden'
-                          }}
-                        >
-                          <div style={{ flex: 1, minWidth: 0, paddingRight: '0.5rem' }}>
-                            <div 
-                              style={{ 
-                                fontSize: '0.8rem', 
-                                fontFamily: 'Consolas, monospace', 
-                                color: isSelected ? '#60a5fa' : '#e2e8f0', 
-                                fontWeight: isSelected ? '600' : '400',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis'
-                              }}
-                              title={r.file_path}
-                            >
-                              {cleanPath(r.file_path)}
-                            </div>
-                            <div style={{ fontSize: '0.7rem', color: '#8b949e', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              <span>Line {r.line_number || 1}</span>
-                              <span>•</span>
-                              <span style={{ color: r.is_hndl_threat ? '#f87171' : '#f59e0b', fontWeight: '500' }}>{r.algorithm}</span>
-                              <span>→</span>
-                              <span style={{ color: '#34d399' }}>{r.target_pqc}</span>
-                            </div>
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0 }}>
-                            <span style={{
-                              width: '6px',
-                              height: '6px',
-                              borderRadius: '50%',
-                              backgroundColor: r.is_hndl_threat ? '#ef4444' : '#f59e0b'
-                            }} />
-                            <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontFamily: 'monospace' }}>
-                              {r.algorithm}
-                            </span>
-                          </div>
-                        </div>
-                      )
-                    })
-                  )}
-                </div>
-
-                <button 
-                  className="btn btn-primary" 
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.65rem', borderRadius: '8px', fontWeight: '600', fontSize: '0.8rem', marginTop: '1rem' }}
-                  onClick={() => handleGeneratePatch()}
-                  disabled={isGeneratingPatch}
-                >
-                  {isGeneratingPatch ? 'Synthesizing Patch...' : 'Re-Synthesize NIST PQC Patch Diff'}
-                  <Sparkles size={15} />
-                </button>
               </div>
 
-              {/* Formatted Code Diff & AI Guidance Panel */}
-              <div style={{
-                backgroundColor: '#090d16',
-                border: '1px solid #1e293b',
-                borderRadius: '12px',
-                display: 'flex',
-                flexDirection: 'column',
-                overflow: 'hidden',
-                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-                minWidth: 0
-              }}>
-                {/* Header Toolbar */}
-                <div style={{
-                  backgroundColor: '#0f172a',
-                  borderBottom: '1px solid #1e293b',
-                  padding: '0.85rem 1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
-                    <Code2 size={16} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                    <span 
-                      style={{ 
-                        fontFamily: 'monospace', 
-                        fontSize: '0.85rem', 
-                        fontWeight: 'bold', 
-                        color: '#f8fafc',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '300px'
-                      }}
-                      title={generatedPatch ? generatedPatch.file : ''}
-                    >
-                      {generatedPatch ? cleanPath(generatedPatch.file) : 'Select a finding'}
-                    </span>
-                    {generatedPatch && (
-                      <span style={{ fontSize: '0.68rem', backgroundColor: '#1e293b', color: '#38bdf8', border: '1px solid #334155', padding: '0.15rem 0.5rem', borderRadius: '4px', fontWeight: '500', flexShrink: 0 }}>
-                        {generatedPatch.standard}
-                      </span>
+              {/* Full-Width Table */}
+              <div style={{ overflowX: 'auto', border: '1px solid #1e293b', borderRadius: '10px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#0f172a', borderBottom: '1px solid #1e293b', color: '#94a3b8', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <th style={{ padding: '0.75rem 1rem' }}>File Location</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Line</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Discovered Algorithm</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Threat Severity</th>
+                      <th style={{ padding: '0.75rem 1rem' }}>Target NIST PQC Specification</th>
+                      <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRefactorFindings.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', color: '#94a3b8', padding: '2.5rem' }}>
+                          No cryptographic findings match your search filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredRefactorFindings.map((r, idx) => {
+                        const isSelected = selectedFindingIndex === idx
+                        return (
+                          <tr
+                            key={idx}
+                            onClick={() => {
+                              setSelectedFindingIndex(idx)
+                              handleGeneratePatch(idx)
+                            }}
+                            style={{
+                              backgroundColor: isSelected ? 'rgba(37, 99, 235, 0.15)' : 'transparent',
+                              borderBottom: '1px solid #161b22',
+                              borderLeft: isSelected ? '4px solid #3b82f6' : '4px solid transparent',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease'
+                            }}
+                          >
+                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', color: isSelected ? '#60a5fa' : '#e2e8f0', fontWeight: isSelected ? '600' : '400' }}>
+                              {cleanPath(r.file_path)}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', color: '#94a3b8' }}>
+                              L{r.line_number || 1}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', fontWeight: 'bold', color: r.is_hndl_threat ? '#f87171' : '#f59e0b' }}>
+                              {r.algorithm}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem' }}>
+                              {r.is_hndl_threat ? (
+                                <span style={{ fontSize: '0.68rem', backgroundColor: 'rgba(239, 68, 68, 0.15)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '0.2rem 0.55rem', borderRadius: '20px', fontWeight: '600' }}>
+                                  ● CRITICAL HNDL
+                                </span>
+                              ) : (
+                                <span style={{ fontSize: '0.68rem', backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '0.2rem 0.55rem', borderRadius: '20px', fontWeight: '600' }}>
+                                  ● HIGH RISK
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', color: '#34d399', fontWeight: '500' }}>
+                              {r.target_pqc}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
+                              <button
+                                style={{
+                                  backgroundColor: isSelected ? '#2563eb' : '#1e293b',
+                                  border: 'none',
+                                  color: '#ffffff',
+                                  padding: '0.35rem 0.75rem',
+                                  borderRadius: '6px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: '600',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.35rem'
+                                }}
+                              >
+                                {isSelected ? 'Viewing Diff' : 'Select'} <Sparkles size={12} />
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      })
                     )}
-                  </div>
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
-                  {generatedPatch && (
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+            {/* ── BOTTOM SECTION: Full-Width Code Diff & AI Detailed Migration Report ── */}
+            {generatedPatch && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                
+                {/* Code Diff Panel */}
+                <div style={{
+                  backgroundColor: '#090d16',
+                  border: '1px solid #1e293b',
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+                }}>
+                  {/* Code Diff Header */}
+                  <div style={{
+                    backgroundColor: '#0f172a',
+                    borderBottom: '1px solid #1e293b',
+                    padding: '0.85rem 1.5rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <Code2 size={18} style={{ color: '#38bdf8' }} />
+                      <div>
+                        <div style={{ fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 'bold', color: '#f8fafc' }}>
+                          {cleanPath(generatedPatch.file)}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.1rem' }}>
+                          Automated PQC Code Migration Patch • Spec: <span style={{ color: '#38bdf8' }}>{generatedPatch.standard}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.6rem' }}>
                       <button
                         onClick={() => copyToClipboard(generatedPatch.refactoredCode, 'Refactored PQC code copied!')}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '0.35rem',
+                          gap: '0.4rem',
                           backgroundColor: '#1e293b',
                           border: '1px solid #334155',
                           color: '#c9d1d9',
-                          padding: '0.35rem 0.65rem',
+                          padding: '0.45rem 0.85rem',
                           borderRadius: '6px',
-                          fontSize: '0.75rem',
+                          fontSize: '0.78rem',
                           cursor: 'pointer'
                         }}
                       >
-                        <Copy size={13} /> Copy Code
+                        <Copy size={14} /> Copy Code
                       </button>
                       <button
                         onClick={() => copyToClipboard(generatedPatch.diffText, 'Patch diff copied to clipboard!')}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '0.35rem',
+                          gap: '0.4rem',
                           backgroundColor: '#2563eb',
                           border: 'none',
                           color: '#ffffff',
-                          padding: '0.35rem 0.75rem',
+                          padding: '0.45rem 1rem',
                           borderRadius: '6px',
-                          fontSize: '0.75rem',
-                          fontWeight: '500',
+                          fontSize: '0.78rem',
+                          fontWeight: '600',
                           cursor: 'pointer'
                         }}
                       >
-                        <Copy size={13} /> Copy Diff
+                        <Copy size={14} /> Copy Patch Diff
                       </button>
                     </div>
-                  )}
-                </div>
+                  </div>
 
-                {/* Formatted Diff Line Viewer */}
-                <div style={{
-                  flexGrow: 1,
-                  minHeight: '280px',
-                  maxHeight: '440px',
-                  fontFamily: 'Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace',
-                  fontSize: '0.82rem',
-                  lineHeight: '1.6',
-                  overflowY: 'auto',
-                  overflowX: 'auto',
-                  padding: '0.5rem 0'
-                }}>
-                  {generatedPatch ? (
-                    generatedPatch.diffLines.map((line, idx) => {
+                  {/* Formatted Diff Line Viewer */}
+                  <div style={{
+                    fontFamily: 'Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace',
+                    fontSize: '0.84rem',
+                    lineHeight: '1.6',
+                    overflowX: 'auto',
+                    maxHeight: '400px',
+                    padding: '0.6rem 0'
+                  }}>
+                    {generatedPatch.diffLines.map((line, idx) => {
                       let bg = 'transparent'
                       let color = '#cbd5e1'
                       let borderLeft = '3px solid transparent'
@@ -1651,60 +1643,89 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
                           backgroundColor: bg,
                           color: color,
                           borderLeft: borderLeft,
-                          padding: '0.15rem 1rem',
+                          padding: '0.2rem 1.5rem',
                           whiteSpace: 'pre',
                           display: 'flex',
-                          gap: '1rem'
+                          gap: '1.25rem'
                         }}>
                           <span style={{
                             userSelect: 'none',
                             color: '#475569',
-                            minWidth: '24px',
+                            minWidth: '28px',
                             textAlign: 'right',
-                            fontSize: '0.72rem'
+                            fontSize: '0.75rem'
                           }}>
                             {idx + 1}
                           </span>
                           <span>{line}</span>
                         </div>
                       )
-                    })
-                  ) : (
-                    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', textAlign: 'center', padding: '3rem' }}>
-                      <Code2 size={40} style={{ marginBottom: '1rem', color: '#334155' }} />
-                      <p style={{ margin: 0, fontSize: '0.85rem' }}>Select a cryptographic finding to synthesize automated PQC migration diffs.</p>
-                    </div>
-                  )}
+                    })}
+                  </div>
                 </div>
 
-                {/* AI Guidance Box */}
-                {generatedPatch && (
-                  <div style={{
-                    backgroundColor: '#0f172a',
-                    borderTop: '1px solid #1e293b',
-                    padding: '1.25rem 1.5rem',
-                    display: 'flex',
-                    gap: '0.85rem',
-                    alignItems: 'start',
-                    maxHeight: '220px',
-                    overflowY: 'auto'
-                  }}>
-                    <Sparkles size={20} style={{ color: '#60a5fa', flexShrink: 0, marginTop: '0.2rem' }} />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#60a5fa', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span>Detailed AI Copilot PQC Migration Strategy Report</span>
-                        <span style={{ fontSize: '0.7rem', color: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', padding: '0.15rem 0.5rem', borderRadius: '4px', fontWeight: '500' }}>
-                          Target: {generatedPatch.targetPqc}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: '1.6', whiteSpace: 'pre-line' }}>
-                        {generatedPatch.explanation}
-                      </div>
+                {/* Detailed AI Migration Report Panel */}
+                <div style={{
+                  backgroundColor: '#090d16',
+                  border: '1px solid #1e293b',
+                  borderRadius: '12px',
+                  padding: '1.75rem',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', borderBottom: '1px solid #1e293b', paddingBottom: '1rem' }}>
+                    <h4 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.65rem', margin: 0 }}>
+                      <Sparkles size={20} style={{ color: '#60a5fa' }} />
+                      Detailed AI Copilot PQC Migration Strategy Report
+                    </h4>
+                    <span style={{ fontSize: '0.75rem', color: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.25)', padding: '0.25rem 0.75rem', borderRadius: '6px', fontWeight: '600' }}>
+                      Target Standard: {generatedPatch.targetPqc}
+                    </span>
+                  </div>
+
+                  {/* Formatted Technical Sections */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                    {/* Section 1 */}
+                    <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '1.25rem' }}>
+                      <h5 style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#f87171', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0 0 0.5rem 0' }}>
+                        ● Executive PQC Vulnerability Assessment
+                      </h5>
+                      <p style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: '1.6', margin: 0 }}>
+                        Discovered legacy asymmetric primitive <code style={{ color: '#f87171', backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: '0.15rem 0.45rem', borderRadius: '4px' }}>{generatedPatch.algorithm}</code> in <code style={{ color: '#38bdf8', backgroundColor: '#1e293b', padding: '0.15rem 0.45rem', borderRadius: '4px' }}>{cleanPath(generatedPatch.file)}</code>. Classical asymmetric ciphers relying on integer factorization or discrete logarithms are completely vulnerable to Shor's algorithm on a Cryptographically Relevant Quantum Computer (CRQC).
+                      </p>
+                    </div>
+
+                    {/* Section 2 */}
+                    <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '1.25rem' }}>
+                      <h5 style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#60a5fa', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0 0 0.75rem 0' }}>
+                        ● Technical Remediation & NIST Specification
+                      </h5>
+                      <ul style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: '1.7', margin: 0, paddingLeft: '1.25rem' }}>
+                        <li style={{ marginBottom: '0.4rem' }}>
+                          <strong style={{ color: '#ffffff' }}>NIST Standard Alignment:</strong> Standardized on <span style={{ color: '#34d399', fontWeight: 'bold' }}>{generatedPatch.targetPqc}</span> providing Category 3 post-quantum security guarantees.
+                        </li>
+                        <li style={{ marginBottom: '0.4rem' }}>
+                          <strong style={{ color: '#ffffff' }}>KEM/DEM Hybrid Construction:</strong> Because lattice-based KEMs cannot directly encrypt arbitrary variable-length plaintexts, the refactored code establishes an ephemeral key encapsulation flow to derive a 256-bit symmetric secret, then delegates bulk payload encryption to AES-256-GCM.
+                        </li>
+                        <li>
+                          <strong style={{ color: '#ffffff' }}>Harvest-Now-Decrypt-Later (HNDL) Defense:</strong> Neutralizes passive session traffic capture and protects confidential data retention lifetimes.
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Section 3 */}
+                    <div style={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '10px', padding: '1.25rem' }}>
+                      <h5 style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#34d399', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: '0 0 0.5rem 0' }}>
+                        ● Blast Radius & Integration Guidelines
+                      </h5>
+                      <p style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: '1.6', margin: 0 }}>
+                        Ensure database schema columns for stored key material support expanded PQC buffer sizes (e.g. 1,184-byte encapsulation ciphertexts / 1,952-byte signature keys). HTTP session cookies should utilize server-side Redis token stores to avoid MTU packet fragmentation.
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
-            </div>
+            )}
+
           </div>
         )}
 
