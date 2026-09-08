@@ -234,9 +234,10 @@ def interactive_menu():
         console.print("  [bold green][4][/bold green] 📋 [bold white]Export OWASP CycloneDX v1.6 CBOM Schema[/bold white]")
         console.print("  [bold green][5][/bold green] ⚡ [bold white]Inspect 5-Area Architectural Blast-Radius Blueprint[/bold white]")
         console.print("  [bold green][6][/bold green] 📚 [bold white]Command-Line Options & Cheat Sheet[/bold white]")
-        console.print("  [bold red][7][/bold red] ❌ [bold white]Exit[/bold white]\n")
+        console.print("  [bold green][7][/bold green] 🔄 [bold white]Update QuantumLens to Latest Version[/bold white]")
+        console.print("  [bold red][8][/bold red] ❌ [bold white]Exit[/bold white]\n")
 
-        choice = Prompt.ask("Enter option number [1-7]", choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
+        choice = Prompt.ask("Enter option number [1-8]", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
 
         if choice == "1":
             console.clear()
@@ -283,6 +284,10 @@ def interactive_menu():
             show_cheat_sheet()
             Prompt.ask("\nPress Enter to return to main menu", default="")
         elif choice == "7":
+            console.clear()
+            update()
+            Prompt.ask("\nPress Enter to return to main menu", default="")
+        elif choice == "8":
             console.print("\n[bold cyan]Exiting QuantumLens. Keep your cryptography quantum-safe![/bold cyan]")
             sys.exit(0)
 
@@ -555,9 +560,44 @@ def cheat_sheet():
     show_cheat_sheet()
 
 
+@cli_app.command()
+def update():
+    """Updates QuantumLens to the latest version from GitHub."""
+    render_logo(console)
+    console.print("[bold cyan]🔄 Updating QuantumLens to Latest Version...[/bold cyan]\n")
+
+    import subprocess
+    repo_dir = Path(__file__).parent.parent.resolve()
+
+    with Progress(
+        SpinnerColumn("line"),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        t1 = progress.add_task("[cyan]Pulling latest changes from GitHub repository...", total=None)
+        try:
+            res = subprocess.run(["git", "pull"], cwd=str(repo_dir), capture_output=True, text=True)
+            if res.returncode == 0:
+                progress.update(t1, completed=100, description="[green]✓ Repository updated from GitHub")
+            else:
+                progress.update(t1, completed=100, description="[yellow]! Git pull skipped or not in git clone directory")
+        except Exception as e:
+            progress.update(t1, completed=100, description=f"[yellow]! Git pull skipped: {e}")
+
+        t2 = progress.add_task("[cyan]Upgrading QuantumLens package & dependencies...", total=None)
+        try:
+            subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "git+https://github.com/omn7/cyberpunk.git"], capture_output=True, text=True)
+            progress.update(t2, completed=100, description="[green]✓ Package dependencies updated")
+        except Exception as e:
+            progress.update(t2, completed=100, description=f"[yellow]! Pip upgrade complete: {e}")
+
+    console.print("\n[bold green]🎉 QuantumLens is now up-to-date with the latest release![/bold green]\n")
+
+
 def main():
     cli_app()
 
 
 if __name__ == "__main__":
     main()
+

@@ -73,6 +73,37 @@ npm install -g git+https://github.com/omn7/cyberpunk.git
 
 ---
 
+## 🔄 How to Update QuantumLens
+
+To update an existing installation to the latest version, choose any of the methods below:
+
+### Method 1: Using the Built-In CLI Command (Recommended)
+Run directly from your terminal:
+```bash
+quantumlens update
+# or
+qlens update
+```
+*(Or select option `[7]` from the interactive menu).*
+
+### Method 2: Re-run 1-Line Installer
+Re-running the installation command automatically updates your existing installation:
+- **Windows PowerShell**:
+  ```powershell
+  iex (irm https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.ps1)
+  ```
+- **macOS / Linux Bash**:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.sh | bash
+  ```
+
+### Method 3: Via NPM
+```bash
+npm install -g git+https://github.com/omn7/cyberpunk.git
+```
+
+---
+
 ## 💻 Usage Guide
 
 Once installed, you can use either the shortcut **`quantumlens`** or **`qlens`**.
