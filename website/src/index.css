@@ -1,31 +1,35 @@
 :root {
-  /* Color System - Quantum Lens CLI Theme (Midnight Navy, Electric Cyan, Amber Accent) */
-  --bg-dark: #070a12;
-  --bg-card: #0c121e;
-  --bg-inner: #04070d;
-  --border-light: #162234;
-  --border-active: #22d3ee; /* Electric Cyan */
+  /* Color System - Industry Standard 88startech Sleek Dark Theme */
+  --bg-dark: #0d1117;
+  --bg-sidebar: #131722;
+  --bg-card: #171d29;
+  --bg-card-hover: #1e2536;
+  --bg-inner: #111520;
+  --border-light: #232b3c;
+  --border-active: #2563eb; /* Royal Blue */
   
   /* Accents */
-  --color-primary: #22d3ee;        /* Electric Cyan (Matches QUANTUM LENS banner) */
-  --color-primary-glow: rgba(34, 211, 238, 0.12);
-  --color-success: #10b981;        /* Emerald Mint */
-  --color-success-glow: rgba(16, 185, 129, 0.12);
-  --color-error: #f43f5e;          /* Neon Coral / Red */
-  --color-error-glow: rgba(244, 63, 94, 0.12);
-  --color-warning: #f59e0b;        /* CLI Amber Gold (Matches [8] Exit option) */
-  --color-warning-glow: rgba(245, 158, 11, 0.12);
-  --color-accent: #38bdf8;         /* Sky Cyan Highlight */
+  --color-primary: #2563eb;        /* Royal Blue (Matches 88startech screenshot active state) */
+  --color-primary-glow: rgba(37, 99, 235, 0.2);
+  --color-cyan: #06b6d4;           /* Tech Cyan */
+  --color-cyan-glow: rgba(6, 182, 212, 0.15);
+  --color-success: #10b981;        /* Emerald Green */
+  --color-success-glow: rgba(16, 185, 129, 0.15);
+  --color-error: #f43f5e;          /* Rose Red */
+  --color-error-glow: rgba(244, 63, 94, 0.15);
+  --color-warning: #f59e0b;        /* Amber Gold */
+  --color-warning-glow: rgba(245, 158, 11, 0.15);
+  --color-accent: #3b82f6;         /* Bright Blue */
   
   /* Texts */
-  --text-primary: #f8fafc;         /* Crisp White */
-  --text-secondary: #94a3b8;       /* Muted Steel Grey */
-  --text-muted: #475569;           /* Deep Slate */
+  --text-primary: #ffffff;         /* Pure White */
+  --text-secondary: #94a3b8;       /* Muted Slate Grey */
+  --text-muted: #64748b;           /* Dark Slate */
   
   /* Typography */
-  --font-sans: 'Courier Prime', Courier, monospace;     /* Typewriter Font */
-  --font-heading: 'EB Garamond', Georgia, serif;        /* Old Money Editorial Serif */
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
   
   font-family: var(--font-sans);
   color-scheme: dark;
@@ -38,7 +42,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border-radius: 0 !important; /* Force completely sharp corners everywhere */
 }
 
 html, body {
@@ -753,47 +756,67 @@ pre {
   color: var(--text-secondary);
 }
 
+/* Editorial Double Frame Borders for Sections */
+.glass-card, .card-static {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
 /* Dashboard Specific Styles */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .kpi-card {
-  padding: 1.75rem;
+  padding: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: var(--bg-card);
   border: 1px solid var(--border-light);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.kpi-card:hover {
+  border-color: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.15);
 }
 
 .kpi-label {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-weight: bold;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
 }
 
 .kpi-card h3 {
   font-size: 2.2rem;
-  font-family: var(--font-heading);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 700;
   line-height: 1;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
+  color: #ffffff;
 }
 
 .kpi-sub {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .kpi-icon {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
   border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
@@ -802,14 +825,17 @@ pre {
 }
 
 .chart-container {
-  padding: 2rem;
+  padding: 1.75rem;
   background-color: var(--bg-card);
   border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 .chart-title {
-  font-size: 1.1rem;
-  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 1.5rem;
   display: flex;
@@ -827,12 +853,14 @@ pre {
 }
 
 .toolbar-left h2 {
-  font-size: 1.6rem;
-  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 0.25rem;
+  color: #ffffff;
 }
 
 .toolbar-left p {
@@ -846,45 +874,57 @@ pre {
 }
 
 .input-field, .select-field {
-  padding: 0.6rem 1rem;
+  padding: 0.65rem 1rem;
   background-color: var(--bg-inner);
   border: 1px solid var(--border-light);
+  border-radius: 8px;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   outline: none;
+  transition: all 0.15s ease;
 }
 
 .input-field:focus, .select-field:focus {
-  border-color: var(--color-primary);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
 .data-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
   font-size: 0.85rem;
 }
 
 .data-table th {
-  background-color: #080d17;
+  background-color: #131722;
   padding: 1rem 1.25rem;
-  color: var(--text-muted);
-  font-weight: bold;
+  color: var(--text-secondary);
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   border-bottom: 1px solid var(--border-light);
+}
+
+.data-table th:first-child {
+  border-top-left-radius: 8px;
+}
+.data-table th:last-child {
+  border-top-right-radius: 8px;
 }
 
 .data-table td {
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--border-light);
   color: var(--text-secondary);
+  background-color: var(--bg-card);
 }
 
 .data-table tr:hover td {
-  background-color: #090e19;
+  background-color: var(--bg-card-hover);
   color: var(--text-primary);
 }
 

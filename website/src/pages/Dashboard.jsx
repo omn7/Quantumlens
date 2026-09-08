@@ -256,90 +256,252 @@ export default function Dashboard() {
   }
 
   return (
-    <main style={{ padding: '3rem 0', marginTop: '80px' }}>
-      <div className="container">
-
-        {/* ─── Top Connection Bar & GitHub Status ─── */}
-        <div className="glass-card" style={{ padding: '1rem 1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-            {/* Auto Server Connect Status */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem' }}>
-              <Server size={15} style={{ color: isLiveServerConnected ? 'var(--color-success)' : 'var(--color-primary)' }} />
-              <span style={{ color: 'var(--text-muted)' }}>CLI Engine Status:</span>
-              <span className={`badge ${isLiveServerConnected ? 'badge-success' : 'badge-info'}`}>
-                {isLiveServerConnected ? '● Live Server Bound (Port 8000)' : '● Auto-Connected (npm CLI package)'}
-              </span>
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#0d1117', color: '#ffffff' }}>
+      
+      {/* ─── Left Sidebar (88startech screenshot design) ─── */}
+      <aside style={{
+        width: '240px',
+        backgroundColor: '#131722',
+        borderRight: '1px solid #232b3c',
+        display: 'flex',
+        flexDirection: 'column',
+        justify: 'space-between',
+        padding: '1.25rem 0.85rem',
+        position: 'fixed',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 90,
+        overflowY: 'auto'
+      }}>
+        <div>
+          {/* Logo Brand */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.25rem 0.5rem 1.25rem 0.5rem', borderBottom: '1px solid #232b3c', marginBottom: '1.25rem' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', boxShadow: '0 0 15px rgba(37,99,235,0.4)' }}>
+              <Eye size={20} />
             </div>
-
-            {/* GitHub Auto-Connect Status */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', borderLeft: '1px solid var(--border-light)', paddingLeft: '1.25rem' }}>
-              <GitBranch size={15} style={{ color: 'var(--color-primary)' }} />
-              <span style={{ color: 'var(--text-muted)' }}>GitHub Repository:</span>
-              <a href={`https://github.com/${githubRepo}`} target="_blank" rel="noreferrer" className="flex items-center gap-1" style={{ color: 'var(--color-primary)', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                @{githubRepo} <ExternalLink size={12} />
-              </a>
-              <span className="badge badge-success" style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem' }}>Auto-Synced</span>
+            <div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 'bold', color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                88startech <span style={{ color: '#3b82f6', fontSize: '0.7rem', fontWeight: 'normal' }}>PQC</span>
+              </div>
+              <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>QuantumLens v1.6</div>
             </div>
           </div>
 
-          {/* Quick File Generators Toolbar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold', textTransform: 'uppercase' }}>Generate Files:</span>
-            <button className="btn btn-secondary btn-sm" onClick={() => handleExportCBOM('JSON')}>
+          {/* Navigation Links */}
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 'bold', letterSpacing: '0.08em', padding: '0.4rem 0.5rem', marginBottom: '0.2rem' }}>
+              Dashboard
+            </div>
+
+            <button
+              onClick={() => setActiveTab('charts')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'charts' ? '#2563eb' : 'transparent',
+                color: activeTab === 'charts' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'charts' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <BarChart3 size={17} /> Analytics & Mosca
+            </button>
+
+            <button
+              onClick={() => setActiveTab('table')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'table' ? '#2563eb' : 'transparent',
+                color: activeTab === 'table' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'table' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Database size={17} /> Crypto Inventory CBOM
+            </button>
+
+            <button
+              onClick={() => setActiveTab('blast')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'blast' ? '#2563eb' : 'transparent',
+                color: activeTab === 'blast' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'blast' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Layers size={17} /> 5-Area Blast Radius
+            </button>
+
+            <button
+              onClick={() => setActiveTab('refactor')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'refactor' ? '#2563eb' : 'transparent',
+                color: activeTab === 'refactor' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'refactor' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Sparkles size={17} /> AI PQC Code Refactor
+            </button>
+
+            <button
+              onClick={() => setActiveTab('json')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: activeTab === 'json' ? '#2563eb' : 'transparent',
+                color: activeTab === 'json' ? '#ffffff' : '#94a3b8',
+                fontWeight: activeTab === 'json' ? '600' : '500',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Eye size={17} /> CycloneDX JSON Schema
+            </button>
+          </nav>
+        </div>
+
+        {/* Bottom Sidebar Profile / AI Card */}
+        <div style={{ borderTop: '1px solid #232b3c', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div style={{ backgroundColor: '#171d29', border: '1px solid #232b3c', borderRadius: '10px', padding: '0.75rem', fontSize: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#10b981', fontWeight: '600', marginBottom: '0.2rem' }}>
+              <Sparkles size={13} /> Air-Gapped AI Model
+            </div>
+            <div style={{ color: '#94a3b8', fontSize: '0.7rem' }}>qwen2.5-coder:1.5b</div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem', color: '#ffffff' }}>
+                OM
+              </div>
+              <div>
+                <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#ffffff' }}>Om</div>
+                <div style={{ fontSize: '0.68rem', color: '#64748b' }}>QuantumLens Admin</div>
+              </div>
+            </div>
+            <Sliders size={15} style={{ color: '#64748b', cursor: 'pointer' }} />
+          </div>
+        </div>
+      </aside>
+
+      {/* ─── Main Content Area ─── */}
+      <div style={{ marginLeft: '240px', flex: 1, padding: '2rem 2rem 4rem 2rem', maxWidth: 'calc(100vw - 240px)', overflowX: 'hidden' }}>
+        
+        {/* ─── Top Header Bar ─── */}
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              Today <span style={{ fontSize: '0.8rem', fontWeight: '500', color: '#94a3b8', backgroundColor: '#171d29', padding: '0.2rem 0.5rem', borderRadius: '6px', border: '1px solid #232b3c' }}>Sep 08</span>
+              <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 'normal' }}>• Last Updated: Live Server Bound (Port 8000)</span>
+            </h1>
+          </div>
+
+          {/* Connection Status & Export Toolbar */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span className={`badge ${isLiveServerConnected ? 'badge-success' : 'badge-info'}`} style={{ borderRadius: '9999px', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
+              {isLiveServerConnected ? '● Live CLI Engine Connected' : '● Standalone UI Mode'}
+            </span>
+            <button className="btn btn-secondary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem' }} onClick={() => handleExportCBOM('JSON')}>
               <Download size={13} /> CBOM .JSON
             </button>
-            <button className="btn btn-secondary btn-sm" onClick={() => handleExportCBOM('XML')}>
+            <button className="btn btn-secondary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem' }} onClick={() => handleExportCBOM('XML')}>
               <FileCode2 size={13} /> .XML
             </button>
-            <button className="btn btn-secondary btn-sm" onClick={() => handleExportCBOM('CSV')}>
+            <button className="btn btn-primary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem', backgroundColor: '#2563eb' }} onClick={() => handleExportCBOM('CSV')}>
               <FileText size={13} /> Inventory .CSV
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Copy Notification Toast */}
         {copiedNotification && (
-          <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', backgroundColor: 'var(--color-primary)', color: '#04070d', padding: '0.8rem 1.5rem', fontWeight: 'bold', fontFamily: 'var(--font-mono)', fontSize: '0.85rem', zIndex: 999, boxShadow: '4px 4px 0px 0px #000' }}>
+          <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', backgroundColor: '#2563eb', color: '#ffffff', padding: '0.8rem 1.5rem', fontWeight: '600', borderRadius: '8px', fontSize: '0.85rem', zIndex: 999, boxShadow: '0 10px 25px rgba(37,99,235,0.4)' }}>
             ✓ {copiedNotification}
           </div>
         )}
 
         {/* ─── KPI Cards Grid ─── */}
-        <div className="kpi-grid" style={{ marginBottom: '2.5rem' }}>
-          <div className="kpi-card glass-card">
+        <div className="kpi-grid" style={{ marginBottom: '2rem' }}>
+          <div className="kpi-card">
             <div>
               <div className="kpi-label">Discovered Assets</div>
               <h3>{dynamicKpi.total_crypto_assets}</h3>
               <div className="kpi-sub">Crypto primitives & symbols</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: 'var(--bg-inner)', color: 'var(--color-primary)' }}><Key size={20} /></div>
+            <div className="kpi-icon" style={{ backgroundColor: '#111520', color: '#38bdf8' }}><Key size={20} /></div>
           </div>
 
-          <div className="kpi-card glass-card">
+          <div className="kpi-card">
             <div>
               <div className="kpi-label">HNDL Critical Risks</div>
-              <h3 style={{ color: isHndlActive ? 'var(--color-error)' : 'var(--color-success)' }}>{dynamicKpi.hndl_critical_count}</h3>
+              <h3 style={{ color: isHndlActive ? '#f43f5e' : '#10b981' }}>{dynamicKpi.hndl_critical_count}</h3>
               <div className="kpi-sub">Mosca Formula: X ({shelfLifeX}y) + Y ({migrationTimeY}y) &gt; Z ({crqcTimelineZ}y)</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: isHndlActive ? 'var(--color-error-glow)' : 'var(--color-success-glow)', color: isHndlActive ? 'var(--color-error)' : 'var(--color-success)', borderColor: isHndlActive ? 'var(--color-error)' : 'var(--color-success)' }}><AlertTriangle size={20} /></div>
+            <div className="kpi-icon" style={{ backgroundColor: isHndlActive ? 'rgba(244, 63, 94, 0.15)' : 'rgba(16, 185, 129, 0.15)', color: isHndlActive ? '#f43f5e' : '#10b981', borderColor: isHndlActive ? '#f43f5e' : '#10b981' }}><AlertTriangle size={20} /></div>
           </div>
 
-          <div className="kpi-card glass-card">
+          <div className="kpi-card">
             <div>
               <div className="kpi-label">Blast Radius Alerts</div>
-              <h3 style={{ color: 'var(--color-warning)' }}>{dynamicKpi.blast_alert_count}</h3>
+              <h3 style={{ color: '#f59e0b' }}>{dynamicKpi.blast_alert_count}</h3>
               <div className="kpi-sub">5-Area non-encryption risks</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: 'var(--color-warning-glow)', color: 'var(--color-warning)', borderColor: 'var(--color-warning)' }}><Zap size={20} /></div>
+            <div className="kpi-icon" style={{ backgroundColor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', borderColor: '#f59e0b' }}><Zap size={20} /></div>
           </div>
 
-          <div className="kpi-card glass-card">
+          <div className="kpi-card">
             <div>
               <div className="kpi-label">Crypto-Agility Score</div>
-              <h3 style={{ color: 'var(--color-success)' }}>{dynamicKpi.agility_score}<span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/100</span></h3>
+              <h3 style={{ color: '#10b981' }}>{dynamicKpi.agility_score}<span style={{ fontSize: '1rem', color: '#64748b' }}>/100</span></h3>
               <div className="kpi-sub">PQC migration readiness index</div>
             </div>
-            <div className="kpi-icon" style={{ backgroundColor: 'var(--color-success-glow)', color: 'var(--color-success)', borderColor: 'var(--color-success)' }}><Cpu size={20} /></div>
+            <div className="kpi-icon" style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: '#10b981' }}><Cpu size={20} /></div>
           </div>
         </div>
 
@@ -744,6 +906,6 @@ export default function Dashboard() {
         )}
 
       </div>
-    </main>
+    </div>
   )
 }
