@@ -135,6 +135,30 @@ class ASTScanner:
             ),
             "handler": lambda m: (m.group(1).upper(), "kem", False, None),
         },
+        {
+            "name": "Bcrypt Password Hashing",
+            "language": "javascript",
+            "regex": re.compile(
+                r'bcrypt(?:js)?\.(?:hash|compare|genSalt)\s*\(|import\s+.*bcrypt', re.IGNORECASE
+            ),
+            "handler": lambda m: ("BCRYPT", "hash", False, None),
+        },
+        {
+            "name": "Node/WebCrypto CSPRNG Random Bytes",
+            "language": "javascript",
+            "regex": re.compile(
+                r'(?:randomBytes|getRandomValues)\s*\(', re.IGNORECASE
+            ),
+            "handler": lambda m: ("CSPRNG", "csprng", False, None),
+        },
+        {
+            "name": "Node Crypto CreateHmac",
+            "language": "javascript",
+            "regex": re.compile(
+                r'crypto\.createHmac\s*\(\s*["\']([^"\']+)["\']', re.IGNORECASE
+            ),
+            "handler": lambda m: (f"HMAC-{m.group(1).upper()}", "hash", False, None),
+        },
         # Python
         {
             "name": "Python JWT Encode",
