@@ -929,12 +929,14 @@ pre {
 .badge {
   font-family: var(--font-sans);
   font-size: 0.7rem;
-  font-weight: bold;
-  padding: 0.25rem 0.6rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
   border: 1px solid transparent;
+  border-radius: 9999px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
 .badge-danger, .badge-warning, .badge-success, .badge-info {

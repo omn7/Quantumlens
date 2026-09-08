@@ -572,7 +572,7 @@ export default function Dashboard() {
 
               <div className="grid-3" style={{ gap: '1.75rem' }}>
                 {/* Slider X */}
-                <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
+                <div style={{ padding: '0.75rem 0.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
                     <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
                       Data Shelf-Life (X):
@@ -591,7 +591,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* Slider Y */}
-                <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
+                <div style={{ padding: '0.75rem 0.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
                     <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
                       Migration Time (Y):
@@ -610,7 +610,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* Slider Z */}
-                <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)' }}>
+                <div style={{ padding: '0.75rem 0.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem' }}>
                     <span style={{ fontWeight: 'bold', color: 'var(--text-primary)', display: 'flex', alignItems: 'center' }}>
                       CRQC Arrival (Z):
