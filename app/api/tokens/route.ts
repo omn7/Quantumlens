@@ -52,6 +52,8 @@ export async function POST(req: NextRequest) {
         name,
         tokenHash,
         tokenPrefix,
+        userEmail: userEmail || undefined,
+        userName: userName || undefined,
         userId,
       },
     });

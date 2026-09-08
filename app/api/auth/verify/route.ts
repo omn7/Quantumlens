@@ -47,8 +47,8 @@ export async function GET(req: NextRequest) {
       tokenPrefix: tokenRecord.tokenPrefix,
       user: {
         id: tokenRecord.user.id,
-        email: tokenRecord.user.email,
-        name: tokenRecord.user.name,
+        email: tokenRecord.userEmail || tokenRecord.user.email,
+        name: tokenRecord.userName || tokenRecord.user.name,
         role: tokenRecord.user.role,
       },
     });

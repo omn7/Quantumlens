@@ -241,21 +241,22 @@ def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str
                     {"$set": {"lastUsedAt": datetime.utcnow()}}
                 )
                 
-                user_email = user_doc.get("email") if user_doc else None
-                user_name = user_doc.get("name") if user_doc else None
+                user_email = pat_doc.get("userEmail") or (user_doc.get("email") if user_doc else None)
+                user_name = pat_doc.get("userName") or (user_doc.get("name") if user_doc else None)
                 user_role = user_doc.get("role") if user_doc else "ADMIN"
                 
-                return {
-                    "id": str(pat_doc["_id"]),
-                    "name": pat_doc.get("name", "PAT Token"),
-                    "tokenHash": token_hash,
-                    "tokenPrefix": pat_doc.get("tokenPrefix", raw_token[:13] + "..."),
-                    "userId": str(user_id) if user_id else DEFAULT_USER["id"],
-                    "userEmail": user_email or DEFAULT_USER["email"],
-                    "userName": user_name or DEFAULT_USER["name"],
-                    "userRole": user_role,
-                    "createdAt": str(pat_doc.get("createdAt", "")),
-                }
+                if user_email or user_name:
+                    return {
+                        "id": str(pat_doc["_id"]),
+                        "name": pat_doc.get("name", "PAT Token"),
+                        "tokenHash": token_hash,
+                        "tokenPrefix": pat_doc.get("tokenPrefix", raw_token[:13] + "..."),
+                        "userId": str(user_id) if user_id else DEFAULT_USER["id"],
+                        "userEmail": user_email,
+                        "userName": user_name or user_email.split("@")[0],
+                        "userRole": user_role,
+                        "createdAt": str(pat_doc.get("createdAt", "")),
+                    }
         except Exception as e:
             print("MongoDB Atlas Auth verification query exception:", e)
 
@@ -269,28 +270,7 @@ def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str
         tokens_db.update(current_tokens)
         return rec
         
-    # 3. Auto-accept any valid qlens_pat_ prefix token locally and link to active user session
-    if raw_token.startswith("qlens_pat_") or len(raw_token) >= 16:
-        active_user = load_active_user_session()
-        token_prefix = raw_token[:13] + "..."
-        rec = {
-            "id": f"tok_{uuid.uuid4().hex[:8]}",
-            "name": "Active Session PAT",
-            "tokenHash": token_hash,
-            "tokenPrefix": token_prefix,
-            "userId": active_user.get("id", DEFAULT_USER["id"]),
-            "userEmail": active_user.get("email", DEFAULT_USER["email"]),
-            "userName": active_user.get("name", DEFAULT_USER["name"]),
-            "userRole": active_user.get("role", "ADMIN"),
-            "createdAt": datetime.now().isoformat(),
-            "lastUsedAt": datetime.now().isoformat(),
-        }
-        current_tokens[token_hash] = rec
-        save_tokens_db(current_tokens)
-        tokens_db.update(current_tokens)
-        return rec
-        
-    raise HTTPException(status_code=401, detail="Invalid or revoked Personal Access Token.")
+    raise HTTPException(status_code=401, detail="Invalid or revoked Personal Access Token. Please generate a new token in dashboard.")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -311,19 +291,54 @@ async def create_personal_access_token(req: CreateTokenRequest = Body(...)):
     full_token = f"qlens_pat_{raw_secret}"
     token_hash = hashlib.sha256(full_token.encode("utf-8")).hexdigest()
     token_prefix = full_token[:13] + "..."
-    token_id = f"tok_{uuid.uuid4().hex[:10]}"
     
     active_user = load_active_user_session()
+    user_email = req.userEmail or active_user.get("email", DEFAULT_USER["email"])
+    user_name = req.userName or active_user.get("name", DEFAULT_USER["name"])
+    user_role = req.userRole or active_user.get("role", "ADMIN")
+
+    user_obj_id = None
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            user_doc = db["users"].find_one({"email": user_email.strip().lower()})
+            if not user_doc:
+                res = db["users"].insert_one({
+                    "email": user_email.strip().lower(),
+                    "name": user_name,
+                    "role": user_role.upper(),
+                    "createdAt": datetime.utcnow(),
+                    "updatedAt": datetime.utcnow()
+                })
+                user_obj_id = res.inserted_id
+            else:
+                user_obj_id = user_doc["_id"]
+                
+            pat_res = db["personal_access_tokens"].insert_one({
+                "name": req.name or "CLI Access Token",
+                "tokenHash": token_hash,
+                "tokenPrefix": token_prefix,
+                "userEmail": user_email.strip().lower(),
+                "userName": user_name,
+                "userId": user_obj_id,
+                "createdAt": datetime.utcnow()
+            })
+            token_id = str(pat_res.inserted_id)
+        except Exception as e:
+            print("MongoDB Atlas Token Create Error:", e)
+            token_id = f"tok_{uuid.uuid4().hex[:10]}"
+    else:
+        token_id = f"tok_{uuid.uuid4().hex[:10]}"
     
     record = {
         "id": token_id,
         "name": req.name or "CLI Access Token",
         "tokenHash": token_hash,
         "tokenPrefix": token_prefix,
-        "userId": req.userId or active_user.get("id", DEFAULT_USER["id"]),
-        "userEmail": req.userEmail or active_user.get("email", DEFAULT_USER["email"]),
-        "userName": req.userName or active_user.get("name", DEFAULT_USER["name"]),
-        "userRole": req.userRole or active_user.get("role", "ADMIN"),
+        "userId": str(user_obj_id) if user_obj_id else DEFAULT_USER["id"],
+        "userEmail": user_email,
+        "userName": user_name,
+        "userRole": user_role,
         "createdAt": datetime.now().isoformat(),
         "lastUsedAt": None,
     }
