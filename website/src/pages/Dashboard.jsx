@@ -11,7 +11,8 @@ import {
   Sliders, Server, GitPullRequest, Code2, Info
 } from 'lucide-react'
 
-const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE_URL) || (typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000')
+const VERCEL_PUBLIC_URL = 'https://quantumlens1.vercel.app'
+const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE_URL) || (typeof window !== 'undefined' && window.location && window.location.origin && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1') ? window.location.origin : VERCEL_PUBLIC_URL)
 
 const cleanPath = (fullPath) => {
   if (!fullPath) return 'unknown'
@@ -341,7 +342,7 @@ export default function Dashboard() {
       projectName: scanRec.projectName || 'Scanned Project',
       userEmail: scanRec.userEmail || '',
       scanId: scanRec.scanId,
-      reportUrl: scanRec.reportUrl || `${API_BASE}/report/${scanRec.scanId}`
+      reportUrl: scanRec.reportUrl || `${VERCEL_PUBLIC_URL}/report/${scanRec.scanId}`
     })
 
     setShelfLifeX(scanRec.shelfLifeX || 10)
@@ -908,7 +909,7 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
                   Viewing Historical Scan Report: <span style={{ fontFamily: 'monospace', color: '#a5b4fc' }}>{activeReportScan.scanId}</span>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: '#c7d2fe' }}>
-                  Project: {activeReportScan.projectName} • Owner: {activeReportScan.userEmail || 'System Owner'} • Unique URL: {activeReportScan.reportUrl || `${API_BASE}/report/${activeReportScan.scanId}`}
+                  Project: {activeReportScan.projectName} • Owner: {activeReportScan.userEmail || 'System Owner'} • Unique URL: {activeReportScan.reportUrl || `${VERCEL_PUBLIC_URL}/report/${activeReportScan.scanId}`}
                 </div>
               </div>
             </div>
@@ -2007,7 +2008,7 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {historyScans.map((scan, idx) => {
-                  const repUrl = scan.reportUrl || `${API_BASE}/report/${scan.scanId}`
+                  const repUrl = scan.reportUrl || `${VERCEL_PUBLIC_URL}/report/${scan.scanId}`
                   return (
                     <div
                       key={scan.scanId || idx}

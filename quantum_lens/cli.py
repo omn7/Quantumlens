@@ -721,7 +721,8 @@ def execute_scan(
         port=port,
     )
 
-    report_url = scan_rec.get("reportUrl") if isinstance(scan_rec, dict) else f"http://{host}:{port}/report/latest"
+    public_base = os.getenv("PUBLIC_BASE_URL", "https://quantumlens1.vercel.app")
+    report_url = scan_rec.get("reportUrl") if isinstance(scan_rec, dict) else f"{public_base}/report/latest"
     scan_id = scan_rec.get("scanId") if isinstance(scan_rec, dict) else "qlens_scan_local"
 
     console.print(

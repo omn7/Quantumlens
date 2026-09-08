@@ -8,7 +8,8 @@ import stat
 from pathlib import Path
 from typing import Dict, Any, Optional
 
-DEFAULT_API_URL = "http://127.0.0.1:8000"
+PUBLIC_DASHBOARD_URL = os.getenv("PUBLIC_BASE_URL", "https://quantumlens1.vercel.app")
+DEFAULT_API_URL = os.getenv("PUBLIC_BASE_URL", "https://quantumlens1.vercel.app")
 CONFIG_DIR_NAME = ".qlens"
 CONFIG_FILE_NAME = "config.json"
 

@@ -63,6 +63,8 @@ if ENV_PATH.exists():
 else:
     load_dotenv()
 
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://quantumlens1.vercel.app")
+
 # MongoDB Atlas Integration (Loaded strictly from .env)
 MONGO_URI = os.getenv("DATABASE_URL")
 
@@ -234,7 +236,7 @@ def set_scan_data(
 
     # Create persistent scan report record
     scan_id = f"qlens_report_{uuid.uuid4().hex[:12]}"
-    report_url = f"http://{host}:{port}/report/{scan_id}"
+    report_url = f"{PUBLIC_BASE_URL}/report/{scan_id}"
     active_user = load_active_user_session()
 
     risk_data = [r.to_dict() if hasattr(r, "to_dict") else r for r in risk_results]
@@ -594,7 +596,7 @@ async def upload_scan_report(
         raise HTTPException(status_code=401, detail="Unauthorized: Personal Access Token has no registered user owner in system.")
 
     scan_id = f"qlens_report_{uuid.uuid4().hex[:12]}"
-    report_url = f"http://127.0.0.1:8000/report/{scan_id}"
+    report_url = f"{PUBLIC_BASE_URL}/report/{scan_id}"
     
     # Store scan report record in MongoDB Atlas & local memory
     scan_record = {
@@ -693,7 +695,7 @@ async def list_all_scans(
             for doc in docs:
                 doc["_id"] = str(doc["_id"])
                 if not doc.get("reportUrl"):
-                    doc["reportUrl"] = f"http://127.0.0.1:8000/report/{doc.get('scanId', '')}"
+                    doc["reportUrl"] = f"{PUBLIC_BASE_URL}/report/{doc.get('scanId', '')}"
                 scans_list.append(doc)
         except Exception as e:
             print("Error fetching scan reports from MongoDB:", e)
@@ -704,7 +706,7 @@ async def list_all_scans(
             if target_email and item.get("userEmail", "").strip().lower() != target_email:
                 continue
             if not item.get("reportUrl"):
-                item["reportUrl"] = f"http://127.0.0.1:8000/report/{item.get('scanId', '')}"
+                item["reportUrl"] = f"{PUBLIC_BASE_URL}/report/{item.get('scanId', '')}"
             scans_list.append(item)
         scans_list.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
 

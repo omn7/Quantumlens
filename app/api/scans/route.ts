@@ -92,9 +92,12 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const host = req.headers.get("host") || "localhost:3000";
-    const protocol = req.headers.get("x-forwarded-proto") || "http";
-    const reportUrl = `${protocol}://${host}/report/${scanRecord.id}`;
+    const host = req.headers.get("host") || "";
+    const protocol = req.headers.get("x-forwarded-proto") || "https";
+    const publicBase = process.env.PUBLIC_BASE_URL || "https://quantumlens1.vercel.app";
+    const reportUrl = host && !host.includes("localhost") && !host.includes("127.0.0.1")
+      ? `${protocol}://${host}/report/${scanRecord.id}`
+      : `${publicBase}/report/${scanRecord.id}`;
 
     return NextResponse.json(
       {
