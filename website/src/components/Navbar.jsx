@@ -2,17 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Eye, ExternalLink, Menu, X } from 'lucide-react'
 
-const GithubIcon = (props) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-  </svg>
-);
-
-const NpmIcon = (props) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" {...props}>
-    <path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" />
-  </svg>
-);
+import { SiGithub, SiNpm } from 'react-icons/si'
 
 export default function Navbar() {
   const { pathname } = useLocation();
@@ -78,8 +68,8 @@ export default function Navbar() {
               className="btn btn-secondary btn-sm flex items-center gap-1"
               style={{ textTransform: 'none', letterSpacing: 'normal' }}
             >
-              <NpmIcon className="w-4 h-4" />
-              NPM
+              <SiNpm size={15} />
+              <span>NPM</span>
             </a>
             <a 
               href="https://github.com/quantumlens/quantumlens" 
@@ -88,8 +78,8 @@ export default function Navbar() {
               className="btn btn-secondary btn-sm flex items-center gap-1"
               style={{ textTransform: 'none', letterSpacing: 'normal' }}
             >
-              <GithubIcon className="w-4 h-4" />
-              GitHub
+              <SiGithub size={15} />
+              <span>GitHub</span>
             </a>
           </div>
         </div>

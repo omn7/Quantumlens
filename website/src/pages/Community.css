@@ -1,11 +1,13 @@
-﻿/* ─────────────────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────
    Community Page Scoped Styles: Modern SaaS & Open Source Ecosystem
    - Technical background grid & fixed spotlight matching Docs.jsx
    - Smooth block-wise scrolling transitions
    - Frosted glass cards matching Docs/Setup card themes
    - High-contrast Plus Jakarta Sans / Inter typography
    - Coordinated 3-4 color palette: Cyan, Indigo, Emerald, Purple
-   - Docs-style blue gradient action buttons (.copy-btn / .btn-action)
+   - Docs-style blue gradient action buttons (.community-btn-action)
+   - Official React icon logos (GitHub, PyPI, npm, Discord, Docker, Git)
+   - Technical RFC cards & Maintainer Contributor showcase
    ───────────────────────────────────────────────────────────────────────── */
 
 .community-page-container {
@@ -98,55 +100,54 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.32rem 0.9rem;
-  border-radius: 9999px !important;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid rgba(16, 185, 129, 0.28);
-  margin-bottom: 1.35rem;
-  backdrop-filter: blur(8px);
+  border-radius: 9999px !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #34d399;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.5rem;
 }
 
 .community-badge-dot {
   width: 7px;
   height: 7px;
   border-radius: 50% !important;
-  background: var(--comm-emerald);
-  box-shadow: 0 0 10px var(--comm-emerald);
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse-emerald 2s infinite ease-in-out;
 }
 
-.community-badge-text {
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #6ee7b7;
+@keyframes pulse-emerald {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
 }
 
 .community-hero-title {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.15rem;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.15;
 }
 
 .community-title-large {
   font-size: 3.1rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--comm-text-primary);
+  color: #ffffff;
 }
 
 .community-title-small {
-  font-size: 1.65rem;
-  font-weight: 600;
+  font-size: 1.6rem;
+  font-weight: 500;
   letter-spacing: -0.015em;
-  line-height: 1.35;
-  color: var(--comm-text-primary);
-  margin-top: 0.4rem;
-  opacity: 0.9;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .community-hero-desc {
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   line-height: 1.7;
   color: var(--comm-text-muted);
   max-width: 860px;
@@ -164,8 +165,8 @@
 .community-stat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.95rem;
+  gap: 0.55rem;
+  padding: 0.42rem 0.95rem;
   border-radius: 8px !important;
   background: rgba(10, 16, 28, 0.7);
   border: 1px solid var(--comm-border);
@@ -180,8 +181,9 @@
   transform: translateY(-1px);
 }
 
-.community-stat-icon {
+.community-stat-brand {
   color: var(--comm-accent);
+  flex-shrink: 0;
 }
 
 /* ─── Section Header (Reused in Blocks) ─── */
@@ -216,12 +218,31 @@
   max-width: 780px;
 }
 
-/* ─── Platform Grid (Spotlight Cards) ─── */
+/* ─── Platform Grid (Spotlight Cards - 6 Cards) ─── */
 .community-platform-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.75rem;
   margin-bottom: 1.5rem;
+}
+
+.community-spotlight-card {
+  background: var(--comm-card-bg) !important;
+  border: 1px solid var(--comm-border-subtle) !important;
+  border-radius: 14px !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.community-spotlight-card:hover {
+  border-color: var(--comm-border-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 20px var(--comm-accent-glow);
 }
 
 .community-spotlight-inner {
@@ -236,20 +257,12 @@
   width: 48px;
   height: 48px;
   border-radius: 12px !important;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  color: var(--comm-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 1.35rem;
   transition: all 0.2s ease;
-}
-
-.card-spotlight:hover .community-card-icon {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: var(--comm-accent);
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+  border: 1px solid transparent;
 }
 
 .community-card-title {
@@ -291,7 +304,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   padding: 0.65rem 1.25rem;
   border-radius: 8px !important;
   font-size: 0.85rem;
@@ -319,7 +332,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   padding: 0.65rem 1.25rem;
   border-radius: 8px !important;
   font-size: 0.85rem;
@@ -443,19 +456,11 @@
   width: 42px;
   height: 42px;
   border-radius: 10px !important;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  color: var(--comm-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transition: all 0.2s ease;
-}
-
-.community-action-card:hover .community-action-icon {
-  background: var(--comm-accent);
-  color: #050a14;
 }
 
 .community-action-info {
@@ -484,14 +489,14 @@
   transform: translateX(3px);
 }
 
-/* ─── Roadmap Grid (4 Cards) ─── */
-.community-roadmap-grid {
+/* ─── Active Technical RFCs Grid (4 Cards) ─── */
+.community-rfc-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
 }
 
-.community-roadmap-card {
+.community-rfc-card {
   background: var(--comm-card-bg);
   border: 1px solid var(--comm-border);
   border-radius: 12px !important;
@@ -502,14 +507,14 @@
   justify-content: space-between;
 }
 
-.community-roadmap-card:hover {
+.community-rfc-card:hover {
   border-color: var(--comm-border-hover);
   background: var(--comm-card-hover);
   transform: translateY(-2px);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
-.community-roadmap-top {
+.community-rfc-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -517,14 +522,18 @@
   gap: 1rem;
 }
 
-.community-roadmap-title {
-  font-size: 1.15rem;
+.community-rfc-num {
+  font-family: var(--comm-code-font);
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--comm-text-primary);
+  color: var(--comm-accent);
+  background: rgba(56, 189, 248, 0.1);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
-.community-roadmap-badge {
+.community-rfc-badge {
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -541,9 +550,9 @@
 }
 
 .badge-planned {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
 }
 
 .badge-exploring {
@@ -552,28 +561,106 @@
   color: #a5b4fc;
 }
 
-.community-roadmap-desc {
+.community-rfc-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--comm-text-primary);
+  margin-bottom: 0.55rem;
+}
+
+.community-rfc-desc {
   font-size: 0.9rem;
   line-height: 1.7;
   color: var(--comm-text-muted);
   margin-bottom: 1.25rem;
 }
 
-.community-roadmap-footer {
+.community-rfc-footer {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
   font-size: 0.78rem;
   color: var(--comm-text-dim);
   border-top: 1px solid var(--comm-border);
   padding-top: 0.85rem;
 }
 
-.community-roadmap-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50% !important;
-  background: var(--comm-accent);
+.community-rfc-meta code {
+  color: var(--comm-text-body);
+}
+
+.community-rfc-target {
+  color: var(--comm-accent);
+  font-weight: 600;
+}
+
+/* ─── Core Maintainers & Contributor Wall (4 Cards) ─── */
+.community-contributors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.community-contributor-card {
+  background: var(--comm-card-bg);
+  border: 1px solid var(--comm-border);
+  border-radius: 12px !important;
+  padding: 1.6rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  transition: all 0.22s ease;
+}
+
+.community-contributor-card:hover {
+  border-color: var(--comm-border-hover);
+  background: var(--comm-card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.community-contributor-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.community-contributor-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.community-contributor-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--comm-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-contributor-handle {
+  font-family: var(--comm-code-font);
+  font-size: 0.75rem;
+  color: var(--comm-accent);
+  margin-bottom: 0.25rem;
+}
+
+.community-contributor-role {
+  font-size: 0.74rem;
+  color: var(--comm-text-muted);
+  line-height: 1.4;
 }
 
 /* ─── Discussion & Support Banner ─── */
@@ -615,15 +702,21 @@
   flex-wrap: wrap;
 }
 
-/* Responsive Queries */
-@media (max-width: 1024px) {
+/* ─── Responsive Breakpoints ─── */
+@media (max-width: 1100px) {
   .community-platform-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
+  .community-contributors-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
   .community-contribute-grid {
     grid-template-columns: 1fr;
   }
-  .community-roadmap-grid {
+  .community-rfc-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -631,6 +724,12 @@
 @media (max-width: 768px) {
   .community-page-container .container {
     padding: 0 1.25rem !important;
+  }
+  .community-platform-grid {
+    grid-template-columns: 1fr;
+  }
+  .community-contributors-grid {
+    grid-template-columns: 1fr;
   }
   .community-title-large {
     font-size: 2.2rem;
