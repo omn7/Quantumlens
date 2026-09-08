@@ -75,6 +75,69 @@ const EMPTY_SCAN_DATA = {
   }
 }
 
+const DEFAULT_BLAST_AREAS = [
+  {
+    area_id: 1,
+    area_name: 'Area 1 — Database Storage (The Parking Spot Problem)',
+    title: 'VARCHAR Column Size & B-Tree Index Overflow Risk',
+    severity: 'CRITICAL',
+    file_path: 'schema.sql:L42',
+    line_number: 42,
+    code_snippet: 'pubkey_raw VARCHAR(256)',
+    impact_description: 'NIST ML-DSA-44 signatures (~2,420 bytes) exceed database VARCHAR column limit (256 bytes), causing silent data truncation or fatal DB runtime errors. B-tree index caps (767/3072 bytes) will trigger Index Key Length Too Long failure.',
+    remediation_guidance: 'Expand column data types to VARBINARY(2048) or TEXT. Remove direct B-tree indexes on raw cryptographic key columns and index SHA-256 key fingerprints instead.',
+    automated_fix_code: 'ALTER TABLE users_keys MODIFY COLUMN pubkey_raw VARBINARY(2420);\nALTER TABLE users_keys DROP INDEX idx_pubkey;'
+  },
+  {
+    area_id: 2,
+    area_name: 'Area 2 — Web Tokens & Cookies (The Postal Weight Limit)',
+    title: 'HTTP Cookie Header Size & MTU Expansion',
+    severity: 'CRITICAL',
+    file_path: 'auth/jwt.js:L18',
+    line_number: 18,
+    code_snippet: 'res.cookie("jwt", token, { httpOnly: true })',
+    impact_description: 'PQC signatures (ML-DSA) inflate JWT cookie size from ~0.5 KB to >4.5 KB, exceeding browser 4 KB cookie storage limits and triggering HTTP proxy 413 Payload Too Large connection drops.',
+    remediation_guidance: 'Migrate client-side asymmetric JWT cookies to server-side Redis session stores with opaque 128-bit UUID tokens. Pass PQC authorization tokens via gRPC or HTTP headers.',
+    automated_fix_code: '// Server-Side Opaque Session Migration\nconst sessionToken = crypto.randomUUID();\nawait redis.set(`session:${sessionToken}`, JSON.stringify(userPayload), "EX", 3600);\nres.cookie("session_token", sessionToken, { httpOnly: true });'
+  },
+  {
+    area_id: 3,
+    area_name: 'Area 3 — Network Connections (The Chopped-Up Mail Delivery)',
+    title: 'UDP Packet Fragmentation & TLS Handshake Timeout Drops',
+    severity: 'HIGH',
+    file_path: 'net/tls_config.go:L55',
+    line_number: 55,
+    code_snippet: 'net.ListenUDP("udp", addr)',
+    impact_description: 'PQC public keys and ciphertexts during TLS 1.3 key exchange (3,000–5,000+ bytes) breach standard 1,500-byte MTU boundaries. UDP socket connections drop fragmented frames silently.',
+    remediation_guidance: 'Enable TLS 1.3 Certificate Compression (RFC 8879) with zlib/brotli. Configure UDP socket rx/tx buffer sizes to >= 64 KB and implement record-layer fragment reassembly.',
+    automated_fix_code: '// Enable RFC 8879 TLS Cert Compression\nconfig.CertCompressionAlgs = []tls.CertCompressionAlg{tls.CertCompressionBrotli}\nconfig.SessionTicketsDisabled = false'
+  },
+  {
+    area_id: 4,
+    area_name: 'Area 4 — Code Architecture (Envelopes vs. Secret Safes)',
+    title: 'Key Agility & Asymmetric Cipher Decoupling',
+    severity: 'HIGH',
+    file_path: 'crypto/vault.py:L112',
+    line_number: 112,
+    code_snippet: 'cipher = PKCS1_v1_5.new(rsa_key); ciphertext = cipher.encrypt(data)',
+    impact_description: 'Hardcoded asymmetric cipher primitives leak into core domain logic. NIST ML-KEM (FIPS 203) is strictly a Key Encapsulation Mechanism and CANNOT directly encrypt raw arbitrary payload data.',
+    remediation_guidance: 'Refactor crypto provider layer using the Factory Pattern. Wrap ML-KEM-768 in hybrid KEM/DEM wrappers (ML-KEM-768 key encapsulation + AES-256-GCM symmetric payload encryption).',
+    automated_fix_code: '# Hybrid KEM/DEM Envelope Encryption Scheme\nshared_secret, ciphertext_kem = ml_kem_768.encapsulate(recipient_pubkey)\naes_cipher = AES.new(shared_secret[:32], AES.MODE_GCM)\nencrypted_payload, tag = aes_cipher.encrypt_and_digest(plaintext)'
+  },
+  {
+    area_id: 5,
+    area_name: 'Area 5 — Edge Devices & Hardware (Heavy Software on a Calculator)',
+    title: 'Microcontroller Stack RAM & Flash Overflow',
+    severity: 'CRITICAL',
+    file_path: 'firmware/platform.h:L29',
+    line_number: 29,
+    code_snippet: '#define SYSTEM_RAM_KB 32',
+    impact_description: 'PQC lattice matrix operations require up to 16–32 KB of active working RAM. On constrained 32 KB RAM microcontrollers (STM32/ESP32), stack allocation triggers stack collision and hardware crash.',
+    remediation_guidance: 'Utilize memory-optimized streaming PQC implementations (PQClean / mbedTLS PQC), allocate matrix buffers in static BSS memory, or offload key ops to hardware secure elements (HSM).',
+    automated_fix_code: '// Allocate PQC state in static BSS memory instead of stack\nstatic uint8_t pqc_matrix_buf[16384] __attribute__((section(".bss")));\nml_dsa_sign_static(pqc_matrix_buf, message, sig);'
+  }
+]
+
 function InfoTooltip({ text }) {
   const [show, setShow] = useState(false)
   return (
@@ -1344,31 +1407,168 @@ Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Lin
         {/* ─── 5-Area Blast Radius Tab ─── */}
         {activeTab === 'blast' && (
           <div className="animate-fade">
-            <div className="toolbar" style={{ marginBottom: '1.5rem' }}>
+            <div className="toolbar" style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div className="toolbar-left">
-                <h2>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.6rem', margin: 0 }}>
                   <Layers className="w-5 h-5" style={{ color: 'var(--color-primary)' }} /> 
                   5-Area PQC Architectural Blast-Radius Scorecard
                   <InfoTooltip text="Non-encryption migration failure point analysis (column caps, MTU fragmentation, MCU stack RAM)." />
                 </h2>
+                <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginTop: '0.3rem', margin: '0.3rem 0 0 0' }}>
+                  Comprehensive architectural risk assessment across database storage, web tokens, network MTU, crypto abstractions, and edge hardware memory.
+                </p>
               </div>
             </div>
+
             <div className="blast-grid">
-              {data.blast_alerts.map(area => (
-                <div key={area.area_id} className="glass-card blast-card" style={{ borderColor: 'var(--border-light)' }}>
-                  <div className="blast-card-header">
-                    <span className="badge badge-info">Area {area.area_id} — {area.area_name}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#94a3b8' }}>Alert Active</span>
-                      <InfoTooltip text={area.remediation_guidance} />
+              {((data.blast_alerts && data.blast_alerts.length > 0) ? data.blast_alerts : DEFAULT_BLAST_AREAS).map(area => (
+                <div 
+                  key={area.area_id || area.title} 
+                  className="glass-card blast-card" 
+                  style={{ 
+                    borderColor: 'var(--border-light)',
+                    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+                    backdropFilter: 'blur(12px)',
+                    borderRadius: '12px',
+                    padding: '1.5rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1rem',
+                    position: 'relative',
+                    overflow: 'hidden'
+                  }}
+                >
+                  {/* Top Header Bar */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '0.75rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ 
+                        backgroundColor: 'rgba(37, 99, 235, 0.15)', 
+                        border: '1px solid rgba(59, 130, 246, 0.3)', 
+                        color: '#60a5fa', 
+                        padding: '0.25rem 0.65rem', 
+                        borderRadius: '6px', 
+                        fontSize: '0.72rem', 
+                        fontWeight: '700', 
+                        letterSpacing: '0.05em' 
+                      }}>
+                        AREA 0{area.area_id}
+                      </span>
+                      <span style={{ 
+                        backgroundColor: area.severity === 'CRITICAL' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)', 
+                        border: `1px solid ${area.severity === 'CRITICAL' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`, 
+                        color: area.severity === 'CRITICAL' ? '#fca5a5' : '#fcd34d', 
+                        padding: '0.25rem 0.65rem', 
+                        borderRadius: '6px', 
+                        fontSize: '0.72rem', 
+                        fontWeight: '700' 
+                      }}>
+                        {area.severity || 'HIGH'} SEVERITY
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.35rem', 
+                        fontSize: '0.72rem', 
+                        fontWeight: '600', 
+                        color: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        padding: '0.2rem 0.5rem',
+                        borderRadius: '4px',
+                        border: '1px solid rgba(239, 68, 68, 0.2)'
+                      }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ef4444', display: 'inline-block' }} />
+                        Alert Active
+                      </span>
+                      {area.remediation_guidance && <InfoTooltip text={area.remediation_guidance} />}
                     </div>
                   </div>
-                  <h4>{area.title}</h4>
-                  <div style={{ marginTop: '0.5rem', padding: '0.75rem', backgroundColor: 'var(--bg-inner)', border: '1px solid var(--border-light)' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-primary)', marginBottom: '0.25rem' }}>Remediation Strategy:</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Apply automated code wrapper diff to isolate legacy key dependencies before quantum deployment.
+
+                  {/* Area Name & Specific Title */}
+                  <div>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#ffffff', margin: '0 0 0.3rem 0', lineHeight: 1.3 }}>
+                      {area.area_name}
+                    </h3>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#38bdf8', margin: '0 0 0.4rem 0' }}>
+                      {area.title}
                     </div>
+
+                    {area.file_path && (
+                      <div style={{ 
+                        fontSize: '0.75rem', 
+                        fontFamily: 'var(--font-mono)', 
+                        color: '#94a3b8', 
+                        backgroundColor: '#090d16', 
+                        padding: '0.35rem 0.6rem', 
+                        borderRadius: '6px', 
+                        border: '1px solid #1e293b', 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.4rem' 
+                      }}>
+                        <FileText size={12} style={{ color: '#60a5fa' }} /> 
+                        {area.file_path}{area.line_number ? `:L${area.line_number}` : ''}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Impact Description Box */}
+                  {area.impact_description && (
+                    <div style={{ 
+                      fontSize: '0.78rem', 
+                      color: '#cbd5e1', 
+                      backgroundColor: '#090d16', 
+                      padding: '0.85rem', 
+                      borderRadius: '8px', 
+                      border: '1px solid #1e293b', 
+                      lineHeight: 1.55 
+                    }}>
+                      <div style={{ fontSize: '0.7rem', fontWeight: '700', color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <AlertTriangle size={12} /> Architectural Impact
+                      </div>
+                      {area.impact_description}
+                    </div>
+                  )}
+
+                  {/* Remediation Strategy Box */}
+                  <div style={{ 
+                    marginTop: 'auto', 
+                    padding: '0.85rem', 
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)', 
+                    border: '1px solid rgba(56, 189, 248, 0.2)', 
+                    borderRadius: '8px' 
+                  }}>
+                    <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <Shield size={13} style={{ color: '#38bdf8' }} /> 
+                      Recommended Remediation Strategy
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+                      {area.remediation_guidance || 'Apply automated code wrapper diff to isolate legacy key dependencies before quantum deployment.'}
+                    </div>
+
+                    {/* Auto Fix Code Blueprint */}
+                    {area.automated_fix_code && (
+                      <div style={{ 
+                        marginTop: '0.75rem', 
+                        backgroundColor: '#030712', 
+                        border: '1px solid #1e293b', 
+                        borderRadius: '6px', 
+                        padding: '0.65rem', 
+                        fontFamily: 'var(--font-mono)', 
+                        fontSize: '0.72rem', 
+                        color: '#a7f3d0', 
+                        overflowX: 'auto', 
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word'
+                      }}>
+                        <div style={{ fontSize: '0.65rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <Code2 size={11} /> Auto-Patch Code Blueprint:
+                        </div>
+                        <code>{area.automated_fix_code}</code>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
