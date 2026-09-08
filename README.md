@@ -60,9 +60,9 @@ iex (irm https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.p
 curl -fsSL https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.sh | bash
 ```
 
-### 📦 NPM (Node.js Global Package)
+### 📦 NPM (Node.js Package via GitHub)
 ```bash
-npm install -g quantumlens
+npm install -g git+https://github.com/omn7/cyberpunk.git
 ```
 
 #### 📋 What the script does:
