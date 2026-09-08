@@ -27,15 +27,44 @@ export default function Setup() {
           
           {/* ─── Hero Header ─── */}
           <header className="setup-hero">
+            <div className="setup-hero-badge">
+              <span className="setup-badge-dot" />
+              <span className="setup-badge-label">Quickstart</span>
+              <span className="setup-badge-sep">&bull;</span>
+              <span className="setup-badge-sub">Setup Guide</span>
+            </div>
+
             <h1 className="setup-hero-title">
-              <span className="title-large">Deploy QuantumLens Engine.</span>
-              <span className="title-small">Complete Setup &amp; Audit in 60 Seconds.</span>
+              <span className="title-large">
+                Deploy <span className="title-accent-cyan">QuantumLens</span> Engine.
+              </span>
+              <span className="title-small">
+                Complete Setup <span className="title-amp">&amp;</span> <span className="title-accent-gradient">Audit in 60 Seconds</span>.
+              </span>
             </h1>
 
             <p className="setup-hero-desc">
-              Automated static AST cryptographic discovery across 10+ languages, Mosca's Theorem 
-              inequality evaluation, and instant OWASP CycloneDX v1.6 CBOM generation.
+              Zero-telemetry cryptographic discovery, Mosca risk evaluation, and instant post-quantum CBOM audit.
             </p>
+
+            <div className="setup-hero-pills">
+              <div className="setup-pill-item setup-pill-emerald">
+                <span className="setup-pill-dot" />
+                <span>Python 3.10+</span>
+              </div>
+              <div className="setup-pill-item setup-pill-cyan">
+                <span className="setup-pill-dot" />
+                <span>100% Offline</span>
+              </div>
+              <div className="setup-pill-item setup-pill-purple">
+                <span className="setup-pill-dot" />
+                <span>NIST FIPS 203/204</span>
+              </div>
+              <div className="setup-pill-item setup-pill-blue">
+                <span className="setup-pill-dot" />
+                <span>Zero Telemetry</span>
+              </div>
+            </div>
           </header>
 
           {/* ─── Section 1: Prerequisites & Environment ─── */}
@@ -67,7 +96,7 @@ export default function Setup() {
           {/* ─── Section 2: Installation ─── */}
           <section>
             <h2>
-              <Terminal size={22} style={{ color: 'var(--setup-accent)' }} />
+              <Terminal size={22} style={{ color: '#818cf8' }} />
               Installation
             </h2>
             <p>
@@ -108,7 +137,7 @@ pip install -e .`}
           {/* ─── Section 3: Executing Codebase Scan ─── */}
           <section>
             <h2>
-              <Rocket size={22} style={{ color: 'var(--setup-accent)' }} />
+              <Rocket size={22} style={{ color: '#10b981' }} />
               Executing Codebase Scan
             </h2>
             <p>
@@ -181,7 +210,7 @@ quantumlens scan . --no-server`}
           {/* ─── Section 5: CLI Command Reference ─── */}
           <section>
             <h2>
-              <Terminal size={22} style={{ color: 'var(--setup-accent)' }} />
+              <Terminal size={22} style={{ color: '#c084fc' }} />
               CLI Command Reference
             </h2>
             <p>
@@ -225,7 +254,7 @@ quantumlens scan . --no-server`}
           {/* ─── Section 6: Mosca Theorem Parameter Flags ─── */}
           <section>
             <h2>
-              <Sliders size={22} style={{ color: 'var(--setup-accent)' }} />
+              <Sliders size={22} style={{ color: '#818cf8' }} />
               Mosca Theorem Parameter Flags
             </h2>
             <p>
