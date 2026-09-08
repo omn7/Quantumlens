@@ -13,14 +13,29 @@ import {
 
 const API_BASE = typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'http://127.0.0.1:8000'
 
+const cleanPath = (fullPath) => {
+  if (!fullPath) return 'unknown'
+  const normalized = fullPath.replace(/\\/g, '/')
+  const idx = normalized.indexOf('cyberpunk/')
+  if (idx !== -1) {
+    return normalized.substring(idx + 'cyberpunk/'.length)
+  }
+  const parts = normalized.split('/')
+  if (parts.length > 3) {
+    return parts.slice(-3).join('/')
+  }
+  return normalized
+}
+
 const COLORS = {
-  blue: '#2563eb',
+  blue: '#3b82f6',
   sky: '#38bdf8',
-  cyan: '#2563eb',
-  amber: '#3b82f6',
-  red: '#2563eb',
-  mint: '#60a5fa',
-  slate: '#475569',
+  cyan: '#06b6d4',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  mint: '#10b981',
+  purple: '#8b5cf6',
+  slate: '#64748b',
 }
 
 const tooltipStyle = {
@@ -55,7 +70,7 @@ const EMPTY_SCAN_DATA = {
     version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
-      tools: [{ vendor: '88startech PQC', name: 'QuantumLens Engine', version: '1.6.0' }],
+      tools: [{ vendor: 'QuantumLens PQC', name: 'QuantumLens Engine', version: '1.6.0' }],
     }
   }
 }
@@ -104,12 +119,24 @@ function InfoTooltip({ text }) {
 export default function Dashboard() {
   const [data, setData] = useState(EMPTY_SCAN_DATA)
   const [isLiveServerConnected, setIsLiveServerConnected] = useState(false)
-  const [isGitHubConnected, setIsGitHubConnected] = useState(true)
-  const [githubRepo, setGithubRepo] = useState('quantumlens/quantumlens')
+  const [isGitHubConnected, setIsGitHubConnected] = useState(false)
+  const [githubRepo, setGithubRepo] = useState('quantumlens/cyberpunk')
+  const [isGitHubModalOpen, setIsGitHubModalOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [riskFilter, setRiskFilter] = useState('ALL')
   const [activeTab, setActiveTab] = useState('charts')
   const [copiedNotification, setCopiedNotification] = useState('')
+  const [refactorSearch, setRefactorSearch] = useState('')
+  const [refactorFilter, setRefactorFilter] = useState('ALL')
+
+  const filteredRefactorFindings = useMemo(() => {
+    return data.risk_results.filter(r => {
+      if (refactorFilter === 'CRITICAL' && !r.is_hndl_threat) return false
+      if (refactorFilter === 'HIGH' && (r.is_hndl_threat || r.is_quantum_safe)) return false
+      if (refactorSearch && !r.file_path?.toLowerCase().includes(refactorSearch.toLowerCase()) && !r.algorithm?.toLowerCase().includes(refactorSearch.toLowerCase())) return false
+      return true
+    })
+  }, [data, refactorFilter, refactorSearch])
   
   // Authenticated User Session
   const [currentUser, setCurrentUser] = useState(() => {
@@ -361,31 +388,185 @@ export default function Dashboard() {
     setTimeout(() => setCopiedNotification(''), 3000)
   }
 
-  // Generate PQC Patch Simulation
-  const handleGeneratePatch = () => {
+  // Language-Aware NIST PQC Patch Generator
+  const generatePqcPatch = (finding) => {
+    if (!finding) return null
+    
+    const filePath = finding.file_path || 'src/security/crypto_engine.py'
+    const algo = (finding.algorithm || 'RSA-2048').toUpperCase()
+    const targetPqc = finding.target_pqc || 'ML-KEM-768 (FIPS 203)'
+    const lineNo = finding.line_number || 42
+    const ext = filePath.split('.').pop().toLowerCase()
+    
+    let originalCode = []
+    let refactoredCode = []
+    let explanation = ""
+    let standard = ""
+
+    if (ext === 'py' || ext === 'python') {
+      if (algo.includes('RSA') || algo.includes('ECC') || algo.includes('KEM') || algo.includes('DH')) {
+        standard = "NIST FIPS 203 (ML-KEM-768 Key Encapsulation)"
+        explanation = `### Executive PQC Vulnerability Assessment
+Discovered legacy asymmetric primitive '${algo}' in '${filePath}' (Line ${lineNo}). Classical asymmetric ciphers relying on integer factorization or discrete logarithms are completely vulnerable to Shor's algorithm on a Cryptographically Relevant Quantum Computer (CRQC).
+
+### Technical Remediation Architecture
+1. **NIST FIPS 203 Compliance**: Standardized on ML-KEM-768 (Module-Lattice-Based Key Encapsulation Mechanism) providing Category 3 security (equivalent to AES-192).
+2. **KEM/DEM Hybrid Construction**: Because lattice-based KEMs cannot directly encrypt arbitrary variable-length plaintexts, the refactored code establishes an ML-KEM-768 key encapsulation flow to securely derive a 256-bit symmetric key, then delegates bulk payload encryption to AES-256-GCM.
+3. **Backward Compatibility & Performance**: Reduces handshake latency while protecting active session traffic against Harvest-Now-Decrypt-Later (HNDL) passive interception.`
+        originalCode = [
+          `# VULNERABLE: Classical ${algo} Asymmetric Encryption`,
+          `from cryptography.hazmat.primitives.asymmetric import rsa, padding`,
+          `from cryptography.hazmat.primitives import hashes`,
+          ``,
+          `private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)`,
+          `ciphertext = public_key.encrypt(data, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))`
+        ]
+        refactoredCode = [
+          `# SECURED: Post-Quantum NIST FIPS 203 (ML-KEM-768 + AES-256-GCM Hybrid)`,
+          `from oqs import KeyEncapsulation`,
+          `from cryptography.hazmat.primitives.ciphers.aead import AESGCM`,
+          `import os`,
+          ``,
+          `with KeyEncapsulation("Kyber768") as client:`,
+          `    public_key = client.generate_keypair()`,
+          `    ciphertext_kem, shared_secret = client.encap_secret(public_key)`,
+          `    aesgcm = AESGCM(shared_secret[:32])`,
+          `    nonce = os.urandom(12)`,
+          `    encrypted_payload = aesgcm.encrypt(nonce, data, None)`
+        ]
+      } else if (algo.includes('JWT') || algo.includes('RS256')) {
+        standard = "Server-Side Session Store Migration (Cookie MTU Bypass)"
+        explanation = `### Executive PQC Vulnerability Assessment
+Discovered classical asymmetric signature token '${algo}' in '${filePath}' (Line ${lineNo}). Migrating JWT tokens directly to Post-Quantum Digital Signatures (ML-DSA / Dilithium) expands public key and signature header sizes to >2.7 KB per HTTP request.
+
+### Technical Remediation Architecture
+1. **Architectural Blast Radius Mitigation**: Passing PQC-signed JWTs in client HTTP cookies exceeds standard browser cookie size caps (4 KB limit) and triggers TCP/UDP MTU packet fragmentation across API gateway networks.
+2. **Server-Side Session Pattern**: Refactored payload storage to an in-memory Redis cluster. The client browser only receives a light 36-byte cryptographically secure UUID token ('session_id').
+3. **Security Posture**: Eliminates token expansion overhead while guaranteeing Zero-Trust post-quantum session invalidation.`
+        originalCode = [
+          `# VULNERABLE: Asymmetric JWT Token signed with classical ${algo}`,
+          `import jwt`,
+          `token = jwt.encode({"user_id": user.id, "roles": user.roles}, private_key, algorithm="RS256")`,
+          `response.set_cookie("auth_token", token, httponly=True)`
+        ]
+        refactoredCode = [
+          `# SECURED: Server-Side Redis Session Store (Post-Quantum MTU Safe)`,
+          `import uuid, json, redis`,
+          `redis_db = redis.Redis(host="localhost", port=6379, db=0)`,
+          `session_id = str(uuid.uuid4())`,
+          `redis_db.setex(f"session:{session_id}", 3600, json.dumps({"user_id": user.id, "roles": user.roles}))`,
+          `response.set_cookie("session_id", session_id, httponly=True, secure=True)`
+        ]
+      } else {
+        standard = "NIST FIPS 204 (ML-DSA Digital Signature)"
+        explanation = `### Executive PQC Vulnerability Assessment
+Discovered vulnerable signature primitive '${algo}' in '${filePath}' (Line ${lineNo}). Classical digital signatures (RSA/ECDSA) are subject to forgery by quantum computing algorithms.
+
+### Technical Remediation Architecture
+1. **NIST FIPS 204 Standard**: Migrated to ML-DSA-65 (Module-Lattice-Based Digital Signature Algorithm), offering Category 3 quantum collision and forgery protection.
+2. **Lattice Hardness Guarantee**: Security relies on the hardness of solving the Module Learning With Errors (M-LWE) problem over algebraic lattices.
+3. **Implementation Notes**: Ensure public key buffer allocations support 1,952-byte public key structures.`
+        originalCode = [
+          `# VULNERABLE: Classical ${algo} Signature`,
+          `signature = private_key.sign(message, padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256())`
+        ]
+        refactoredCode = [
+          `# SECURED: NIST FIPS 204 ML-DSA-65 Digital Signature`,
+          `from oqs import Signature`,
+          `with Signature("Dilithium3") as signer:`,
+          `    signer_pub = signer.generate_keypair()`,
+          `    signature = signer.sign(message)`
+        ]
+      }
+    } else if (ext === 'js' || ext === 'ts' || ext === 'jsx' || ext === 'tsx') {
+      standard = "NIST FIPS 203 Web Crypto API / ML-KEM-768"
+      explanation = `### Executive PQC Vulnerability Assessment
+Discovered legacy Web Crypto/Node.js cipher call '${algo}' in '${filePath}' (Line ${lineNo}). Legacy asymmetric algorithms fail against Shor's algorithm on quantum systems.
+
+### Technical Remediation Architecture
+1. **NIST FIPS 203 ML-KEM-768 Integration**: Refactored Node.js runtime code to use high-assurance post-quantum key encapsulation primitives ('@noble/post-quantum/ml-kem').
+2. **Hybrid Authenticated Encryption**: Derived shared secrets are passed to AES-256-GCM to ensure data confidentiality and integrity authentication.
+3. **Deployment Strategy**: Validated zero-trust buffer allocations to prevent key truncation.`
+      originalCode = [
+        `// VULNERABLE: Classical ${algo} Encryption`,
+        `const crypto = require('crypto');`,
+        `const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });`,
+        `const encryptedData = crypto.publicEncrypt(publicKey, Buffer.from(payload));`
+      ]
+      refactoredCode = [
+        `// SECURED: NIST FIPS 203 (ML-KEM-768 + AES-256-GCM Hybrid)`,
+        `const { mlkem768 } = require('@noble/post-quantum/ml-kem');`,
+        `const { gcm } = require('@noble/ciphers/webcrypto');`,
+        `const { publicKey, cipherText, sharedSecret } = mlkem768.encapsulate();`,
+        `const aes = gcm(sharedSecret.slice(0, 32));`,
+        `const encryptedPayload = await aes.encrypt(Buffer.from(payload));`
+      ]
+    } else {
+      standard = "NIST FIPS 203 Java Cryptography Provider (JCA/JCE)"
+      explanation = "Replaced direct RSA cipher initialization with NIST FIPS 203 compliant ML-KEM-768 key encapsulation wrapper and AES-256-GCM authenticated cipher."
+      originalCode = [
+        `// VULNERABLE: Classical ${algo} Asymmetric Cipher`,
+        `KeyPairGenerator keyGen = KeyPairGenerator.getInstance("${algo.split('-')[0]}");`,
+        `keyGen.initialize(2048);`,
+        `KeyPair keyPair = keyGen.generateKeyPair();`,
+        `Cipher cipher = Cipher.getInstance("${algo}");`,
+        `cipher.init(Cipher.ENCRYPT_MODE, keyPair.getPublic());`,
+        `byte[] cipherText = cipher.doFinal(plainText);`
+      ]
+      refactoredCode = [
+        `// SECURED: Post-Quantum NIST FIPS 203 (ML-KEM-768 + AES-256-GCM Hybrid)`,
+        `MLKEMKeyGenerator kemGen = MLKEMKeyGenerator.getInstance("ML-KEM-768");`,
+        `KeyPair kemPair = kemGen.generateKeyPair();`,
+        `SecretKey sharedSecret = kemGen.encapsulate(kemPair.getPublic());`,
+        `Cipher demCipher = Cipher.getInstance("AES/GCM/NoPadding");`,
+        `demCipher.init(Cipher.ENCRYPT_MODE, sharedSecret);`,
+        `byte[] cipherText = demCipher.doFinal(plainText);`
+      ]
+    }
+
+    const diffLines = [
+      `--- a/${filePath}`,
+      `+++ b/${filePath}`,
+      `@@ -${lineNo},${originalCode.length} +${lineNo},${refactoredCode.length} @@`,
+      ...originalCode.map(line => `- ${line}`),
+      ...refactoredCode.map(line => `+ ${line}`)
+    ]
+
+    return {
+      file: filePath,
+      algorithm: algo,
+      targetPqc,
+      standard,
+      explanation,
+      originalCode: originalCode.join('\n'),
+      refactoredCode: refactoredCode.join('\n'),
+      diffLines,
+      diffText: diffLines.join('\n')
+    }
+  }
+
+  // Generate PQC Patch Handler
+  const handleGeneratePatch = (overrideIndex) => {
     setIsGeneratingPatch(true)
-    const selected = data.risk_results[selectedFindingIndex] || data.risk_results[0]
+    const idx = overrideIndex !== undefined ? overrideIndex : selectedFindingIndex
+    const selected = data.risk_results[idx] || data.risk_results[0]
     
     setTimeout(() => {
-      setGeneratedPatch({
-        file: selected.file_path,
-        algorithm: selected.algorithm,
-        targetPqc: selected.target_pqc,
-        diff: `--- a/${selected.file_path}
-+++ b/${selected.file_path}
-@@ -${selected.line_number},4 +${selected.line_number},6 @@
-- // UNSAFE: Classical ${selected.algorithm} Key Exchange / Signature
-- Cipher cipher = Cipher.getInstance("${selected.algorithm}");
-- KeyPair keyPair = keyGen.generateKeyPair();
-
-+ // SECURED: Post-Quantum ${selected.target_pqc} Implementation
-+ KyberKemWithAes256 pqcWrapper = new KyberKemWithAes256();
-+ EncapsulatedSecret secret = pqcWrapper.encapsulate(recipientPublicKey);
-+ byte[] sharedSecretKey = secret.getSharedKey();`
-      })
+      const patch = generatePqcPatch(selected)
+      setGeneratedPatch(patch)
       setIsGeneratingPatch(false)
-    }, 600)
+    }, 400)
   }
+
+  // Auto-synthesize patch when switching active tab to refactor or changing selection
+  useEffect(() => {
+    if (activeTab === 'refactor') {
+      const selected = data.risk_results[selectedFindingIndex] || data.risk_results[0]
+      if (selected) {
+        setGeneratedPatch(generatePqcPatch(selected))
+      }
+    }
+  }, [activeTab, selectedFindingIndex, data])
 
   const copyToClipboard = (text, msg) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -404,7 +585,7 @@ export default function Dashboard() {
         borderRight: '1px solid #18181b',
         display: 'flex',
         flexDirection: 'column',
-        justify: 'space-between',
+        justifyContent: 'space-between',
         padding: '1.25rem 0.85rem',
         position: 'fixed',
         top: 0,
@@ -415,15 +596,22 @@ export default function Dashboard() {
       }}>
         <div>
           {/* Logo Brand */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.25rem 0.5rem 1.25rem 0.5rem', borderBottom: '1px solid #232b3c', marginBottom: '1.25rem' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', boxShadow: '0 0 15px rgba(37,99,235,0.4)' }}>
-              <Eye size={20} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 'bold', color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                88startech <span style={{ color: '#3b82f6', fontSize: '0.7rem', fontWeight: 'normal' }}>PQC</span>
-              </div>
-              <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>QuantumLens v1.6</div>
+          <div 
+            onClick={() => {
+              setActiveTab('charts')
+              setActiveReportScan(null)
+            }}
+            style={{ 
+              padding: '0.25rem 0.5rem 1.25rem 0.5rem', 
+              borderBottom: '1px solid #232b3c', 
+              marginBottom: '1.25rem',
+              cursor: 'pointer',
+              userSelect: 'none'
+            }}
+            title="Return to Dashboard Home"
+          >
+            <div style={{ fontSize: '1.15rem', fontWeight: '700', color: '#ffffff', letterSpacing: '-0.02em', transition: 'color 0.15s ease' }}>
+              QuantumLens
             </div>
           </div>
 
@@ -568,7 +756,7 @@ export default function Dashboard() {
         </div>
 
         {/* Bottom Sidebar Profile / AI Card */}
-        <div style={{ borderTop: '1px solid #232b3c', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ borderTop: '1px solid #232b3c', paddingTop: '1rem', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div style={{ backgroundColor: '#171d29', border: '1px solid #232b3c', borderRadius: '10px', padding: '0.75rem', fontSize: '0.75rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#3b82f6', fontWeight: '600', marginBottom: '0.2rem' }}>
               <Sparkles size={13} /> Air-Gapped AI Model
@@ -576,17 +764,21 @@ export default function Dashboard() {
             <div style={{ color: '#94a3b8', fontSize: '0.7rem' }}>qwen2.5-coder:1.5b</div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem', color: '#ffffff' }}>
-                {currentUser?.name ? currentUser.name.slice(0, 2).toUpperCase() : (currentUser?.email ? currentUser.email.slice(0, 2).toUpperCase() : 'QL')}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', overflow: 'hidden' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem', color: '#ffffff', flexShrink: 0 }}>
+                {currentUser?.name ? currentUser.name.slice(0, 2).toUpperCase() : (currentUser?.email ? currentUser.email.slice(0, 2).toUpperCase() : (data?.userEmail ? data.userEmail.slice(0, 2).toUpperCase() : 'QL'))}
               </div>
-              <div>
-                <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#ffffff' }}>{currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : 'Guest User')}</div>
-                <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{currentUser?.email || 'Unauthenticated'}</div>
+              <div style={{ overflow: 'hidden' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: '600', color: '#f0f6fc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : (data?.userName || (data?.userEmail ? data.userEmail.split('@')[0] : 'Active Security Lead')))}
+                </div>
+                <div style={{ fontSize: '0.68rem', color: '#8b949e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentUser?.email || data?.userEmail || 'admin@quantumlens.io'}
+                </div>
               </div>
             </div>
-            <Sliders size={15} style={{ color: '#64748b', cursor: 'pointer' }} />
+            <Sliders size={14} style={{ color: '#8b949e', cursor: 'pointer', flexShrink: 0 }} />
           </div>
         </div>
       </aside>
@@ -599,23 +791,46 @@ export default function Dashboard() {
           <div>
             <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               Today <span style={{ fontSize: '0.8rem', fontWeight: '500', color: '#94a3b8', backgroundColor: '#171d29', padding: '0.2rem 0.5rem', borderRadius: '6px', border: '1px solid #232b3c' }}>Sep 08</span>
-              <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 'normal' }}>• Last Updated: Live Server Bound (Port 8000)</span>
             </h1>
           </div>
 
-          {/* Connection Status & Export Toolbar */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <span className="badge badge-info" style={{ borderRadius: '9999px', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
-              {isLiveServerConnected ? '● Live CLI Engine Connected' : '● Standalone UI Mode'}
-            </span>
-            <button className="btn btn-secondary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem' }} onClick={() => handleExportCBOM('JSON')}>
-              <Download size={13} /> CBOM .JSON
-            </button>
-            <button className="btn btn-secondary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem' }} onClick={() => handleExportCBOM('XML')}>
-              <FileCode2 size={13} /> .XML
-            </button>
-            <button className="btn btn-primary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem', backgroundColor: '#2563eb' }} onClick={() => handleExportCBOM('CSV')}>
-              <FileText size={13} /> Inventory .CSV
+          {/* Connect GitHub Tools Button */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button
+              onClick={() => setIsGitHubModalOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                backgroundColor: '#0d1117',
+                border: '1px solid #21262d',
+                color: '#c9d1d9',
+                padding: '0.45rem 0.85rem',
+                borderRadius: '8px',
+                fontSize: '0.78rem',
+                fontWeight: '500',
+                cursor: 'pointer',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                transition: 'all 0.15s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#30363d'
+                e.currentTarget.style.color = '#f0f6fc'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = '#21262d'
+                e.currentTarget.style.color = '#c9d1d9'
+              }}
+            >
+              <GitBranch size={14} style={{ color: isGitHubConnected ? '#4ade80' : '#58a6ff' }} />
+              <span>{isGitHubConnected ? githubRepo : 'Connect GitHub Tools'}</span>
+              <span style={{
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                backgroundColor: isGitHubConnected ? '#4ade80' : '#6e7681',
+                marginLeft: '0.2rem'
+              }} />
             </button>
           </div>
         </header>
@@ -645,13 +860,140 @@ export default function Dashboard() {
               <button
                 onClick={() => {
                   setActiveReportScan(null)
-                  setData(DEFAULT_SCAN_DATA)
+                  setData(EMPTY_SCAN_DATA)
                 }}
                 className="btn btn-sm"
                 style={{ backgroundColor: 'transparent', color: '#c7d2fe', border: '1px solid #4338ca', borderRadius: '6px', fontSize: '0.78rem', padding: '0.35rem 0.75rem', cursor: 'pointer' }}
               >
                 Clear Filter
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* GitHub Connection Modal */}
+        {isGitHubModalOpen && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.75)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000
+          }}>
+            <div style={{
+              backgroundColor: '#0d1117',
+              border: '1px solid #21262d',
+              borderRadius: '12px',
+              padding: '1.75rem',
+              width: '100%',
+              maxWidth: '460px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1.25rem'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: '600', color: '#f0f6fc', display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
+                  <GitBranch size={18} style={{ color: '#2563eb' }} /> Connect GitHub Repository
+                </h3>
+                <button
+                  onClick={() => setIsGitHubModalOpen(false)}
+                  style={{ background: 'none', border: 'none', color: '#8b949e', fontSize: '1.2rem', cursor: 'pointer' }}
+                >
+                  ×
+                </button>
+              </div>
+
+              <p style={{ fontSize: '0.8rem', color: '#8b949e', margin: 0, lineHeight: 1.5 }}>
+                Link your GitHub repository to enable automated CI/CD PQC security scans, pull request checks, and code refactor sync.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label style={{ fontSize: '0.75rem', color: '#c9d1d9', fontWeight: '500' }}>Repository Name (owner/repo)</label>
+                <input
+                  type="text"
+                  value={githubRepo}
+                  onChange={(e) => setGithubRepo(e.target.value)}
+                  placeholder="e.g. quantumlens/cyberpunk"
+                  style={{
+                    backgroundColor: '#161b22',
+                    border: '1px solid #30363d',
+                    borderRadius: '6px',
+                    padding: '0.6rem 0.8rem',
+                    color: '#f0f6fc',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label style={{ fontSize: '0.75rem', color: '#c9d1d9', fontWeight: '500' }}>GitHub Personal Access Token (PAT)</label>
+                <input
+                  type="password"
+                  defaultValue="ghp_dummy1234567890abcdef"
+                  placeholder="ghp_..."
+                  style={{
+                    backgroundColor: '#161b22',
+                    border: '1px solid #30363d',
+                    borderRadius: '6px',
+                    padding: '0.6rem 0.8rem',
+                    color: '#f0f6fc',
+                    fontSize: '0.85rem',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+                {isGitHubConnected && (
+                  <button
+                    onClick={() => {
+                      setIsGitHubConnected(false)
+                      setIsGitHubModalOpen(false)
+                      setCopiedNotification('GitHub Disconnected')
+                      setTimeout(() => setCopiedNotification(''), 2500)
+                    }}
+                    style={{
+                      backgroundColor: 'transparent',
+                      border: '1px solid rgba(239,68,68,0.4)',
+                      color: '#f87171',
+                      padding: '0.45rem 0.85rem',
+                      borderRadius: '6px',
+                      fontSize: '0.8rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Disconnect
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setIsGitHubConnected(true)
+                    setIsGitHubModalOpen(false)
+                    setCopiedNotification(`GitHub Connected: ${githubRepo}`)
+                    setTimeout(() => setCopiedNotification(''), 2500)
+                  }}
+                  style={{
+                    backgroundColor: '#2563eb',
+                    border: 'none',
+                    color: '#ffffff',
+                    padding: '0.45rem 1rem',
+                    borderRadius: '6px',
+                    fontSize: '0.8rem',
+                    fontWeight: '500',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {isGitHubConnected ? 'Save Configuration' : 'Connect Repository'}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -810,7 +1152,7 @@ export default function Dashboard() {
               </div>
 
               {/* Risk Distribution Pie */}
-              <div className="chart-container glass-card">
+              <div className="chart-container glass-card" style={{ position: 'relative' }}>
                 <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                     <AlertTriangle size={18} style={{ color: 'var(--color-primary)' }} /> 
@@ -818,15 +1160,55 @@ export default function Dashboard() {
                   </span>
                   <InfoTooltip text="Breakdown of discovered cryptographic assets by risk severity: Critical HNDL, High Risk, or Quantum Safe." />
                 </div>
-                <ResponsiveContainer width="100%" height={260}>
-                  <PieChart>
-                    <Pie data={riskDistribution} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={4} dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
-                      {riskDistribution.map((e, i) => <Cell key={i} fill={e.fill} stroke="var(--bg-card)" strokeWidth={2} />)}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Legend wrapperStyle={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'Courier Prime, monospace' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+
+                <div style={{ position: 'relative', width: '100%', height: 260 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie 
+                        data={riskDistribution.length > 0 ? riskDistribution : [{ name: 'No Assets Discovered', value: 1, fill: '#1e293b' }]} 
+                        cx="50%" 
+                        cy="42%" 
+                        innerRadius={60} 
+                        outerRadius={90} 
+                        paddingAngle={riskDistribution.length > 1 ? 5 : 0} 
+                        dataKey="value"
+                        label={false}
+                      >
+                        {(riskDistribution.length > 0 ? riskDistribution : [{ name: 'No Assets Discovered', value: 1, fill: '#1e293b' }]).map((e, i) => (
+                          <Cell key={i} fill={e.fill} stroke="#09090b" strokeWidth={riskDistribution.length > 1 ? 3 : 0} />
+                        ))}
+                      </Pie>
+                      <Tooltip contentStyle={tooltipStyle} />
+                      <Legend 
+                        wrapperStyle={{ fontSize: '0.78rem', color: '#c9d1d9', paddingTop: '0.5rem' }}
+                        formatter={(value) => {
+                          const item = riskDistribution.find(d => d.name === value)
+                          if (!item) return value
+                          const total = riskDistribution.reduce((acc, curr) => acc + curr.value, 0)
+                          const pct = total > 0 ? Math.round((item.value / total) * 100) : 0
+                          return `${value} (${item.value} — ${pct}%)`
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+
+                  {/* Center Donut Label displaying total asset count */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '42%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    textAlign: 'center',
+                    pointerEvents: 'none'
+                  }}>
+                    <div style={{ fontSize: '1.5rem', fontWeight: '700', color: '#ffffff', lineHeight: 1 }}>
+                      {data.risk_results ? data.risk_results.length : 0}
+                    </div>
+                    <div style={{ fontSize: '0.65rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginTop: '0.25rem' }}>
+                      {data.risk_results && data.risk_results.length === 1 ? 'Asset' : 'Assets'}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Primitive Class Distribution */}
@@ -839,12 +1221,17 @@ export default function Dashboard() {
                   <InfoTooltip text="Distribution of cryptographic primitives by functional class (Asymmetric, Symmetric, Hash, MAC, Key Exchange)." />
                 </div>
                 <ResponsiveContainer width="100%" height={240}>
-                  <BarChart data={primitiveData} barSize={44}>
+                  <BarChart data={primitiveData} barSize={40}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#162234" />
                     <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={{ stroke: '#162234' }} />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={{ stroke: '#162234' }} allowDecimals={false} />
-                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(34, 211, 238, 0.04)' }} />
-                    <Bar dataKey="count" fill={COLORS.cyan} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }} />
+                    <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                      {primitiveData.map((e, i) => {
+                        const primitiveColors = [COLORS.cyan, COLORS.sky, COLORS.purple, COLORS.amber, COLORS.mint]
+                        return <Cell key={i} fill={primitiveColors[i % primitiveColors.length]} />
+                      })}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -863,7 +1250,7 @@ export default function Dashboard() {
                     <PolarGrid stroke="#162234" />
                     <PolarAngleAxis dataKey="area" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <PolarRadiusAxis tick={{ fill: '#475569', fontSize: 10 }} axisLine={false} />
-                    <Radar name="Alerts" dataKey="alerts" stroke={COLORS.blue} fill={COLORS.blue} fillOpacity={0.25} strokeWidth={2} />
+                    <Radar name="Alerts" dataKey="alerts" stroke={COLORS.red} fill={COLORS.red} fillOpacity={0.25} strokeWidth={2} />
                     <Tooltip contentStyle={tooltipStyle} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -1002,78 +1389,320 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid-2" style={{ gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 380px) minmax(0, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
               {/* Finding Selection Form */}
-              <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.5rem', border: '1px solid var(--border-light)' }}>
-                <h4 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>Select Target Finding:</span>
+              <div style={{ backgroundColor: 'var(--bg-inner)', padding: '1.25rem', border: '1px solid var(--border-light)', borderRadius: '12px', minWidth: 0 }}>
+                <h4 style={{ fontSize: '1rem', marginBottom: '0.85rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span>Target Cryptographic Findings ({filteredRefactorFindings.length}):</span>
                   <InfoTooltip text="Choose a discovered vulnerable component to generate automated PQC code migration diff." />
                 </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
-                  {data.risk_results.map((r, idx) => (
-                    <div 
-                      key={idx}
-                      onClick={() => setSelectedFindingIndex(idx)}
+
+                {/* Filter & Search Bar Strip */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '0.85rem' }}>
+                  <div style={{ position: 'relative' }}>
+                    <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+                    <input
+                      type="text"
+                      placeholder="Filter finding or file..."
+                      value={refactorSearch}
+                      onChange={(e) => setRefactorSearch(e.target.value)}
                       style={{
-                        padding: '0.8rem 1rem',
-                        backgroundColor: selectedFindingIndex === idx ? 'var(--bg-card)' : 'transparent',
-                        border: '1px solid',
-                        borderColor: selectedFindingIndex === idx ? 'var(--color-primary)' : 'var(--border-light)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
+                        width: '100%',
+                        backgroundColor: '#0d1117',
+                        border: '1px solid #21262d',
+                        borderRadius: '6px',
+                        padding: '0.45rem 0.75rem 0.45rem 2.2rem',
+                        color: '#f0f6fc',
+                        fontSize: '0.78rem',
+                        outline: 'none'
                       }}
-                    >
-                      <div>
-                        <div style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)', color: 'var(--color-primary)' }}>{r.file_path}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.algorithm} → {r.target_pqc}</div>
-                      </div>
-                      <span className={`badge ${r.is_hndl_threat ? 'badge-danger' : 'badge-warning'}`} style={{ fontSize: '0.65rem' }}>
-                        {r.algorithm}
-                      </span>
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '0.4rem' }}>
+                    {['ALL', 'CRITICAL', 'HIGH'].map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => setRefactorFilter(f)}
+                        style={{
+                          backgroundColor: refactorFilter === f ? '#2563eb' : '#161b22',
+                          border: '1px solid',
+                          borderColor: refactorFilter === f ? '#2563eb' : '#30363d',
+                          color: refactorFilter === f ? '#ffffff' : '#8b949e',
+                          padding: '0.2rem 0.6rem',
+                          borderRadius: '4px',
+                          fontSize: '0.7rem',
+                          fontWeight: '500',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s'
+                        }}
+                      >
+                        {f === 'ALL' ? 'All Findings' : f === 'CRITICAL' ? 'Critical HNDL' : 'High Risk'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Clean Borderless List */}
+                <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '380px', overflowY: 'auto', borderTop: '1px solid #161b22' }}>
+                  {filteredRefactorFindings.length === 0 ? (
+                    <div style={{ padding: '1.5rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.82rem' }}>
+                      No cryptographic findings match filter.
                     </div>
-                  ))}
+                  ) : (
+                    filteredRefactorFindings.map((r, idx) => {
+                      const isSelected = selectedFindingIndex === idx
+                      return (
+                        <div 
+                          key={idx}
+                          onClick={() => {
+                            setSelectedFindingIndex(idx)
+                            handleGeneratePatch(idx)
+                          }}
+                          style={{
+                            padding: '0.65rem 0.75rem',
+                            borderBottom: '1px solid #161b22',
+                            borderLeft: isSelected ? '3px solid #3b82f6' : '3px solid transparent',
+                            backgroundColor: isSelected ? 'rgba(37, 99, 235, 0.12)' : 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            transition: 'all 0.15s ease',
+                            overflow: 'hidden'
+                          }}
+                        >
+                          <div style={{ flex: 1, minWidth: 0, paddingRight: '0.5rem' }}>
+                            <div 
+                              style={{ 
+                                fontSize: '0.8rem', 
+                                fontFamily: 'Consolas, monospace', 
+                                color: isSelected ? '#60a5fa' : '#e2e8f0', 
+                                fontWeight: isSelected ? '600' : '400',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis'
+                              }}
+                              title={r.file_path}
+                            >
+                              {cleanPath(r.file_path)}
+                            </div>
+                            <div style={{ fontSize: '0.7rem', color: '#8b949e', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              <span>Line {r.line_number || 1}</span>
+                              <span>•</span>
+                              <span style={{ color: r.is_hndl_threat ? '#f87171' : '#f59e0b', fontWeight: '500' }}>{r.algorithm}</span>
+                              <span>→</span>
+                              <span style={{ color: '#34d399' }}>{r.target_pqc}</span>
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0 }}>
+                            <span style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '50%',
+                              backgroundColor: r.is_hndl_threat ? '#ef4444' : '#f59e0b'
+                            }} />
+                            <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontFamily: 'monospace' }}>
+                              {r.algorithm}
+                            </span>
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
                 </div>
 
                 <button 
                   className="btn btn-primary" 
-                  style={{ width: '100%', justifyContent: 'center' }}
-                  onClick={handleGeneratePatch}
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.65rem', borderRadius: '8px', fontWeight: '600', fontSize: '0.8rem', marginTop: '1rem' }}
+                  onClick={() => handleGeneratePatch()}
                   disabled={isGeneratingPatch}
                 >
-                  {isGeneratingPatch ? 'Synthesizing PQC Diff...' : 'Generate NIST PQC Patch Diff'}
-                  <Sparkles size={16} />
+                  {isGeneratingPatch ? 'Synthesizing Patch...' : 'Re-Synthesize NIST PQC Patch Diff'}
+                  <Sparkles size={15} />
                 </button>
               </div>
 
-              {/* Patch Output Code Diff Panel */}
-              <div style={{ backgroundColor: '#04070d', border: '1px solid var(--border-light)', padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid var(--border-light)', paddingBottom: '0.75rem' }}>
-                  <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--color-primary)', fontWeight: 'bold' }}>
-                    {generatedPatch ? generatedPatch.file : 'Select a finding to synthesize patch'}
-                  </span>
-                  {generatedPatch && (
-                    <button 
-                      className="copy-btn-small" 
-                      onClick={() => copyToClipboard(generatedPatch.diff, 'Patch diff copied to clipboard')}
-                      title="Copy Patch Diff"
+              {/* Formatted Code Diff & AI Guidance Panel */}
+              <div style={{
+                backgroundColor: '#090d16',
+                border: '1px solid #1e293b',
+                borderRadius: '12px',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                minWidth: 0
+              }}>
+                {/* Header Toolbar */}
+                <div style={{
+                  backgroundColor: '#0f172a',
+                  borderBottom: '1px solid #1e293b',
+                  padding: '0.85rem 1.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
+                    <Code2 size={16} style={{ color: '#38bdf8', flexShrink: 0 }} />
+                    <span 
+                      style={{ 
+                        fontFamily: 'monospace', 
+                        fontSize: '0.85rem', 
+                        fontWeight: 'bold', 
+                        color: '#f8fafc',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        maxWidth: '300px'
+                      }}
+                      title={generatedPatch ? generatedPatch.file : ''}
                     >
-                      <Copy size={14} />
-                    </button>
-                  )}
-                </div>
+                      {generatedPatch ? cleanPath(generatedPatch.file) : 'Select a finding'}
+                    </span>
+                    {generatedPatch && (
+                      <span style={{ fontSize: '0.68rem', backgroundColor: '#1e293b', color: '#38bdf8', border: '1px solid #334155', padding: '0.15rem 0.5rem', borderRadius: '4px', fontWeight: '500', flexShrink: 0 }}>
+                        {generatedPatch.standard}
+                      </span>
+                    )}
+                  </div>
 
-                <div style={{ flexGrow: 1, minHeight: '260px', fontFamily: 'var(--font-mono)', fontSize: '0.78rem', lineHeight: 1.6, overflowX: 'auto' }}>
-                  {generatedPatch ? (
-                    <pre style={{ margin: 0, color: '#cbd5e1' }}><code>{generatedPatch.diff}</code></pre>
-                  ) : (
-                    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', textAlign: 'center', padding: '2rem' }}>
-                      <Code2 size={36} style={{ marginBottom: '1rem', color: 'var(--border-light)' }} />
-                      <p>Click "Generate NIST PQC Patch Diff" to synthesize automated code migration diffs.</p>
+                  {generatedPatch && (
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <button
+                        onClick={() => copyToClipboard(generatedPatch.refactoredCode, 'Refactored PQC code copied!')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          backgroundColor: '#1e293b',
+                          border: '1px solid #334155',
+                          color: '#c9d1d9',
+                          padding: '0.35rem 0.65rem',
+                          borderRadius: '6px',
+                          fontSize: '0.75rem',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Copy size={13} /> Copy Code
+                      </button>
+                      <button
+                        onClick={() => copyToClipboard(generatedPatch.diffText, 'Patch diff copied to clipboard!')}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          backgroundColor: '#2563eb',
+                          border: 'none',
+                          color: '#ffffff',
+                          padding: '0.35rem 0.75rem',
+                          borderRadius: '6px',
+                          fontSize: '0.75rem',
+                          fontWeight: '500',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Copy size={13} /> Copy Diff
+                      </button>
                     </div>
                   )}
                 </div>
+
+                {/* Formatted Diff Line Viewer */}
+                <div style={{
+                  flexGrow: 1,
+                  minHeight: '280px',
+                  maxHeight: '440px',
+                  fontFamily: 'Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace',
+                  fontSize: '0.82rem',
+                  lineHeight: '1.6',
+                  overflowY: 'auto',
+                  overflowX: 'auto',
+                  padding: '0.5rem 0'
+                }}>
+                  {generatedPatch ? (
+                    generatedPatch.diffLines.map((line, idx) => {
+                      let bg = 'transparent'
+                      let color = '#cbd5e1'
+                      let borderLeft = '3px solid transparent'
+
+                      if (line.startsWith('+')) {
+                        bg = 'rgba(16, 185, 129, 0.12)'
+                        color = '#34d399'
+                        borderLeft = '3px solid #10b981'
+                      } else if (line.startsWith('-')) {
+                        bg = 'rgba(239, 68, 68, 0.12)'
+                        color = '#f87171'
+                        borderLeft = '3px solid #ef4444'
+                      } else if (line.startsWith('@@')) {
+                        bg = 'rgba(56, 189, 248, 0.1)'
+                        color = '#38bdf8'
+                        borderLeft = '3px solid #06b6d4'
+                      } else if (line.startsWith('---') || line.startsWith('+++')) {
+                        bg = '#1e293b'
+                        color = '#94a3b8'
+                        borderLeft = '3px solid #64748b'
+                      }
+
+                      return (
+                        <div key={idx} style={{
+                          backgroundColor: bg,
+                          color: color,
+                          borderLeft: borderLeft,
+                          padding: '0.15rem 1rem',
+                          whiteSpace: 'pre',
+                          display: 'flex',
+                          gap: '1rem'
+                        }}>
+                          <span style={{
+                            userSelect: 'none',
+                            color: '#475569',
+                            minWidth: '24px',
+                            textAlign: 'right',
+                            fontSize: '0.72rem'
+                          }}>
+                            {idx + 1}
+                          </span>
+                          <span>{line}</span>
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', textAlign: 'center', padding: '3rem' }}>
+                      <Code2 size={40} style={{ marginBottom: '1rem', color: '#334155' }} />
+                      <p style={{ margin: 0, fontSize: '0.85rem' }}>Select a cryptographic finding to synthesize automated PQC migration diffs.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* AI Guidance Box */}
+                {generatedPatch && (
+                  <div style={{
+                    backgroundColor: '#0f172a',
+                    borderTop: '1px solid #1e293b',
+                    padding: '1.25rem 1.5rem',
+                    display: 'flex',
+                    gap: '0.85rem',
+                    alignItems: 'start',
+                    maxHeight: '220px',
+                    overflowY: 'auto'
+                  }}>
+                    <Sparkles size={20} style={{ color: '#60a5fa', flexShrink: 0, marginTop: '0.2rem' }} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#60a5fa', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span>Detailed AI Copilot PQC Migration Strategy Report</span>
+                        <span style={{ fontSize: '0.7rem', color: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', padding: '0.15rem 0.5rem', borderRadius: '4px', fontWeight: '500' }}>
+                          Target: {generatedPatch.targetPqc}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#cbd5e1', lineHeight: '1.6', whiteSpace: 'pre-line' }}>
+                        {generatedPatch.explanation}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1147,118 +1776,147 @@ export default function Dashboard() {
 
             {/* Scan Reports Cards List */}
             {historyScans.length === 0 ? (
-              <div style={{ backgroundColor: '#09090b', border: '1px border-dashed #232b3c', borderRadius: '12px', padding: '3rem', textAlign: 'center', color: '#94a3b8' }}>
-                <FileText size={36} style={{ color: '#2563eb', marginBottom: '1rem' }} />
-                <h4 style={{ color: '#ffffff', fontSize: '1.1rem', fontWeight: 'bold' }}>No Saved Scan Reports Found</h4>
-                <p style={{ fontSize: '0.85rem', marginTop: '0.4rem', maxWidth: '480px', margin: '0.4rem auto 1.5rem auto' }}>
-                  Run your first CLI scan using <code style={{ backgroundColor: '#18181b', padding: '0.2rem 0.5rem', borderRadius: '4px', color: '#60a5fa' }}>qlens scan .</code> to generate and save unique analysis reports in MongoDB Atlas.
+              <div style={{ backgroundColor: '#0d1117', border: '1px dashed #21262d', borderRadius: '10px', padding: '3rem', textAlign: 'center', color: '#8b949e' }}>
+                <FileText size={32} style={{ color: '#2563eb', marginBottom: '0.75rem' }} />
+                <h4 style={{ color: '#f0f6fc', fontSize: '1rem', fontWeight: '600' }}>No Saved Scan Reports Found</h4>
+                <p style={{ fontSize: '0.8rem', marginTop: '0.3rem', maxWidth: '440px', margin: '0.3rem auto 1.25rem auto', color: '#8b949e' }}>
+                  Run a CLI scan using <code style={{ backgroundColor: '#161b22', padding: '0.15rem 0.4rem', borderRadius: '4px', color: '#58a6ff' }}>qlens scan .</code> to store and view report history.
                 </p>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {historyScans.map((scan, idx) => {
                   const repUrl = scan.reportUrl || `${API_BASE}/report/${scan.scanId}`
                   return (
                     <div
                       key={scan.scanId || idx}
                       style={{
-                        backgroundColor: '#09090b',
-                        border: '1px solid #18181b',
-                        borderRadius: '12px',
-                        padding: '1.25rem 1.5rem',
+                        backgroundColor: '#0d1117',
+                        border: '1px solid #21262d',
+                        borderRadius: '10px',
+                        padding: '1rem 1.25rem',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '1rem',
-                        transition: 'border-color 0.15s ease'
+                        gap: '0.75rem',
+                        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                       }}
                     >
-                      {/* Header row */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
-                              {scan.projectName || 'Scanned Project'}
-                            </span>
-                            <span style={{ fontSize: '0.72rem', backgroundColor: '#1e293b', color: '#60a5fa', padding: '0.2rem 0.6rem', borderRadius: '9999px', fontFamily: 'monospace', fontWeight: '600' }}>
-                              {scan.scanId}
-                            </span>
-                            {scan.moscaBreach ? (
-                              <span style={{ fontSize: '0.7rem', backgroundColor: '#450a0a', color: '#ef4444', border: '1px solid #991b1b', padding: '0.15rem 0.55rem', borderRadius: '9999px', fontWeight: 'bold' }}>
-                                CRITICAL BREACH
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '0.7rem', backgroundColor: '#064e3b', color: '#34d399', border: '1px solid #065f46', padding: '0.15rem 0.55rem', borderRadius: '9999px', fontWeight: 'bold' }}>
-                                QUANTUM SAFE
-                              </span>
-                            )}
-                          </div>
-
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '0.4rem', fontSize: '0.78rem', color: '#94a3b8', flexWrap: 'wrap' }}>
-                            <span>📁 Target: <code style={{ color: '#cbd5e1' }}>{scan.targetPath || '.'}</code></span>
-                            {scan.userEmail && <span>👤 Owner: <strong style={{ color: '#e2e8f0' }}>{scan.userEmail}</strong></span>}
-                            <span>🕒 Scanned: {new Date(scan.createdAt).toLocaleString()}</span>
-                          </div>
-                        </div>
-
-                        {/* Unique URL Badge */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#18181b', border: '1px solid #27272a', padding: '0.4rem 0.75rem', borderRadius: '8px', maxWidth: '100%' }}>
-                          <ExternalLink size={13} style={{ color: '#2563eb', flexShrink: 0 }} />
-                          <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#60a5fa', wordBreak: 'break-all' }}>
-                            {repUrl}
+                      {/* Top Row: Title, Badges & Action Buttons */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '1rem', fontWeight: '600', color: '#f0f6fc', letterSpacing: '-0.01em' }}>
+                            {scan.projectName || 'Scanned Project'}
                           </span>
+                          <span style={{ fontSize: '0.7rem', color: '#8b949e', backgroundColor: '#161b22', border: '1px solid #30363d', padding: '0.15rem 0.5rem', borderRadius: '6px', fontFamily: 'monospace' }}>
+                            {scan.scanId}
+                          </span>
+                          {scan.moscaBreach ? (
+                            <span style={{ fontSize: '0.68rem', color: '#f87171', backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', padding: '0.15rem 0.55rem', borderRadius: '20px', fontWeight: '500' }}>
+                              ● Critical Breach
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: '0.68rem', color: '#4ade80', backgroundColor: 'rgba(74, 222, 128, 0.1)', border: '1px solid rgba(74, 222, 128, 0.25)', padding: '0.15rem 0.55rem', borderRadius: '20px', fontWeight: '500' }}>
+                              ● Quantum Safe
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Minimalist Action Buttons */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <button
+                            onClick={() => copyToClipboard(repUrl, 'Unique report URL copied!')}
+                            title="Copy Link"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                              backgroundColor: '#161b22',
+                              border: '1px solid #30363d',
+                              color: '#c9d1d9',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '6px',
+                              fontSize: '0.75rem',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s'
+                            }}
+                          >
+                            <Copy size={13} /> Copy Link
+                          </button>
+                          <a
+                            href={repUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open in new tab"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                              backgroundColor: '#161b22',
+                              border: '1px solid #30363d',
+                              color: '#c9d1d9',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '6px',
+                              fontSize: '0.75rem',
+                              textDecoration: 'none',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s'
+                            }}
+                          >
+                            <ExternalLink size={13} /> Open
+                          </a>
+                          <button
+                            onClick={() => {
+                              loadScanReportIntoView(scan)
+                              setActiveTab('charts')
+                            }}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                              backgroundColor: '#2563eb',
+                              border: 'none',
+                              color: '#ffffff',
+                              padding: '0.35rem 0.75rem',
+                              borderRadius: '6px',
+                              fontSize: '0.75rem',
+                              fontWeight: '500',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s'
+                            }}
+                          >
+                            <Eye size={13} /> Inspect
+                          </button>
                         </div>
                       </div>
 
-                      {/* Metrics Pills */}
-                      <div style={{ display: 'flex', gap: '1.5rem', backgroundColor: '#121620', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid #1e293b', flexWrap: 'wrap' }}>
-                        <div>
-                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Assets</div>
-                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#ffffff' }}>{scan.totalAssets || 0}</div>
-                        </div>
-                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
-                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Critical HNDL</div>
-                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: scan.hndlCritical > 0 ? '#ef4444' : '#34d399' }}>{scan.hndlCritical || 0}</div>
-                        </div>
-                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
-                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Agility Score</div>
-                          <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#60a5fa' }}>{scan.cryptoAgility || 0}%</div>
-                        </div>
-                        <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '1.5rem' }}>
-                          <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase' }}>Mosca (X/Y/Z)</div>
-                          <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#94a3b8' }}>
-                            X={scan.shelfLifeX || 10}y, Y={scan.migrationTimeY || 5}y, Z={scan.crqcTimelineZ || 8}y
-                          </div>
-                        </div>
+                      {/* Clean Meta Line */}
+                      <div style={{ fontSize: '0.75rem', color: '#8b949e', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        <span>Target: <code style={{ color: '#c9d1d9', backgroundColor: '#161b22', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>{scan.targetPath || '.'}</code></span>
+                        {scan.userEmail && <span>• Owner: <span style={{ color: '#c9d1d9' }}>{scan.userEmail}</span></span>}
+                        <span>• Scanned: <span style={{ color: '#c9d1d9' }}>{new Date(scan.createdAt).toLocaleString()}</span></span>
                       </div>
 
-                      {/* Action Buttons */}
-                      <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                        <a
-                          href={repUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-primary btn-sm"
-                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', gap: '0.4rem', textDecoration: 'none', color: '#ffffff', fontWeight: '600', fontSize: '0.8rem' }}
-                        >
-                          <ExternalLink size={14} /> Open Report in New Tab
-                        </a>
-                        <button
-                          onClick={() => copyToClipboard(repUrl, 'Unique report URL copied to clipboard!')}
-                          className="btn btn-secondary btn-sm"
-                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}
-                        >
-                          <Copy size={14} /> Copy Unique Link
-                        </button>
-                        <button
-                          onClick={() => {
-                            loadScanReportIntoView(scan)
-                            setActiveTab('charts')
-                          }}
-                          className="btn btn-secondary btn-sm"
-                          style={{ borderRadius: '8px', padding: '0.45rem 0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}
-                        >
-                          <Eye size={14} /> Inspect Analysis Data
-                        </button>
+                      {/* Minimalist Metrics Strip */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem', paddingTop: '0.6rem', borderTop: '1px solid #161b22', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+                          <span style={{ fontSize: '0.7rem', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Assets:</span>
+                          <span style={{ fontSize: '0.88rem', fontWeight: '600', color: '#f0f6fc' }}>{scan.totalAssets || 0}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+                          <span style={{ fontSize: '0.7rem', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Critical:</span>
+                          <span style={{ fontSize: '0.88rem', fontWeight: '600', color: scan.hndlCritical > 0 ? '#f87171' : '#4ade80' }}>{scan.hndlCritical || 0}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+                          <span style={{ fontSize: '0.7rem', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Agility:</span>
+                          <span style={{ fontSize: '0.88rem', fontWeight: '600', color: '#60a5fa' }}>{scan.cryptoAgility || 0}%</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+                          <span style={{ fontSize: '0.7rem', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Mosca:</span>
+                          <span style={{ fontSize: '0.78rem', color: '#c9d1d9' }}>X={scan.shelfLifeX || 10}y, Y={scan.migrationTimeY || 5}y, Z={scan.crqcTimelineZ || 8}y</span>
+                        </div>
+                        <div style={{ marginLeft: 'auto', fontSize: '0.72rem', color: '#58a6ff', fontFamily: 'monospace' }}>
+                          {repUrl}
+                        </div>
                       </div>
                     </div>
                   )

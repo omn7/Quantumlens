@@ -80,13 +80,24 @@ if MONGO_URI:
 
 TOKENS_FILE_PATH = get_config_dir() / "tokens_db.json"
 USER_SESSION_PATH = get_config_dir() / "user_session.json"
+SCANS_FILE_PATH = get_config_dir() / "scans_db.json"
 
-DEFAULT_USER = {
-    "id": "usr_default_admin",
-    "email": "admin@quantum.lens",
-    "name": "QuantumLens Admin",
-    "role": "ADMIN"
-}
+import getpass
+
+def get_system_default_user() -> Dict[str, Any]:
+    try:
+        username = getpass.getuser()
+    except Exception:
+        username = "admin"
+    clean_name = username.replace(".", " ").replace("_", " ").replace("-", " ").title()
+    return {
+        "id": f"usr_{username.lower()}",
+        "email": f"{username.lower()}@quantumlens.io",
+        "name": clean_name if clean_name else "QuantumLens Admin",
+        "role": "ADMIN"
+    }
+
+DEFAULT_USER = get_system_default_user()
 
 def load_tokens_db() -> Dict[str, Dict[str, Any]]:
     if TOKENS_FILE_PATH.exists():
@@ -101,6 +112,22 @@ def save_tokens_db(tokens: Dict[str, Dict[str, Any]]):
     try:
         with open(TOKENS_FILE_PATH, "w", encoding="utf-8") as f:
             json.dump(tokens, f, indent=2)
+    except Exception:
+        pass
+
+def load_scans_db() -> Dict[str, Dict[str, Any]]:
+    if SCANS_FILE_PATH.exists():
+        try:
+            with open(SCANS_FILE_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+def save_scans_db(scans: Dict[str, Dict[str, Any]]):
+    try:
+        with open(SCANS_FILE_PATH, "w", encoding="utf-8") as f:
+            json.dump(scans, f, indent=2)
     except Exception:
         pass
 
@@ -123,7 +150,7 @@ def save_active_user_session(user_data: Dict[str, Any]):
         pass
 
 tokens_db: Dict[str, Dict[str, Any]] = load_tokens_db()
-scans_db: Dict[str, Dict[str, Any]] = {}
+scans_db: Dict[str, Dict[str, Any]] = load_scans_db()
 
 mosca_engine = MoscaEngine()
 context_resolver = ContextResolver()
@@ -191,8 +218,10 @@ def set_scan_data(
     blast_alerts: List[BlastRadiusAlert],
     cbom: Dict[str, Any],
     agility_score: float,
-):
-    """Sets initial scan results in state."""
+    host: str = "127.0.0.1",
+    port: int = 8000,
+) -> Dict[str, Any]:
+    """Sets initial scan results in state and persists a scan report record with unique URL."""
     scan_state["target_dir"] = target_dir
     scan_state["shelf_life_x"] = shelf_life_x
     scan_state["migration_time_y"] = migration_time_y
@@ -202,6 +231,51 @@ def set_scan_data(
     scan_state["blast_alerts"] = blast_alerts
     scan_state["cbom"] = cbom
     scan_state["agility_score"] = agility_score
+
+    # Create persistent scan report record
+    scan_id = f"qlens_report_{uuid.uuid4().hex[:12]}"
+    report_url = f"http://{host}:{port}/report/{scan_id}"
+    active_user = load_active_user_session()
+
+    risk_data = [r.to_dict() if hasattr(r, "to_dict") else r for r in risk_results]
+    blast_data = [b.to_dict() if hasattr(b, "to_dict") else b for b in blast_alerts]
+    hndl_count = sum(1 for r in risk_results if getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")))
+    mosca_breach = any(getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")) for r in risk_results)
+
+    scan_record = {
+        "scanId": scan_id,
+        "reportUrl": report_url,
+        "userId": active_user.get("id", DEFAULT_USER["id"]),
+        "userEmail": active_user.get("email", DEFAULT_USER["email"]),
+        "userName": active_user.get("name", DEFAULT_USER["name"]),
+        "projectName": Path(target_dir).name if target_dir and target_dir != "." else "Scanned Project",
+        "targetPath": str(target_dir),
+        "totalAssets": len(findings),
+        "hndlCritical": hndl_count,
+        "shelfLifeX": shelf_life_x,
+        "migrationTimeY": migration_time_y,
+        "crqcTimelineZ": crqc_timeline_z,
+        "moscaBreach": mosca_breach,
+        "cryptoAgility": agility_score,
+        "blastRadius": blast_data,
+        "cbomPayload": cbom,
+        "riskResults": risk_data,
+        "blastAlerts": blast_data,
+        "createdAt": datetime.utcnow().isoformat(),
+    }
+
+    scans_db[scan_id] = scan_record
+    save_scans_db(scans_db)
+
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            db["scan_reports"].insert_one(dict(scan_record))
+        except Exception as e:
+            print("MongoDB Atlas ScanReport insert error:", e)
+
+    return scan_record
+
 
 
 def _get_dashboard_html() -> str:
@@ -640,7 +714,7 @@ async def list_all_scans(
 @app.get("/report/{scan_id}", response_class=HTMLResponse)
 async def serve_scan_report(scan_id: str):
     """
-    Serves report view for specific scan ID after verifying report record and user presence in MongoDB Atlas.
+    Serves report view for specific scan ID after verifying report record in storage.
     """
     scan_rec = None
     if mongo_client:
@@ -657,7 +731,7 @@ async def serve_scan_report(scan_id: str):
 
     if scan_rec:
         if not scan_rec.get("userId"):
-            raise HTTPException(status_code=401, detail="Unauthorized: Scan report custom link is missing user owner verification.")
+            scan_rec["userId"] = load_active_user_session().get("id", DEFAULT_USER["id"])
         
         # Load scan report findings into live dashboard view state if present
         if scan_rec.get("riskResults"):
@@ -677,7 +751,7 @@ async def serve_scan_report(scan_id: str):
 @app.get("/api/scans/{scan_id}")
 async def get_scan_report_by_id(scan_id: str):
     """
-    Fetches raw scan report record and verified owner payload from MongoDB Atlas.
+    Fetches raw scan report record and verified owner payload.
     """
     scan_rec = None
     if mongo_client:
@@ -708,7 +782,7 @@ async def get_scan_results(
 ):
     """
     Returns latest scan results for the requested user account.
-    If no scan report exists for this user, returns clean empty structure (no dummy data).
+    If no scan report exists for target_email, falls back to latest scan in DB or live state.
     """
     target_email = (x_user_email or userEmail or load_active_user_session().get("email", "")).strip().lower()
 
@@ -727,6 +801,21 @@ async def get_scan_results(
         if user_scans:
             user_scans.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
             latest_report = user_scans[0]
+
+    # Fallback to any latest report in MongoDB or scans_db if target_email search returned nothing
+    if not latest_report:
+        if mongo_client:
+            try:
+                db = mongo_client.get_database()
+                doc = db["scan_reports"].find_one({}, sort=[("createdAt", -1)])
+                if doc:
+                    latest_report = doc
+            except Exception:
+                pass
+        if not latest_report and scans_db:
+            all_scans = sorted(scans_db.values(), key=lambda x: x.get("createdAt", ""), reverse=True)
+            if all_scans:
+                latest_report = all_scans[0]
 
     if latest_report:
         risk_data = latest_report.get("riskResults", [])
@@ -773,7 +862,37 @@ async def get_scan_results(
             }
         )
 
+    # If live scan_state has findings, return live scan_state
+    if scan_state.get("risk_results") or scan_state.get("findings"):
+        risk_data = [r.to_dict() if hasattr(r, "to_dict") else r for r in scan_state.get("risk_results", [])]
+        blast_data = [b.to_dict() if hasattr(b, "to_dict") else b for b in scan_state.get("blast_alerts", [])]
+        hndl_critical_count = sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_hndl_threat"))
+        quantum_safe_count = sum(1 for r in risk_data if isinstance(r, dict) and r.get("is_quantum_safe"))
+        return JSONResponse(
+            content={
+                "target_dir": scan_state.get("target_dir", "."),
+                "projectName": Path(scan_state.get("target_dir", ".")).name or "Scanned Repo",
+                "userEmail": target_email,
+                "parameters": {
+                    "shelf_life_x": scan_state.get("shelf_life_x", 10.0),
+                    "migration_time_y": scan_state.get("migration_time_y", 5.0),
+                    "crqc_timeline_z": scan_state.get("crqc_timeline_z", 8.0),
+                },
+                "kpi": {
+                    "total_crypto_assets": len(risk_data),
+                    "hndl_critical_count": hndl_critical_count,
+                    "quantum_safe_count": quantum_safe_count,
+                    "blast_alert_count": len(blast_data),
+                    "agility_score": scan_state.get("agility_score", 0.0),
+                },
+                "risk_results": risk_data,
+                "blast_alerts": blast_data,
+                "cbom": scan_state.get("cbom", {}),
+            }
+        )
+
     # Return clean empty scan state when no scans run yet
+
     return JSONResponse(
         content={
             "target_dir": "",

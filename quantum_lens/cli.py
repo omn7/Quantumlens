@@ -455,15 +455,15 @@ def sync_scan_report_to_cloud(
 ):
     """
     Ingests scan findings to QuantumLens cloud server using stored Personal Access Token (PAT).
-    Prints report URL to terminal and opens report URL in web browser.
+    Prints report URL to terminal and returns report URL.
     """
     token = get_active_token()
     api_url = get_api_url()
 
     if not token:
         console.print(
-            "\n[bold yellow]⚠️ Cloud Sync Warning:[/] No Personal Access Token found in ~/.qlens/config.json or QLENS_API_KEY. "
-            "Scan results saved locally. Run [bold cyan]qlens auth login[/bold cyan] to enable dashboard synchronization."
+            "\n[bold yellow]⚠️ Cloud Sync Notice:[/] Running scan without cloud PAT pair. "
+            "Scan report saved to local dashboard. Run [bold cyan]qlens auth login[/bold cyan] to enable remote cloud synchronization."
         )
         return None
 
@@ -499,28 +499,24 @@ def sync_scan_report_to_cloud(
     }
 
     try:
-        res = requests.post(endpoint, json=payload, headers=headers, timeout=8.0)
+        res = requests.post(endpoint, json=payload, headers=headers, timeout=5.0)
         if res.status_code in (200, 201):
             data = res.json()
             report_url = data.get("url") or f"{api_url}/report/{data.get('scanId')}"
             console.print(
                 Panel(
-                    f"[bold green]✓ Scan Report Successfully Synchronized![/bold green]\n\n"
+                    f"[bold green]✓ Scan Report Successfully Synchronized to Cloud![/bold green]\n\n"
                     f"[white]Cloud Report URL:[/white] [bold cyan underline]{report_url}[/bold cyan underline]\n"
                     f"[white]Scan ID:[/white] [dim]{data.get('scanId')}[/dim]",
                     title="[bold green]QuantumLens Cloud Sync[/bold green]",
                     border_style="green",
                 )
             )
-            try:
-                webbrowser.open(report_url)
-            except Exception:
-                pass
             return report_url
         else:
-            console.print(f"[bold yellow]⚠️ Cloud Sync Server Error (HTTP {res.status_code}):[/bold yellow] {res.text}")
+            console.print(f"[bold yellow]⚠️ Cloud Sync Server Note (HTTP {res.status_code}):[/bold yellow] {res.text}")
     except Exception as e:
-        console.print(f"[bold yellow]⚠️ Cloud Sync Server Unreachable:[/] Could not connect to {api_url} ({str(e)})")
+        console.print(f"[bold yellow]⚠️ Cloud Sync Remote Target Unreachable:[/] {api_url} ({str(e)})")
 
     return None
 
@@ -710,7 +706,8 @@ def execute_scan(
         f"Crypto-Agility Index: [bold green]{agility_score}/100[/]"
     )
 
-    set_scan_data(
+    # Persist scan data locally in server DB & state and generate unique report record
+    scan_rec = set_scan_data(
         target_dir=str(target_path),
         shelf_life_x=shelf_life,
         migration_time_y=migration_time,
@@ -720,10 +717,25 @@ def execute_scan(
         blast_alerts=blast_alerts,
         cbom=cbom_doc,
         agility_score=agility_score,
+        host=host,
+        port=port,
     )
 
-    # Perform authenticated PAT scan report synchronization to cloud server
-    sync_scan_report_to_cloud(
+    report_url = scan_rec.get("reportUrl") if isinstance(scan_rec, dict) else f"http://{host}:{port}/report/latest"
+    scan_id = scan_rec.get("scanId") if isinstance(scan_rec, dict) else "qlens_scan_local"
+
+    console.print(
+        Panel(
+            f"[bold green]✓ Scan Analysis Report Created & Stored![/bold green]\n\n"
+            f"[white]Unique Scan Report URL:[/white] [bold cyan underline]{report_url}[/bold cyan underline]\n"
+            f"[white]Scan ID:[/white] [dim]{scan_id}[/dim]",
+            title="[bold green]QuantumLens Scan Report[/bold green]",
+            border_style="green",
+        )
+    )
+
+    # Perform optional authenticated PAT scan report synchronization to cloud server
+    cloud_url = sync_scan_report_to_cloud(
         target_path=target_path,
         shelf_life=shelf_life,
         migration_time=migration_time,
@@ -735,25 +747,36 @@ def execute_scan(
         agility_score=agility_score,
     )
 
+    target_open_url = cloud_url or report_url
+
     if not no_server:
         console.print(f"\n[bold green]Spawning background QuantumLens FastAPI dashboard server...[/]")
-        start_server_in_background(host, port)
-        dashboard_url = f"http://{host}:{port}"
+        actual_port = start_server_in_background(host, port)
+        if actual_port != port:
+            report_url = report_url.replace(f":{port}", f":{actual_port}")
+            target_open_url = target_open_url.replace(f":{port}", f":{actual_port}")
+        dashboard_url = f"http://{host}:{actual_port}"
+
         console.print(
             Panel(
-                f"[bold white]QuantumLens Dashboard Ready![/]\n\n"
-                f"Access UI in browser at: [bold cyan underline]{dashboard_url}[/]\n"
-                f"Adjust Mosca sliders live & inspect OWASP CycloneDX 1.6 CBOM.\n\n"
-                f"[dim]Press Ctrl+C to stop server.[/]",
-                title="[bold cyan]QuantumLens Dashboard Server[/]",
+                f"[bold white]QuantumLens Dashboard Ready![/bold white]\n\n"
+                f"[white]Dashboard UI Home:[/white] [bold cyan underline]{dashboard_url}[/bold cyan underline]\n"
+                f"[white]Unique Scan Report URL:[/white] [bold cyan underline]{report_url}[/bold cyan underline]\n\n"
+                f"[dim]Opening scan report in web browser... Press Ctrl+C to stop server.[/dim]",
+                title="[bold cyan]QuantumLens Dashboard Server[/bold cyan]",
                 border_style="green",
             )
         )
+        try:
+            webbrowser.open(target_open_url)
+        except Exception:
+            pass
         try:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
             console.print("\n[yellow]Dashboard server stopped.[/]")
+
 
 
 @cli_app.callback(invoke_without_command=True)
