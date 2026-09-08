@@ -14,7 +14,7 @@ DEFAULT_HOST: str = "127.0.0.1"
 
 # Ollama AI Co-pilot settings
 OLLAMA_ENDPOINT: str = "http://localhost:11434/api/chat"
-OLLAMA_PRIMARY_MODEL: str = "qwen2.5-coder:7b"
+OLLAMA_PRIMARY_MODEL: str = "qwen2.5-coder:1.5b"
 OLLAMA_FALLBACK_MODEL: str = "qwen2.5-coder:1.5b"
 OLLAMA_TIMEOUT_SECONDS: float = 5.0
 

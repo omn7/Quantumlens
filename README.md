@@ -35,7 +35,7 @@
   - Maps legacy ciphers to NIST FIPS 203 (ML-KEM), 204 (ML-DSA), and 205 (SLH-DSA).
 
 - **🤖 Air-Gapped Local AI Co-Pilot (Ollama)**:
-  - Connects to local Ollama (`qwen2.5-coder:7b` / `1.5b`) with JSON output enforcement.
+  - Connects to local Ollama (`qwen2.5-coder:1.5b`) with JSON output enforcement.
   - Solves dynamic variable resolution, data retention classification, and synthesizes PQC refactoring diffs.
   - **Deterministic Offline Fallback**: Works completely offline using heuristic lookup tables if Ollama is unreachable.
 
@@ -48,25 +48,28 @@
 
 ## 🛠️ Installation Guide
 
-### Prerequisites
-- Python **3.9** or higher
-- Git
+Choose your operating system or package manager to install **QuantumLens** instantly:
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/omn7/cyberpunk.git
-cd cyberpunk
+### 🪟 Windows (PowerShell)
+```powershell
+iex (irm https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.ps1)
 ```
 
-### 2. Install Required Dependencies
+### 🍎 macOS / 🐧 Linux (Bash)
 ```bash
-pip install typer fastapi uvicorn requests pydantic pyelftools pefile rich jsonschema
+curl -fsSL https://raw.githubusercontent.com/omn7/cyberpunk/main/scripts/install.sh | bash
 ```
 
-### 3. Install QuantumLens CLI Shortcut (Editable Mode)
+### 📦 NPM (Node.js Global Package)
 ```bash
-pip install -e .
+npm install -g quantumlens
 ```
+
+#### 📋 What the script does:
+- [x] Checks Python 3.9+ & Git toolchain availability
+- [x] Pulls and compiles the latest `quantumlens` CLI bundle
+- [x] Registers the global environment executable path (`quantumlens` & `qlens`)
+- [x] Initializes local configuration templates & dependencies
 
 ---
 
@@ -136,7 +139,7 @@ QuantumLens integrates with local Ollama for AI-assisted code refactoring:
 1. Download and install [Ollama](https://ollama.com).
 2. Pull the model:
    ```bash
-   ollama run qwen2.5-coder:7b
+   ollama run qwen2.5-coder:1.5b
    ```
 3. QuantumLens will automatically detect Ollama at `http://localhost:11434`.
 

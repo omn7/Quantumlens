@@ -1,0 +1,25 @@
+{
+  "name": "quantumlens",
+  "version": "1.0.0",
+  "description": "QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool",
+  "main": "bin/quantumlens.js",
+  "bin": {
+    "quantumlens": "bin/quantumlens.js",
+    "qlens": "bin/quantumlens.js"
+  },
+  "scripts": {
+    "start": "node bin/quantumlens.js"
+  },
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "cryptography",
+    "cbom",
+    "cyclonedx",
+    "security",
+    "ast-scanner",
+    "mosca-theorem"
+  ],
+  "author": "QuantumLens Team",
+  "license": "MIT"
+}
