@@ -3,7 +3,7 @@ import CodeBlock from '../components/CodeBlock'
 import { 
   BookOpen, Shield, Layers, Database, Clock, Brain, Globe, Cpu, Zap, 
   Activity, Code2, Server, ChevronRight, ChevronLeft, ArrowRight, ArrowLeft,
-  Sparkles, CheckCircle2, FileCode, Check
+  Sparkles, CheckCircle2, FileCode
 } from 'lucide-react'
 import './Docs.css'
 
@@ -108,28 +108,22 @@ export default function Docs() {
                 <BookOpen size={18} style={{ color: 'var(--docs-accent)' }} />
                 <span className="docs-sidebar-tag">Documentation</span>
               </div>
-              <span className="docs-sidebar-step-count">{STEPS.length} Steps</span>
+              <span className="docs-sidebar-step-count">{STEPS.length} Topics</span>
             </div>
 
             <nav className="docs-sidebar-steps">
-              {STEPS.map((step, idx) => {
+              {STEPS.map((step) => {
                 const IconComponent = step.icon
                 const isActive = step.id === activeStepId
-                const isPast = idx < currentStepIndex
                 return (
                   <button
                     key={step.id}
-                    className={`docs-step-nav-btn ${isActive ? 'active' : ''} ${isPast ? 'completed' : ''}`}
+                    className={`docs-step-nav-btn ${isActive ? 'active' : ''}`}
                     onClick={() => handleStepSelect(step.id)}
                   >
-                    <div className="docs-step-number-badge">
-                      {isPast ? <Check size={13} strokeWidth={3} /> : step.number}
-                    </div>
-                    <div className="docs-step-text-wrapper">
-                      <span className="docs-step-title">{step.title}</span>
-                      <span className="docs-step-subtitle">{step.description}</span>
-                    </div>
-                    <ChevronRight size={16} className="docs-step-chevron" />
+                    <IconComponent size={17} className="docs-step-icon" />
+                    <span className="docs-step-title">{step.title}</span>
+                    <ChevronRight size={15} className="docs-step-chevron" />
                   </button>
                 )
               })}
@@ -479,8 +473,8 @@ ollama run qwen2.5-coder:1.5b
                     <ArrowLeft size={16} />
                   </div>
                   <div className="pagination-text">
-                    <span className="pagination-label">Previous Step</span>
-                    <span className="pagination-title">{prevStep.number}. {prevStep.shortTitle}</span>
+                    <span className="pagination-label">Previous</span>
+                    <span className="pagination-title">{prevStep.title}</span>
                   </div>
                 </button>
               ) : (
@@ -493,8 +487,8 @@ ollama run qwen2.5-coder:1.5b
                   onClick={() => handleStepSelect(nextStep.id)}
                 >
                   <div className="pagination-text" style={{ textAlign: 'right' }}>
-                    <span className="pagination-label">Next Step</span>
-                    <span className="pagination-title">{nextStep.number}. {nextStep.shortTitle}</span>
+                    <span className="pagination-label">Next</span>
+                    <span className="pagination-title">{nextStep.title}</span>
                   </div>
                   <div className="pagination-icon-box">
                     <ArrowRight size={16} />
