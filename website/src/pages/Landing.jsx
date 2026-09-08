@@ -4,7 +4,7 @@ import {
   Shield, Search, BarChart3, FileCode2, Brain, Layers, Cpu, Clock, 
   Database, Globe, Zap, ArrowRight, Copy, Check, Terminal as TerminalIcon,
   CheckCircle2, Lock, Package, Key, ShieldCheck, Sparkles, Activity,
-  Sliders, TrendingUp, AlertTriangle, ChevronRight, FileJson
+  Sliders, TrendingUp, AlertTriangle, ChevronRight, ChevronDown, FileJson
 } from 'lucide-react'
 import './Landing.css'
 
@@ -15,7 +15,6 @@ const UNIX_INSTALL_CMD = "curl -fsSL https://quantumlens.io/install.sh | bash";
 export default function Landing() {
   const [copiedText, setCopiedText] = useState('');
   const [featuresTab, setFeaturesTab] = useState('core'); // core, mosca, blast
-  const [showcaseTab, setShowcaseTab] = useState('overview'); // overview, diff
   
   // OS Quick Install Toggles
   const [installerOS, setInstallerOS] = useState('pip'); // pip, windows, unix
@@ -37,7 +36,7 @@ export default function Landing() {
     setIsInstalling(true);
     setInstallLines([]);
 
-    const log = (text, type = 'primary', delay = 320) => {
+    const log = (text, type = 'text', delay = 300) => {
       return new Promise((resolve) => {
         setTimeout(() => {
           setInstallLines((prev) => [...prev, { text, type }]);
@@ -47,30 +46,30 @@ export default function Landing() {
     };
 
     if (os === 'pip') {
-      await log('$ ' + PIP_INSTALL_CMD, 'input', 150);
-      await log('Collecting quantumlens...', 'primary', 250);
-      await log('Downloading quantumlens-1.6.0-py3-none-any.whl (2.4 MB)', 'muted', 350);
-      await log('Installing dependencies: pyelftools, pefile, cyclonedx-python-lib, quantumlens', 'primary', 400);
-      await log('✓ Successfully installed quantumlens-1.6.0', 'success', 250);
-      await log('qlens --version => QuantumLens Engine v1.6.0', 'muted', 180);
-      await log('✓ QuantumLens CLI registered. Run "quantumlens scan ." to audit your codebase.', 'warning', 300);
+      await log('$ ' + PIP_INSTALL_CMD, 'in', 120);
+      await log('Collecting quantumlens...', 'text', 200);
+      await log('Downloading quantumlens-1.6.0-py3-none-any.whl (2.4 MB)', 'muted', 280);
+      await log('Installing dependencies: pyelftools, pefile, cyclonedx-python-lib, quantumlens', 'text', 350);
+      await log('✓ Successfully installed quantumlens-1.6.0', 'ok', 220);
+      await log('qlens --version => QuantumLens Engine v1.6.0', 'muted', 150);
+      await log('✓ QuantumLens CLI registered. Run "quantumlens scan ." to audit your codebase.', 'warn', 250);
     } else if (os === 'windows') {
-      await log('PowerShell - Global Setup Sequence Initiated', 'primary', 120);
-      await log('PS C:\\> ' + WINDOWS_INSTALL_CMD, 'input', 250);
-      await log('quantumlens-installer: Fetching authenticated binary...', 'primary', 350);
-      await log('✓ Verified SHA-256 signature for quantumlens-win64.exe', 'success', 250);
-      await log('✓ Registered executable path: C:\\Program Files\\QuantumLens\\bin', 'success', 350);
-      await log('quantumlens scan --version => QuantumLens Engine v1.6.0', 'muted', 180);
-      await log('✓ Installation complete! Run "quantumlens scan ." in PowerShell.', 'warning', 300);
+      await log('PowerShell - Global Setup Sequence Initiated', 'text', 100);
+      await log('PS C:\\> ' + WINDOWS_INSTALL_CMD, 'in', 200);
+      await log('quantumlens-installer: Fetching authenticated binary...', 'text', 280);
+      await log('✓ Verified SHA-256 signature for quantumlens-win64.exe', 'ok', 200);
+      await log('✓ Registered executable path: C:\\Program Files\\QuantumLens\\bin', 'ok', 280);
+      await log('quantumlens scan --version => QuantumLens Engine v1.6.0', 'muted', 150);
+      await log('✓ Installation complete! Run "quantumlens scan ." in PowerShell.', 'warn', 250);
     } else {
-      await log('Bash - Linux / macOS Installer Sequence Started', 'primary', 120);
-      await log('$ ' + UNIX_INSTALL_CMD, 'input', 250);
-      await log('quantumlens-installer: Checking environment (python3, gcc)...', 'primary', 350);
-      await log('✓ System requirements verified.', 'success', 250);
-      await log('sudo cp quantumlens /usr/local/bin/quantumlens', 'muted', 200);
-      await log('✓ Executable permissions granted (chmod +x)', 'success', 250);
-      await log('quantumlens --version => QuantumLens Engine v1.6.0', 'muted', 180);
-      await log('✓ Installation complete. Run "quantumlens scan ." to start audit.', 'warning', 300);
+      await log('Bash - Linux / macOS Installer Sequence Started', 'text', 100);
+      await log('$ ' + UNIX_INSTALL_CMD, 'in', 200);
+      await log('quantumlens-installer: Checking environment (python3, gcc)...', 'text', 280);
+      await log('✓ System requirements verified.', 'ok', 200);
+      await log('sudo cp quantumlens /usr/local/bin/quantumlens', 'muted', 180);
+      await log('✓ Executable permissions granted (chmod +x)', 'ok', 200);
+      await log('quantumlens --version => QuantumLens Engine v1.6.0', 'muted', 150);
+      await log('✓ Installation complete. Run "quantumlens scan ." to start audit.', 'warn', 250);
     }
 
     setIsInstalling(false);
@@ -84,331 +83,388 @@ export default function Landing() {
 
   return (
     <main className="landing-page-container" style={{ marginTop: '80px' }}>
-      {/* Luminous Background Mesh Orbs */}
-      <div className="landing-bg-glow-top" />
-      <div className="landing-bg-glow-middle" />
+      {/* Ambient Radial Background Orbs */}
+      <div className="landing-bg-glow-hero" />
+      <div className="landing-bg-glow-side" />
 
-      {/* ─── 1. HERO SECTION (Beast Insights Reference Style) ─── */}
-      <header className="landing-hero">
+      {/* ─── BLOCK 1: 2-COLUMN HERO SECTION (Left Headline + Right Interface Preview) ─── */}
+      <section className="landing-block" style={{ paddingTop: '3.5rem', paddingBottom: '3rem' }}>
         <div className="container">
-          <div className="landing-hero-center">
+          <div className="landing-hero-grid">
             
-            {/* Status Pill Badge */}
-            <div className="landing-status-pill">
-              <span className="landing-status-dot" />
-              <span>NIST FIPS 203/204/205 READY &bull; OWASP CYCLONEDX v1.6</span>
-            </div>
+            {/* Left Column: Headline, Subtitle, Minimal CTAs & Quick Install */}
+            <div className="landing-hero-left">
+              <div className="hero-status-pill">
+                <span className="hero-status-dot" />
+                <span>NIST FIPS 203/204/205 READY &bull; OWASP CYCLONEDX v1.6</span>
+              </div>
 
-            {/* Bold Beast Insights Headline */}
-            <h1 className="landing-hero-title">
-              Discover Every Cipher.<br />
-              <span className="hero-highlight">Eliminate Quantum Risk.</span>
-            </h1>
+              <h1 className="hero-main-heading">
+                Discover Every Cipher.<br />
+                <span className="hero-heading-gradient">Eliminate Quantum Risk.</span>
+              </h1>
 
-            {/* Spacious Subtitle */}
-            <p className="landing-hero-subtitle">
-              Automated static AST &amp; binary cryptographic discovery across 10+ languages, 
-              Mosca's Theorem Harvest-Now-Decrypt-Later risk calculations, 
-              5-area blast radius audits, and instant CycloneDX v1.6 CBOM generation.
-            </p>
+              <p className="hero-main-subtitle">
+                Automated static AST &amp; binary cryptographic discovery across 10+ languages, 
+                Mosca's Theorem Harvest-Now-Decrypt-Later risk calculation, and instant CycloneDX v1.6 CBOM generation.
+              </p>
 
-            {/* Beast Insights Dual CTA Buttons */}
-            <div className="landing-cta-group">
-              <Link to="/dashboard" className="btn-beast-dark">
-                <span>Launch Live Dashboard</span>
-                <div className="btn-beast-arrow-circle">
-                  <ArrowRight size={17} />
+              {/* Minimal & Clean Buttons */}
+              <div className="hero-btn-group">
+                <Link to="/dashboard" className="btn-minimal-primary">
+                  <span>Launch Live Dashboard</span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <a href="#installation" className="btn-minimal-secondary">
+                  <TerminalIcon size={15} />
+                  <span>One-Command Install</span>
+                </a>
+              </div>
+
+              {/* Minimal pip Install Bar */}
+              <div className="hero-install-bar">
+                <span className="hero-install-code">
+                  <code>{PIP_INSTALL_CMD}</code>
+                </span>
+                <button 
+                  className="hero-copy-btn" 
+                  onClick={() => handleCopy(PIP_INSTALL_CMD, 'hero-install')}
+                  title="Copy Command"
+                >
+                  {copiedText === 'hero-install' ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              </div>
+
+              {/* Low-Opacity Mini Specs */}
+              <div className="hero-mini-specs">
+                <div className="mini-spec-item">
+                  <span className="mini-spec-dot" />
+                  <span><strong>40+</strong> Primitives</span>
                 </div>
-              </Link>
-
-              <a href="#installation" className="btn-beast-white">
-                <TerminalIcon size={17} />
-                <span>Quick Install</span>
-              </a>
-            </div>
-
-            {/* Quick pip Install Bar */}
-            <div className="landing-install-bar">
-              <span className="landing-install-code">
-                <code>{PIP_INSTALL_CMD}</code>
-              </span>
-              <button 
-                className="landing-copy-btn" 
-                onClick={() => handleCopy(PIP_INSTALL_CMD, 'hero-install')}
-                title="Copy Command"
-              >
-                {copiedText === 'hero-install' ? <Check size={15} /> : <Copy size={15} />}
-              </button>
-            </div>
-
-            {/* Key Specification Metrics Row */}
-            <div className="landing-specs-row">
-              <div className="landing-spec-card">
-                <span className="landing-spec-val">40+</span>
-                <span className="landing-spec-lbl">Primitives Mapped</span>
-              </div>
-              <div className="landing-spec-card">
-                <span className="landing-spec-val">5 Areas</span>
-                <span className="landing-spec-lbl">Blast Radius Audit</span>
-              </div>
-              <div className="landing-spec-card">
-                <span className="landing-spec-val">10+ Langs</span>
-                <span className="landing-spec-lbl">AST &amp; Binary Scanner</span>
-              </div>
-              <div className="landing-spec-card">
-                <span className="landing-spec-val">100%</span>
-                <span className="landing-spec-lbl">Air-Gapped Offline</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </header>
-
-
-      {/* ─── 2. INTERACTIVE CENTERPIECE APP SHOWCASE (Beast Insights Images 1 & 2) ─── */}
-      <section className="landing-showcase-section">
-        <div className="container">
-          <div className="showcase-glass-frame">
-            
-            {/* Crisp High-Contrast White Card (Beast Insights Reference) */}
-            <div className="showcase-white-card">
-              
-              {/* Top App Bar inside White Card */}
-              <div className="showcase-top-bar">
-                <div className="showcase-top-left">
-                  <span className="showcase-top-title">Cryptographic Posture Overview</span>
-                  <div className="showcase-live-badge">
-                    <span className="showcase-live-dot" />
-                    <span>Live Audit</span>
-                  </div>
+                <div className="mini-spec-item">
+                  <span className="mini-spec-dot" />
+                  <span><strong>5 Areas</strong> Blast Radius</span>
                 </div>
-
-                <div className="showcase-top-right">
-                  <div className="showcase-filter-pill">
-                    <Clock size={14} />
-                    <span>Last 30 Days</span>
-                  </div>
-                  <Link to="/dashboard" className="showcase-edit-btn">
-                    <Sliders size={14} />
-                    <span>Inspect Parameters</span>
-                  </Link>
+                <div className="mini-spec-item">
+                  <span className="mini-spec-dot" />
+                  <span><strong>10+</strong> Languages</span>
+                </div>
+                <div className="mini-spec-item">
+                  <span className="mini-spec-dot" />
+                  <span><strong>100%</strong> Air-Gapped</span>
                 </div>
               </div>
+            </div>
 
-              {/* 3-Column Metrics Grid (Beast Insights Image 2 Equivalent) */}
-              <div className="showcase-metrics-grid">
-                
-                {/* Sub-Card 1: Primitives Inventory Breakdown */}
-                <div className="white-sub-card">
-                  <div>
-                    <div className="white-sub-card-header">
-                      <span className="white-sub-card-title">Cryptographic Assets</span>
-                      <span className="white-sub-card-tag tag-red">18 Critical HNDL</span>
+            {/* Right Column: Sample Interface Preview (Beast Insights Reference Image) */}
+            <div className="landing-hero-right">
+              <div className="sample-interface-wrapper">
+                <div className="sample-interface-steps">
+                  
+                  {/* Step 1: Failed / Vulnerable Classical Primitive */}
+                  <div className="sample-subcard">
+                    <div className="sample-card-header">
+                      <span className="sample-card-title">Detected Legacy Primitive</span>
+                      <span className="sample-pill-badge badge-decline">✕ Vulnerable</span>
                     </div>
-                    <div className="white-sub-card-big-num">42 Assets Mapped</div>
-                    
-                    {/* Multi-Segmented Color Bar */}
-                    <div className="segmented-bar">
-                      <div className="segment-blue" style={{ width: '43%' }} title="RSA Classical (43%)" />
-                      <div className="segment-purple" style={{ width: '33%' }} title="ECC Classical (33%)" />
-                      <div className="segment-cyan" style={{ width: '24%' }} title="NIST PQC Target (24%)" />
-                    </div>
-
-                    <div className="white-breakdown-list">
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <span className="breakdown-dot" style={{ background: '#2563eb' }} />
-                          <span>RSA-2048 / 4096 (Vulnerable)</span>
-                        </div>
-                        <span className="breakdown-val">18 (42.8%)</span>
+                    <div className="sample-props-grid">
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Primitive</span>
+                        <span className="sample-prop-val">RSA-2048</span>
                       </div>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <span className="breakdown-dot" style={{ background: '#8b5cf6' }} />
-                          <span>ECDSA / ECDH P-256 (Vulnerable)</span>
-                        </div>
-                        <span className="breakdown-val">14 (33.3%)</span>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Location</span>
+                        <span className="sample-prop-val">auth/jwt.py</span>
                       </div>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <span className="breakdown-dot" style={{ background: '#0284c7' }} />
-                          <span>ML-KEM / ML-DSA (PQC Target)</span>
-                        </div>
-                        <span className="breakdown-val" style={{ color: '#059669' }}>10 (23.8%)</span>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Threat</span>
+                        <span className="sample-prop-val val-alert">HNDL Risk</span>
+                      </div>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Target</span>
+                        <span className="sample-prop-val">FIPS 203</span>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Sub-Card 2: Mosca Theorem Risk Inequality Trend */}
-                <div className="white-sub-card">
-                  <div>
-                    <div className="white-sub-card-header">
-                      <span className="white-sub-card-title">Mosca's Theorem (X + Y &gt; Z)</span>
-                      <span className="white-sub-card-tag tag-red">Active Threat Window</span>
+                  {/* Connector Arrow */}
+                  <div className="sample-step-arrow">
+                    <ChevronDown size={20} />
+                  </div>
+
+                  {/* Step 2: QuantumLens Synthesis Engine */}
+                  <div className="sample-subcard" style={{ background: '#f8faff', borderColor: '#c7d2fe' }}>
+                    <div className="sample-card-header">
+                      <span className="sample-card-title">QuantumLens Engine</span>
+                      <span className="sample-pill-badge badge-engine">Smart Analysis</span>
                     </div>
-                    <div className="white-sub-card-big-num">
-                      7 Years <span style={{ fontSize: '0.9rem', color: '#dc2626', fontWeight: 600 }}>HNDL Exposure</span>
+                    <div className="sample-props-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Scanner</span>
+                        <span className="sample-prop-val">AST Matcher</span>
+                      </div>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Mosca Matrix</span>
+                        <span className="sample-prop-val">X+Y &gt; Z (7y)</span>
+                      </div>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Remediation</span>
+                        <span className="sample-prop-val">ML-KEM-768</span>
+                      </div>
                     </div>
                     
-                    {/* Dynamic Simulated Trend SVG Chart */}
-                    <div className="chart-sim-container">
-                      <svg className="chart-svg" viewBox="0 0 300 80" preserveAspectRatio="none">
-                        <defs>
-                          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.25" />
-                            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.0" />
-                          </linearGradient>
-                        </defs>
-                        <path 
-                          d="M 0 65 Q 45 40, 90 48 T 180 25 T 240 50 T 300 15 L 300 80 L 0 80 Z" 
-                          fill="url(#chartGrad)" 
-                        />
-                        <path 
-                          d="M 0 65 Q 45 40, 90 48 T 180 25 T 240 50 T 300 15" 
-                          fill="none" 
-                          stroke="#2563eb" 
-                          strokeWidth="2.5" 
-                        />
-                      </svg>
+                    {/* Animated Progress Bar */}
+                    <div className="sample-progress-track">
+                      <div className="sample-progress-fill" />
                     </div>
+                    <div className="sample-progress-status">
+                      <span>Analyzing</span>
+                      <span>Synthesizing Wrapper</span>
+                      <span>Verified</span>
+                    </div>
+                  </div>
 
-                    <div className="white-breakdown-list" style={{ marginTop: '0.75rem' }}>
-                      <div className="breakdown-row">
-                        <span>Shelf-Life (X) + Migration (Y)</span>
-                        <span className="breakdown-val">10y + 5y = 15 Years</span>
+                  {/* Connector Arrow */}
+                  <div className="sample-step-arrow">
+                    <ChevronDown size={20} />
+                  </div>
+
+                  {/* Step 3: Recovered / Post-Quantum Secured Code */}
+                  <div className="sample-subcard" style={{ borderColor: '#bbf7d0' }}>
+                    <div className="sample-card-header">
+                      <span className="sample-card-title">NIST Post-Quantum Secured</span>
+                      <span className="sample-pill-badge badge-success">✓ Quantum Safe</span>
+                    </div>
+                    <div className="sample-props-grid">
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Algorithm</span>
+                        <span className="sample-prop-val">ML-KEM-768</span>
                       </div>
-                      <div className="breakdown-row">
-                        <span>CRQC Threat Arrival (Z)</span>
-                        <span className="breakdown-val">8.0 Years</span>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Standard</span>
+                        <span className="sample-prop-val">NIST FIPS 203</span>
+                      </div>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Blast Audit</span>
+                        <span className="sample-prop-val val-success">Zero MTU Drop</span>
+                      </div>
+                      <div className="sample-prop-col">
+                        <span className="sample-prop-label">Agility</span>
+                        <span className="sample-prop-val val-success">94.2% Passed</span>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Sub-Card 3: 5-Area Blast Radius Readiness */}
-                <div className="white-sub-card">
-                  <div>
-                    <div className="white-sub-card-header">
-                      <span className="white-sub-card-title">Infrastructure Blast Radius</span>
-                      <span className="white-sub-card-tag tag-green">92% Audited</span>
-                    </div>
-                    <div className="white-sub-card-big-num">
-                      88 <span style={{ fontSize: '1.05rem', color: '#64748b', fontWeight: 600 }}>/ 100 Agility</span>
-                    </div>
-
-                    <div className="white-breakdown-list" style={{ gap: '0.75rem' }}>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <CheckCircle2 size={15} color="#10b981" />
-                          <span>Database VARCHAR Sizing</span>
-                        </div>
-                        <span className="breakdown-val" style={{ color: '#059669' }}>SAFE</span>
-                      </div>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <CheckCircle2 size={15} color="#10b981" />
-                          <span>JWT Cookie 4 KB Cap</span>
-                        </div>
-                        <span className="breakdown-val" style={{ color: '#059669' }}>PASS</span>
-                      </div>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <AlertTriangle size={15} color="#f59e0b" />
-                          <span>Network MTU 1500 Fragment</span>
-                        </div>
-                        <span className="breakdown-val" style={{ color: '#d97706' }}>1 WARN</span>
-                      </div>
-                      <div className="breakdown-row">
-                        <div className="breakdown-label-group">
-                          <CheckCircle2 size={15} color="#10b981" />
-                          <span>Embedded MCU RAM Footprint</span>
-                        </div>
-                        <span className="breakdown-val" style={{ color: '#059669' }}>CHECKED</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Bottom Standards Row inside White Card */}
-              <div className="showcase-standards-row">
-                <div className="standard-brand-item">
-                  <Shield size={16} color="#0284c7" />
-                  <span>Standard: <strong>NIST FIPS 203 / 204 / 205</strong></span>
-                </div>
-                <div className="standard-brand-item">
-                  <FileJson size={16} color="#0284c7" />
-                  <span>CBOM: <strong>OWASP CycloneDX v1.6</strong></span>
-                </div>
-                <div className="standard-brand-item">
-                  <Cpu size={16} color="#0284c7" />
-                  <span>Inspection: <strong>ELF / PE Binaries &amp; Source AST</strong></span>
-                </div>
-                <div className="standard-brand-item">
-                  <Activity size={16} color="#059669" />
-                  <span>Migration Status: <strong>Ready to Deploy</strong></span>
                 </div>
               </div>
-
             </div>
+
           </div>
         </div>
       </section>
 
 
-      {/* ─── 3. 4-STEP WORKFLOW PIPELINE ─── */}
-      <section className="landing-section">
+      {/* ─── BLOCK 2: CRYPTOGRAPHIC POSTURE SHOWCASE (Bluish-White with Purple Tint) ─── */}
+      <section className="landing-block">
         <div className="container">
-          <div className="section-header-center">
-            <div className="section-tag">
+          
+          <div className="posture-showcase-container">
+            
+            {/* Top Bar inside Showcase */}
+            <div className="posture-top-row">
+              <div className="posture-top-left">
+                <span className="posture-top-title">Cryptographic Posture Overview</span>
+                <div className="posture-live-pill">
+                  <span className="posture-live-dot" />
+                  <span>Live Audit</span>
+                </div>
+              </div>
+
+              <div className="posture-top-right">
+                <div className="posture-filter-btn">
+                  <Clock size={13} />
+                  <span>Last 30 Days</span>
+                </div>
+                <Link to="/dashboard" className="posture-filter-btn" style={{ borderColor: '#c7d2fe', color: '#4f46e5' }}>
+                  <Sliders size={13} />
+                  <span>Inspect Parameters</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* 3-Column Bluish-White Grid */}
+            <div className="posture-grid">
+              
+              {/* Card 1: Primitives Breakdown */}
+              <div className="posture-module-card">
+                <div>
+                  <div className="posture-card-heading-row">
+                    <span className="posture-card-title">Cryptographic Inventory</span>
+                    <span className="sample-pill-badge badge-decline">18 Critical</span>
+                  </div>
+                  <div className="posture-big-number">42 Assets Mapped</div>
+                  
+                  {/* Segmented Palette Bar */}
+                  <div className="posture-seg-bar">
+                    <div className="seg-indigo" style={{ width: '43%' }} title="RSA Classical" />
+                    <div className="seg-purple" style={{ width: '33%' }} title="ECC Classical" />
+                    <div className="seg-cyan" style={{ width: '24%' }} title="NIST PQC Target" />
+                  </div>
+
+                  <div className="posture-list">
+                    <div className="posture-row">
+                      <span>RSA-2048 / 4096 (Classical)</span>
+                      <strong style={{ color: '#dc2626' }}>18 Assets</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>ECDSA / ECDH P-256 (ECC)</span>
+                      <strong style={{ color: '#a855f7' }}>14 Assets</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>ML-KEM / ML-DSA (NIST PQC)</span>
+                      <strong style={{ color: '#16a34a' }}>10 Assets</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Mosca Theorem Risk Window */}
+              <div className="posture-module-card">
+                <div>
+                  <div className="posture-card-heading-row">
+                    <span className="posture-card-title">Mosca's Theorem (X + Y &gt; Z)</span>
+                    <span className="sample-pill-badge badge-decline">Active HNDL</span>
+                  </div>
+                  <div className="posture-big-number" style={{ color: '#dc2626' }}>
+                    7 Years <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>HNDL Window</span>
+                  </div>
+
+                  {/* Simulated Line Curve */}
+                  <div style={{ height: '70px', width: '100%', margin: '0.5rem 0' }}>
+                    <svg viewBox="0 0 300 70" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
+                      <defs>
+                        <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
+                          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 0 55 Q 40 35, 80 40 T 160 20 T 230 45 T 300 10 L 300 70 L 0 70 Z" fill="url(#curveGrad)" />
+                      <path d="M 0 55 Q 40 35, 80 40 T 160 20 T 230 45 T 300 10" fill="none" stroke="#6366f1" strokeWidth="2.2" />
+                    </svg>
+                  </div>
+
+                  <div className="posture-list">
+                    <div className="posture-row">
+                      <span>Shelf-Life (X) + Migration (Y)</span>
+                      <strong>15.0 Years</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>CRQC Threat Arrival (Z)</span>
+                      <strong>8.0 Years</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: 5-Area Blast Radius Readiness */}
+              <div className="posture-module-card">
+                <div>
+                  <div className="posture-card-heading-row">
+                    <span className="posture-card-title">Infrastructure Blast Radius</span>
+                    <span className="sample-pill-badge badge-success">92% Checked</span>
+                  </div>
+                  <div className="posture-big-number">
+                    88 <span style={{ fontSize: '0.95rem', color: '#64748b', fontWeight: 500 }}>/ 100 Agility</span>
+                  </div>
+
+                  <div className="posture-list" style={{ gap: '0.65rem' }}>
+                    <div className="posture-row">
+                      <span>Database VARCHAR Caps</span>
+                      <strong style={{ color: '#16a34a' }}>SAFE</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>JWT Cookie 4 KB Limit</span>
+                      <strong style={{ color: '#16a34a' }}>PASS</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>Network MTU 1500 Fragment</span>
+                      <strong style={{ color: '#d97706' }}>1 WARN</strong>
+                    </div>
+                    <div className="posture-row">
+                      <span>Edge MCU RAM Footprint</span>
+                      <strong style={{ color: '#16a34a' }}>OK</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Standards Row inside Container */}
+            <div className="posture-standards-footer">
+              <div>Standard: <strong>NIST FIPS 203 / 204 / 205</strong></div>
+              <div>CBOM: <strong>OWASP CycloneDX v1.6</strong></div>
+              <div>Discovery: <strong>ELF &amp; PE Binaries + AST</strong></div>
+              <div>Status: <strong style={{ color: '#16a34a' }}>Audit Complete</strong></div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+
+      {/* ─── BLOCK 3: 4-STEP WORKFLOW PIPELINE ─── */}
+      <section className="landing-block">
+        <div className="container">
+          <div className="block-header-center">
+            <div className="block-tag">
               <Zap size={13} />
               <span>Workflow Pipeline</span>
             </div>
-            <h2 className="section-heading">Four Steps to Post-Quantum Agility</h2>
-            <p className="section-description">
+            <h2 className="block-heading">Four Steps to Post-Quantum Agility</h2>
+            <p className="block-subtitle">
               From automated repository discovery to validated NIST FIPS compliance in an integrated developer pipeline.
             </p>
           </div>
 
-          <div className="workflow-grid">
+          <div className="workflow-step-grid">
             {[
               {
                 num: '01',
                 title: 'Scan Code & Binaries',
-                desc: 'Point QuantumLens at codebases across 10+ languages or compiled ELF/PE binaries for automated cryptographic discovery.',
+                desc: 'Point QuantumLens at codebases across 10+ languages or compiled ELF/PE binaries for automated discovery.',
                 icon: Search,
               },
               {
                 num: '02',
                 title: 'Evaluate Mosca Risk',
-                desc: 'Computes mathematical inequality X + Y > Z to identify active Harvest-Now-Decrypt-Later windows and calculate Agility scores.',
+                desc: 'Computes inequality X + Y > Z to identify active Harvest-Now-Decrypt-Later windows and agility scores.',
                 icon: Clock,
               },
               {
                 num: '03',
                 title: 'Generate CycloneDX CBOM',
-                desc: 'Exports valid OWASP CycloneDX v1.6 Cryptographic Bills of Materials with NIST algorithm targets and security levels.',
+                desc: 'Exports valid OWASP CycloneDX v1.6 Cryptographic Bills of Materials with NIST target mappings.',
                 icon: FileCode2,
               },
               {
                 num: '04',
                 title: 'Synthesize Migration Diffs',
-                desc: 'Air-gapped AI Co-Pilot generates drop-in hybrid KEM/DEM wrappers and FIPS-203 compliant refactoring patches.',
+                desc: 'Air-gapped AI Co-Pilot generates drop-in hybrid KEM/DEM wrappers and FIPS-203 refactoring patches.',
                 icon: Brain,
               },
-            ].map((step) => {
-              const IconComp = step.icon
+            ].map((s) => {
+              const IconComp = s.icon
               return (
-                <div key={step.num} className="workflow-card">
-                  <div className="workflow-icon-box">
-                    <IconComp size={22} />
+                <div key={s.num} className="workflow-step-card">
+                  <div className="workflow-step-icon">
+                    <IconComp size={20} />
                   </div>
-                  <span className="workflow-number">Step {step.num}</span>
-                  <h3 className="workflow-title">{step.title}</h3>
-                  <p className="workflow-desc">{step.desc}</p>
+                  <span className="workflow-step-num">Step {s.num}</span>
+                  <h3 className="workflow-step-title">{s.title}</h3>
+                  <p className="workflow-step-desc">{s.desc}</p>
                 </div>
               )
             })}
@@ -417,65 +473,63 @@ export default function Landing() {
       </section>
 
 
-      {/* ─── 4. INTERACTIVE REMEDIATION ENGINE (Beast Insights Image 3 style) ─── */}
-      <section className="landing-section" style={{ paddingTop: '1rem' }}>
+      {/* ─── BLOCK 4: CODE REMEDIATION ENGINE (Bluish-White with Purple Tint) ─── */}
+      <section className="landing-block">
         <div className="container">
-          <div className="landing-remediation-card">
+          <div className="remediation-block-card">
             
-            <div className="remediation-header-row">
-              <div className="remediation-title-box">
-                <span className="remediation-tag">Code Remediation Engine</span>
-                <h2 className="remediation-title">
+            <div className="remediation-top-header">
+              <div className="remediation-header-text">
+                <span className="remediation-tag-pill">Code Remediation Engine</span>
+                <h2 className="remediation-title-clean">
                   Turn Classical Vulnerabilities into Quantum-Safe Code
                 </h2>
-                <p className="remediation-desc">
+                <p className="remediation-desc-clean">
                   A detected classical cipher isn't a dead end. QuantumLens inspects protocol context, 
-                  evaluates parameter weights, and generates NIST FIPS-203 hybrid ML-KEM refactoring diffs.
+                  evaluates parameter weights, and synthesizes NIST FIPS-203 hybrid ML-KEM refactoring diffs.
                 </p>
               </div>
 
-              <Link to="/docs#ai-copilot" className="btn-beast-dark" style={{ alignSelf: 'center' }}>
+              <Link to="/docs#ai-copilot" className="btn-minimal-primary" style={{ alignSelf: 'center' }}>
                 <span>Inspect AI Heuristics</span>
-                <div className="btn-beast-arrow-circle">
-                  <ArrowRight size={15} />
-                </div>
+                <ArrowRight size={14} />
               </Link>
             </div>
 
-            {/* 3-Step Visual Flow Diagram */}
-            <div className="remediation-flow-steps">
-              <div className="flow-step-box">
-                <div className="flow-step-label" style={{ color: '#ef4444' }}>❌ Vulnerable Primitive</div>
-                <div className="flow-step-content">RSA-2048 / ECDH P-256 Key Exchange</div>
+            {/* 3-Step Flow Diagram */}
+            <div className="remediation-3step-row">
+              <div className="remediation-step-item">
+                <div className="remediation-step-item-title" style={{ color: '#dc2626' }}>❌ Legacy Primitive</div>
+                <div className="remediation-step-item-desc">RSA-2048 / ECDH P-256 Key Exchange</div>
               </div>
 
-              <div className="flow-arrow-box">
-                <ArrowRight size={22} />
+              <div className="remediation-arrow">
+                <ArrowRight size={20} />
               </div>
 
-              <div className="flow-step-box" style={{ background: '#f0f9ff', borderColor: '#bae6fd' }}>
-                <div className="flow-step-label" style={{ color: '#0284c7' }}>⚡ QuantumLens Synthesis Engine</div>
-                <div className="flow-step-content">AST Parser + Local Ollama Hybrid Wrapper Generator</div>
+              <div className="remediation-step-item" style={{ background: '#eef2ff', borderColor: '#c7d2fe' }}>
+                <div className="remediation-step-item-title" style={{ color: '#4f46e5' }}>⚡ QuantumLens Synthesis Engine</div>
+                <div className="remediation-step-item-desc">AST Parser + Local Ollama Hybrid Wrapper Synthesis</div>
               </div>
 
-              <div className="flow-arrow-box">
-                <ArrowRight size={22} />
+              <div className="remediation-arrow">
+                <ArrowRight size={20} />
               </div>
 
-              <div className="flow-step-box">
-                <div className="flow-step-label" style={{ color: '#10b981' }}>✓ NIST PQC Target</div>
-                <div className="flow-step-content">FIPS 203 ML-KEM-768 Hybrid Encapsulation</div>
+              <div className="remediation-step-item">
+                <div className="remediation-step-item-title" style={{ color: '#16a34a' }}>✓ NIST PQC Target</div>
+                <div className="remediation-step-item-desc">FIPS 203 ML-KEM-768 Hybrid Encapsulation</div>
               </div>
             </div>
 
-            {/* Side-by-Side Code Diff Comparison */}
-            <div className="remediation-code-grid">
-              <div className="diff-box">
-                <div className="diff-header">
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#94a3b8' }}>Legacy Asymmetric Wrapper</span>
-                  <span className="diff-badge-vuln">Vulnerable RSA / HNDL Risk</span>
+            {/* Side-by-Side Code Diffs */}
+            <div className="remediation-diff-grid">
+              <div className="remediation-diff-box">
+                <div className="diff-box-top">
+                  <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#94a3b8' }}>Legacy Asymmetric Wrapper</span>
+                  <span className="diff-tag-legacy">Vulnerable RSA / HNDL</span>
                 </div>
-                <pre className="diff-pre">
+                <pre className="diff-code-body">
                   <code>{`// Classical RSA Key Exchange (Critical Quantum Threat)
 KeyFactory kf = KeyFactory.getInstance("RSA");
 PrivateKey rsaKey = kf.generatePrivate(new RSAPrivateKeySpec(mod, exp));
@@ -486,12 +540,12 @@ byte[] sharedSecret = cipher.doFinal(encData);`}</code>
                 </pre>
               </div>
 
-              <div className="diff-box">
-                <div className="diff-header">
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#94a3b8' }}>QuantumLens NIST PQC Wrapper</span>
-                  <span className="diff-badge-safe">NIST FIPS 203 ML-KEM Hybrid</span>
+              <div className="remediation-diff-box">
+                <div className="diff-box-top">
+                  <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#94a3b8' }}>QuantumLens NIST PQC Wrapper</span>
+                  <span className="diff-tag-pqc">NIST FIPS 203 ML-KEM</span>
                 </div>
-                <pre className="diff-pre">
+                <pre className="diff-code-body">
                   <code>{`// Post-Quantum ML-KEM-768 Hybrid Wrapper (Quantum Safe)
 MLKEMParameterSpec params = MLKEMParameterSpec.ml_kem_768;
 KEM kem = KEM.getInstance("ML-KEM", "BCPQC");
@@ -508,88 +562,88 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
       </section>
 
 
-      {/* ─── 5. ONE-COMMAND AUTOMATED INSTALLER ─── */}
-      <section id="installation" className="landing-section">
+      {/* ─── BLOCK 5: ONE-COMMAND AUTOMATED INSTALLER ─── */}
+      <section id="installation" className="landing-block">
         <div className="container">
-          <div className="section-header-center">
-            <div className="section-tag">
+          <div className="block-header-center">
+            <div className="block-tag">
               <Package size={13} />
               <span>Automated Setup</span>
             </div>
-            <h2 className="section-heading">One-Command System Setup</h2>
-            <p className="section-description">
+            <h2 className="block-heading">One-Command System Setup</h2>
+            <p className="block-subtitle">
               Install QuantumLens via pip or fetch precompiled CLI binaries directly to your workstation or CI/CD container.
             </p>
           </div>
 
-          <div className="installer-card">
+          <div className="installer-clean-container">
             
-            {/* OS Selector Tabs */}
-            <div className="installer-tabs">
+            {/* Minimal OS Tabs */}
+            <div className="installer-tabs-clean">
               <button 
-                className={`installer-tab-btn ${installerOS === 'pip' ? 'active' : ''}`}
+                className={`installer-tab-btn-clean ${installerOS === 'pip' ? 'active' : ''}`}
                 onClick={() => { setInstallerOS('pip'); startInstallSimulation('pip'); }}
               >
-                <Package size={16} />
+                <Package size={14} />
                 <span>PIP (Python 3.10+)</span>
               </button>
-              
+
               <button 
-                className={`installer-tab-btn ${installerOS === 'windows' ? 'active' : ''}`}
+                className={`installer-tab-btn-clean ${installerOS === 'windows' ? 'active' : ''}`}
                 onClick={() => { setInstallerOS('windows'); startInstallSimulation('windows'); }}
               >
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
                   <path d="M0 3.449L9.75 2.1v9.45H0V3.449zM0 12.45h9.75v9.45L0 20.551v-8.1zM10.95 1.95L24 0v11.55H10.95V1.95zM10.95 12.45H24v11.55l-13.05-1.95v-9.6z"/>
                 </svg>
                 <span>Windows PowerShell</span>
               </button>
 
               <button 
-                className={`installer-tab-btn ${installerOS === 'unix' ? 'active' : ''}`}
+                className={`installer-tab-btn-clean ${installerOS === 'unix' ? 'active' : ''}`}
                 onClick={() => { setInstallerOS('unix'); startInstallSimulation('unix'); }}
               >
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
                   <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.1 16.67C20.08 16.74 19.67 18.11 18.71 19.5M15.97 4.17C16.63 3.37 17.07 2.28 16.95 1C15.85 1.04 14.51 1.73 13.73 2.64C13.07 3.41 12.49 4.52 12.64 5.78C13.87 5.87 15.12 5.17 15.97 4.17Z"/>
                 </svg>
                 <span>macOS / Linux Bash</span>
               </button>
             </div>
 
-            {/* Command Copy Bar */}
-            <div className="installer-cmd-wrapper">
-              <span className="installer-cmd-text">
+            {/* Command Copy Strip */}
+            <div className="installer-cmd-strip">
+              <span className="installer-cmd-code">
                 <code>
                   {installerOS === 'pip' ? PIP_INSTALL_CMD : installerOS === 'windows' ? WINDOWS_INSTALL_CMD : UNIX_INSTALL_CMD}
                 </code>
               </span>
               <button 
-                className="landing-copy-btn" 
+                className="hero-copy-btn" 
                 onClick={() => handleCopy(
                   installerOS === 'pip' ? PIP_INSTALL_CMD : installerOS === 'windows' ? WINDOWS_INSTALL_CMD : UNIX_INSTALL_CMD,
                   'cmd-install'
                 )}
                 title="Copy Command"
               >
-                {copiedText === 'cmd-install' ? <Check size={16} /> : <Copy size={16} />}
+                {copiedText === 'cmd-install' ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>
 
             {/* Simulation Terminal Log */}
             {installLines.length > 0 && (
-              <div className="sim-terminal-box">
-                <div className="sim-terminal-header">
-                  <div className="sim-terminal-dots">
-                    <span className="sim-terminal-dot" style={{ background: '#ef4444' }} />
-                    <span className="sim-terminal-dot" style={{ background: '#f59e0b' }} />
-                    <span className="sim-terminal-dot" style={{ background: '#10b981' }} />
+              <div className="sim-term-window">
+                <div className="sim-term-bar">
+                  <div className="sim-term-dots">
+                    <span className="sim-term-dot" style={{ background: '#ef4444' }} />
+                    <span className="sim-term-dot" style={{ background: '#f59e0b' }} />
+                    <span className="sim-term-dot" style={{ background: '#10b981' }} />
                   </div>
-                  <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'var(--landing-mono)' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontFamily: 'var(--landing-mono)' }}>
                     install-simulation.log
                   </span>
                 </div>
-                <div className="sim-terminal-body">
+                <div className="sim-term-content">
                   {installLines.map((line, idx) => (
-                    <div key={idx} className={`term-line-${line.type}`}>
+                    <div key={idx} className={`term-${line.type}`}>
                       {line.text}
                     </div>
                   ))}
@@ -599,21 +653,21 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
             )}
 
             {/* Checklist */}
-            <div className="installer-checklist">
-              <div className="installer-check-item">
-                <CheckCircle2 size={16} color="#10b981" />
+            <div className="installer-check-grid">
+              <div className="installer-check-row">
+                <CheckCircle2 size={15} color="#10b981" />
                 <span>Registers global <code>quantumlens</code> &amp; <code>qlens</code> CLI commands</span>
               </div>
-              <div className="installer-check-item">
-                <CheckCircle2 size={16} color="#10b981" />
+              <div className="installer-check-row">
+                <CheckCircle2 size={15} color="#10b981" />
                 <span>Includes ELF &amp; PE binary export table symbol parsers</span>
               </div>
-              <div className="installer-check-item">
-                <CheckCircle2 size={16} color="#10b981" />
+              <div className="installer-check-row">
+                <CheckCircle2 size={15} color="#10b981" />
                 <span>Initializes real-time Mosca Theorem risk calculator</span>
               </div>
-              <div className="installer-check-item">
-                <CheckCircle2 size={16} color="#10b981" />
+              <div className="installer-check-row">
+                <CheckCircle2 size={15} color="#10b981" />
                 <span>Generates valid OWASP CycloneDX v1.6 CBOM schemas</span>
               </div>
             </div>
@@ -623,91 +677,91 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
       </section>
 
 
-      {/* ─── 6. CORE CAPABILITIES TABS (Beast Insights Image 4 Pill Tab Style) ─── */}
-      <section id="capabilities" className="landing-section" style={{ background: 'rgba(5, 8, 15, 0.7)' }}>
+      {/* ─── BLOCK 6: CORE CAPABILITIES TABS ─── */}
+      <section id="capabilities" className="landing-block">
         <div className="container">
-          <div className="section-header-center">
-            <div className="section-tag">
+          <div className="block-header-center">
+            <div className="block-tag">
               <Layers size={13} />
               <span>Core Capabilities</span>
             </div>
-            <h2 className="section-heading">Enterprise Cryptographic Intelligence</h2>
-            <p className="section-description">
+            <h2 className="block-heading">Enterprise Cryptographic Intelligence</h2>
+            <p className="block-subtitle">
               Engineered for DevSecOps, enterprise security architects, and compliance teams preparing for Quantum Day.
             </p>
           </div>
 
-          {/* Pill Switcher */}
-          <div className="capabilities-pills-row">
+          {/* Minimal Pill Switcher */}
+          <div className="caps-pills-container">
             <button 
-              className={`capability-pill-btn ${featuresTab === 'core' ? 'active' : ''}`}
+              className={`caps-pill-item ${featuresTab === 'core' ? 'active' : ''}`}
               onClick={() => setFeaturesTab('core')}
             >
-              <Search size={16} />
+              <Search size={15} />
               <span>Code &amp; Binary Scanner</span>
             </button>
             <button 
-              className={`capability-pill-btn ${featuresTab === 'mosca' ? 'active' : ''}`}
+              className={`caps-pill-item ${featuresTab === 'mosca' ? 'active' : ''}`}
               onClick={() => setFeaturesTab('mosca')}
             >
-              <Clock size={16} />
+              <Clock size={15} />
               <span>Mosca Theorem Engine</span>
             </button>
             <button 
-              className={`capability-pill-btn ${featuresTab === 'blast' ? 'active' : ''}`}
+              className={`caps-pill-item ${featuresTab === 'blast' ? 'active' : ''}`}
               onClick={() => setFeaturesTab('blast')}
             >
-              <ShieldCheck size={16} />
+              <ShieldCheck size={15} />
               <span>5-Area Blast Radius</span>
             </button>
           </div>
 
           {/* Capabilities Grid */}
-          <div className="capabilities-grid">
+          <div className="caps-grid-row">
             {featuresTab === 'core' && (
               <>
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Search size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Search size={20} />
                   </div>
-                  <h3 className="capability-title">Multi-Language AST Scanner</h3>
-                  <p className="capability-desc">
-                    Directly parses syntax trees for Python, Java (JCA), C/C++ (OpenSSL/mbedTLS), Go, Rust, and SQL schemas.
+                  <h3 className="caps-item-title">Multi-Language AST Scanner</h3>
+                  <p className="caps-item-desc">
+                    Parses syntax trees for Python, Java (JCA), C/C++ (OpenSSL/mbedTLS), Go, Rust, and SQL schemas.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> Detects hardcoded keys, obsolete IVs, and weak modes</li>
-                    <li><span className="capability-bullet">&bull;</span> Scans both source code files and binary libraries</li>
-                    <li><span className="capability-bullet">&bull;</span> 100% offline static analysis with zero telemetry</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> Detects hardcoded keys, obsolete IVs, and weak modes</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Scans both source code files and binary libraries</li>
+                    <li><span className="caps-bullet-point">&bull;</span> 100% offline static analysis with zero telemetry</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Cpu size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Cpu size={20} />
                   </div>
-                  <h3 className="capability-title">ELF &amp; PE Binary Symbol Audit</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">ELF &amp; PE Binary Symbol Audit</h3>
+                  <p className="caps-item-desc">
                     Parses compiled Linux ELF shared libraries and Windows PE executables to catalog cryptographic exports.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> Inspects OpenSSL, MbedTLS, and BoringSSL symbols</li>
-                    <li><span className="capability-bullet">&bull;</span> Maps dynamically loaded cryptographic libraries</li>
-                    <li><span className="capability-bullet">&bull;</span> No source code required for pre-compiled audits</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> Inspects OpenSSL, MbedTLS, and BoringSSL symbols</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Maps dynamically loaded cryptographic libraries</li>
+                    <li><span className="caps-bullet-point">&bull;</span> No source code required for pre-compiled audits</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <FileCode2 size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <FileCode2 size={20} />
                   </div>
-                  <h3 className="capability-title">CycloneDX v1.6 CBOM Serializer</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">CycloneDX v1.6 CBOM Serializer</h3>
+                  <p className="caps-item-desc">
                     Exports official OWASP standard Cryptographic Bills of Materials for automated audit and pipeline integration.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> Machine-readable JSON output for CI/CD gates</li>
-                    <li><span className="capability-bullet">&bull;</span> Catalogs classical &amp; quantum security bits</li>
-                    <li><span className="capability-bullet">&bull;</span> Direct algorithm target mappings to NIST standards</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> Machine-readable JSON output for CI/CD gates</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Catalogs classical &amp; quantum security bits</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Direct algorithm target mappings to NIST standards</li>
                   </ul>
                 </div>
               </>
@@ -715,48 +769,48 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
 
             {featuresTab === 'mosca' && (
               <>
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Clock size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Clock size={20} />
                   </div>
-                  <h3 className="capability-title">Mosca X + Y &gt; Z Inequality</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">Mosca X + Y &gt; Z Inequality</h3>
+                  <p className="caps-item-desc">
                     Computes whether confidential data will be compromised before post-quantum migration can be completed.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> X = Shelf-Life (years data must stay secret)</li>
-                    <li><span className="capability-bullet">&bull;</span> Y = Migration Time (years to complete rollout)</li>
-                    <li><span className="capability-bullet">&bull;</span> Z = CRQC Arrival (years to quantum computer break)</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> X = Shelf-Life (years data must stay secret)</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Y = Migration Time (years to complete rollout)</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Z = CRQC Arrival (years to quantum computer break)</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Shield size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Shield size={20} />
                   </div>
-                  <h3 className="capability-title">HNDL Threat Assessment</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">HNDL Threat Assessment</h3>
+                  <p className="caps-item-desc">
                     Quantifies Harvest-Now-Decrypt-Later windows where adversary surveillance captures ciphertext today.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> Flags vulnerable RSA, Diffie-Hellman, and ECC links</li>
-                    <li><span className="capability-bullet">&bull;</span> Interactive sliders in live web dashboard</li>
-                    <li><span className="capability-bullet">&bull;</span> Instant recalculations of enterprise vulnerability</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> Flags vulnerable RSA, Diffie-Hellman, and ECC links</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Interactive sliders in live web dashboard</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Instant recalculations of enterprise vulnerability</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Globe size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Globe size={20} />
                   </div>
-                  <h3 className="capability-title">NIST FIPS Standards Mapping</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">NIST FIPS Standards Mapping</h3>
+                  <p className="caps-item-desc">
                     Pre-configured mappings for NIST's final post-quantum cryptography standards released in 2024.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> FIPS 203: ML-KEM (Module-Lattice Key Encapsulation)</li>
-                    <li><span className="capability-bullet">&bull;</span> FIPS 204: ML-DSA (Module-Lattice Signatures)</li>
-                    <li><span className="capability-bullet">&bull;</span> FIPS 205: SLH-DSA (Stateless Hash Signatures)</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> FIPS 203: ML-KEM (Module-Lattice Key Encapsulation)</li>
+                    <li><span className="caps-bullet-point">&bull;</span> FIPS 204: ML-DSA (Module-Lattice Signatures)</li>
+                    <li><span className="caps-bullet-point">&bull;</span> FIPS 205: SLH-DSA (Stateless Hash Signatures)</li>
                   </ul>
                 </div>
               </>
@@ -764,48 +818,48 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
 
             {featuresTab === 'blast' && (
               <>
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Database size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Database size={20} />
                   </div>
-                  <h3 className="capability-title">Database &amp; Token Inflation</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">Database &amp; Token Inflation</h3>
+                  <p className="caps-item-desc">
                     Audits SQL columns and HTTP cookie caps against PQC key and signature byte expansion.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> VARCHAR(255) overflows on 2,420-byte ML-DSA keys</li>
-                    <li><span className="capability-bullet">&bull;</span> JWT cookies exceeding 4 KB browser limits</li>
-                    <li><span className="capability-bullet">&bull;</span> Schema migration recommendations provided</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> VARCHAR(255) overflows on 2,420-byte ML-DSA keys</li>
+                    <li><span className="caps-bullet-point">&bull;</span> JWT cookies exceeding 4 KB browser limits</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Schema migration recommendations provided</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Zap size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Zap size={20} />
                   </div>
-                  <h3 className="capability-title">Network &amp; Protocol Fragmentation</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">Network &amp; Protocol Fragmentation</h3>
+                  <p className="caps-item-desc">
                     Detects handshake fragmentation hazards when large PQC payloads exceed Ethernet MTU limits.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> Multi-kilobyte PQC cert chains exceeding 1500 MTU</li>
-                    <li><span className="capability-bullet">&bull;</span> UDP packet drops in DTLS / QUIC handshakes</li>
-                    <li><span className="capability-bullet">&bull;</span> TCP MSS configuration validation</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> Multi-kilobyte PQC cert chains exceeding 1500 MTU</li>
+                    <li><span className="caps-bullet-point">&bull;</span> UDP packet drops in DTLS / QUIC handshakes</li>
+                    <li><span className="caps-bullet-point">&bull;</span> TCP MSS configuration validation</li>
                   </ul>
                 </div>
 
-                <div className="capability-card">
-                  <div className="capability-icon-box">
-                    <Cpu size={22} />
+                <div className="caps-card-box">
+                  <div className="caps-icon-sq">
+                    <Cpu size={20} />
                   </div>
-                  <h3 className="capability-title">Embedded MCU Stack Limits</h3>
-                  <p className="capability-desc">
+                  <h3 className="caps-item-title">Embedded MCU Stack Limits</h3>
+                  <p className="caps-item-desc">
                     Checks embedded firmware memory footprints against PQC operational stack RAM demands.
                   </p>
-                  <ul className="capability-features-list">
-                    <li><span className="capability-bullet">&bull;</span> ML-DSA requires 30-60 KB active RAM for signatures</li>
-                    <li><span className="capability-bullet">&bull;</span> Flags stack overflow hazards on 32 KB chips</li>
-                    <li><span className="capability-bullet">&bull;</span> Recommends lightweight SLH-DSA alternatives</li>
+                  <ul className="caps-bullets-list">
+                    <li><span className="caps-bullet-point">&bull;</span> ML-DSA requires 30-60 KB active RAM for signatures</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Flags stack overflow hazards on 32 KB chips</li>
+                    <li><span className="caps-bullet-point">&bull;</span> Recommends lightweight SLH-DSA alternatives</li>
                   </ul>
                 </div>
               </>
@@ -816,23 +870,21 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
       </section>
 
 
-      {/* ─── 7. BOTTOM CONVERSION BANNER ─── */}
-      <section className="landing-section" style={{ paddingBottom: '7rem' }}>
+      {/* ─── BLOCK 7: BOTTOM CONVERSION BANNER ─── */}
+      <section className="landing-block" style={{ paddingBottom: '6rem' }}>
         <div className="container">
-          <div className="landing-cta-banner">
-            <h2 className="cta-banner-title">Protect Your Infrastructure Before Quantum Day</h2>
-            <p className="cta-banner-subtitle">
+          <div className="conversion-banner-clean">
+            <h2 className="conversion-title-clean">Protect Your Infrastructure Before Quantum Day</h2>
+            <p className="conversion-desc-clean">
               Install QuantumLens in under 30 seconds and map your enterprise cryptographic attack surface.
             </p>
-            <div className="landing-cta-group" style={{ marginBottom: 0 }}>
-              <Link to="/dashboard" className="btn-beast-dark">
+            <div className="hero-btn-group" style={{ justifyContent: 'center', marginBottom: 0 }}>
+              <Link to="/dashboard" className="btn-minimal-primary">
                 <span>Launch Interactive Dashboard</span>
-                <div className="btn-beast-arrow-circle">
-                  <ArrowRight size={17} />
-                </div>
+                <ArrowRight size={15} />
               </Link>
-              <Link to="/docs" className="btn-beast-white">
-                <FileCode2 size={17} />
+              <Link to="/docs" className="btn-minimal-secondary">
+                <FileCode2 size={15} />
                 <span>Read Full Documentation</span>
               </Link>
             </div>
