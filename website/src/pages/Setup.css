@@ -142,11 +142,11 @@
   letter-spacing: 0.02em;
 }
 
-/* Redesigned Hero Title with Combinational Colors */
+/* Hero Title: Clean, unified single-color (#ffffff) */
 .setup-hero-title {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1rem;
+  margin-bottom: 1.15rem;
 }
 
 .setup-hero-title .title-large {
@@ -154,12 +154,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  color: #ffffff;
-}
-
-.setup-hero-title .title-accent-cyan {
-  color: #38bdf8;
-  text-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+  color: #ffffff !important;
 }
 
 .setup-hero-title .title-small {
@@ -167,21 +162,9 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.35;
-  color: #e2e8f0;
+  color: #ffffff !important;
   margin-top: 0.4rem;
-}
-
-.setup-hero-title .title-amp {
-  color: #64748b;
-  font-weight: 400;
-  margin: 0 0.25rem;
-}
-
-.setup-hero-title .title-accent-gradient {
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
+  opacity: 0.9;
 }
 
 /* Reduced Description Text */
@@ -190,79 +173,7 @@
   line-height: 1.65;
   color: #94a3b8;
   max-width: 820px;
-  margin-bottom: 1.35rem;
-}
-
-/* Combinational Palette Specification Pills */
-.setup-hero-pills {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 0.25rem;
-}
-
-.setup-pill-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.8rem;
-  border-radius: 8px !important;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(8px);
-  transition: all 0.2s ease;
-}
-
-.setup-pill-item:hover {
-  transform: translateY(-1px);
-}
-
-.setup-pill-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50% !important;
-}
-
-.setup-pill-emerald {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #a7f3d0;
-}
-.setup-pill-emerald .setup-pill-dot {
-  background: #10b981;
-  box-shadow: 0 0 6px #10b981;
-}
-
-.setup-pill-cyan {
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  color: #bae6fd;
-}
-.setup-pill-cyan .setup-pill-dot {
-  background: #38bdf8;
-  box-shadow: 0 0 6px #38bdf8;
-}
-
-.setup-pill-purple {
-  background: rgba(168, 85, 247, 0.08);
-  border: 1px solid rgba(168, 85, 247, 0.25);
-  color: #e9d5ff;
-}
-.setup-pill-purple .setup-pill-dot {
-  background: #a855f7;
-  box-shadow: 0 0 6px #a855f7;
-}
-
-.setup-pill-blue {
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-  color: #c7d2fe;
-}
-.setup-pill-blue .setup-pill-dot {
-  background: #818cf8;
-  box-shadow: 0 0 6px #818cf8;
+  margin-bottom: 0;
 }
 
 /* ─── Section Headings (matching Docs.css) ─── */

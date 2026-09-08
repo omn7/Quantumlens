@@ -35,36 +35,13 @@ export default function Setup() {
             </div>
 
             <h1 className="setup-hero-title">
-              <span className="title-large">
-                Deploy <span className="title-accent-cyan">QuantumLens</span> Engine.
-              </span>
-              <span className="title-small">
-                Complete Setup <span className="title-amp">&amp;</span> <span className="title-accent-gradient">Audit in 60 Seconds</span>.
-              </span>
+              <span className="title-large">Deploy QuantumLens Engine.</span>
+              <span className="title-small">Complete Setup &amp; Audit in 60 Seconds.</span>
             </h1>
 
             <p className="setup-hero-desc">
               Zero-telemetry cryptographic discovery, Mosca risk evaluation, and instant post-quantum CBOM audit.
             </p>
-
-            <div className="setup-hero-pills">
-              <div className="setup-pill-item setup-pill-emerald">
-                <span className="setup-pill-dot" />
-                <span>Python 3.10+</span>
-              </div>
-              <div className="setup-pill-item setup-pill-cyan">
-                <span className="setup-pill-dot" />
-                <span>100% Offline</span>
-              </div>
-              <div className="setup-pill-item setup-pill-purple">
-                <span className="setup-pill-dot" />
-                <span>NIST FIPS 203/204</span>
-              </div>
-              <div className="setup-pill-item setup-pill-blue">
-                <span className="setup-pill-dot" />
-                <span>Zero Telemetry</span>
-              </div>
-            </div>
           </header>
 
           {/* ─── Section 1: Prerequisites & Environment ─── */}
