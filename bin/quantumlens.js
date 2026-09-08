@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 
 /**
- * Node.js CLI Wrapper for QuantumLens
+ * Node.js CLI Wrapper for QuantumLens (ES Module)
  */
 
-const { spawn } = require("child_process");
+import { spawn } from "child_process";
 
 const args = process.argv.slice(2);
 const pythonCmd = process.platform === "win32" ? "python" : "python3";
 
-const child = spawn(pythonCmd, ["-m", "quantum_lens", ...args], {
+const child = spawn(pythonCmd, ["-m", "quantum_lens.cli", ...args], {
   stdio: "inherit",
 });
 

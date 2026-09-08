@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Eye, ExternalLink, Menu, X } from 'lucide-react'
+import { Eye, ExternalLink, Menu, X, LogIn } from 'lucide-react'
 
 const GithubIcon = (props) => (
   <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -21,6 +21,8 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Home' },
     { to: '/dashboard', label: 'Dashboard' },
+    { to: '/settings/tokens', label: 'PAT Tokens' },
+    { to: '/login', label: 'Sign In' },
     { to: '/docs', label: 'Docs' },
     { to: '/setup', label: 'Setup' },
     { to: '/community', label: 'Community' },
@@ -71,16 +73,15 @@ export default function Navbar() {
           ))}
 
           <div className="nav-social-btns flex gap-2">
-            <a 
-              href="https://www.npmjs.com/package/quantumlens" 
-              target="_blank" 
-              rel="noreferrer" 
-              className="btn btn-secondary btn-sm flex items-center gap-1"
+            <Link
+              to="/login"
+              className="btn btn-primary btn-sm flex items-center gap-1"
               style={{ textTransform: 'none', letterSpacing: 'normal' }}
+              onClick={() => setIsMobileMenuOpen(false)}
             >
-              <NpmIcon className="w-4 h-4" />
-              NPM
-            </a>
+              <LogIn className="w-4 h-4" />
+              Sign In
+            </Link>
             <a 
               href="https://github.com/quantumlens/quantumlens" 
               target="_blank" 

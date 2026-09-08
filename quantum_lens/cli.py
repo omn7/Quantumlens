@@ -10,6 +10,8 @@ import threading
 from pathlib import Path
 from typing import Optional
 
+import webbrowser
+import requests
 import typer
 import uvicorn
 from rich.console import Console
@@ -27,6 +29,8 @@ from quantum_lens.config import (
     OLLAMA_PRIMARY_MODEL,
     OLLAMA_FALLBACK_MODEL,
     OLLAMA_ENDPOINT,
+    get_active_token,
+    get_api_url,
 )
 from quantum_lens.logo import render_logo
 from quantum_lens.scanner.ast_scanner import ASTScanner
@@ -37,6 +41,7 @@ from quantum_lens.audit.blast_radius_engine import BlastRadiusEngine
 from quantum_lens.risk.mosca_engine import MoscaEngine
 from quantum_lens.cbom.builder import CBOMBuilder
 from quantum_lens.server.app import app as fastapi_app, set_scan_data
+from quantum_lens.cli_auth import auth_app
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -50,17 +55,41 @@ cli_app = typer.Typer(
     help="QuantumLens - Enterprise Cryptographic Discovery & PQC Analysis Tool",
     add_completion=False,
 )
+cli_app.add_typer(auth_app, name="auth")
 console = Console(highlight=False)
 
 
-def start_server_in_background(host: str, port: int):
-    """Launches FastAPI uvicorn server in a daemon thread."""
+def is_port_in_use(host: str, port: int) -> bool:
+    """Checks if a socket port is currently bound/in use."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.3)
+        return s.connect_ex((host, port)) == 0
+
+
+def start_server_in_background(host: str, port: int) -> int:
+    """
+    Launches FastAPI uvicorn server in a daemon thread.
+    If starting port is bound, automatically finds the next available free port.
+    Returns the actual bound port.
+    """
+    actual_port = port
+    while is_port_in_use(host, actual_port):
+        actual_port += 1
+        if actual_port > port + 50:
+            actual_port = port
+            break
+
     def run_uvicorn():
-        uvicorn.run(fastapi_app, host=host, port=port, log_level="warning")
+        try:
+            uvicorn.run(fastapi_app, host=host, port=actual_port, log_level="warning")
+        except Exception:
+            pass
 
     thread = threading.Thread(target=run_uvicorn, daemon=True)
     thread.start()
-    time.sleep(1.0)
+    time.sleep(0.8)
+    return actual_port
 
 
 def show_cheat_sheet():
@@ -221,13 +250,59 @@ def blast_radius_preview():
     Prompt.ask("\nPress Enter to return to main menu", default="")
 
 
+def ensure_initial_token_setup():
+    """
+    Checks if a Personal Access Token is saved in ~/.qlens/config.json or QLENS_API_KEY.
+    If ALREADY saved, returns immediately without asking.
+    If NOT saved, prompts developer for initial PAT token setup ONCE, verifies it,
+    and persists it to ~/.qlens/config.json (chmod 600).
+    """
+    token = get_active_token()
+    if token and str(token).strip():
+        return  # Token already set up and saved persistently! Do NOT prompt again.
+
+    console.clear()
+    render_logo(console)
+    console.print(
+        Panel(
+            "[bold yellow]🔑 QuantumLens CLI Initial Setup Required[/bold yellow]\n\n"
+            "[white]Welcome to QuantumLens! Before initial use, please pair your CLI with a Personal Access Token (PAT).[/white]\n"
+            "[dim]Generate your token on the Web Dashboard at Settings -> PAT Tokens.[/dim]\n\n"
+            "[green]This configuration will be saved persistently to ~/.qlens/config.json (chmod 600) and will NOT be asked again.[/green]",
+            title="[bold yellow]One-Time Initial Setup[/bold yellow]",
+            border_style="yellow",
+        )
+    )
+
+    if Confirm.ask("Would you like to enter your Personal Access Token now?", default=True):
+        from quantum_lens.cli_auth import login
+        try:
+            login(token=None, api_url=get_api_url())
+            console.print("[bold green]✓ Initial setup complete! Saved to ~/.qlens/config.json[/bold green]\n")
+            time.sleep(1.0)
+        except Exception as e:
+            console.print(f"[bold yellow]Initial setup skipped:[/] {e}\n")
+
+
 def interactive_menu():
     """Main CLI launcher loop with non-blocking Express Scan mode."""
+    ensure_initial_token_setup()
     while True:
         console.clear()
         render_logo(console)
 
+        active_token = get_active_token()
+        if active_token:
+            token_prefix = active_token[:13] + "..." if len(active_token) > 13 else active_token
+            console.print(f"[bold green]● Authenticated Personal Access Token:[/] [bold cyan]{token_prefix}[/bold cyan]\n")
+        else:
+            console.print(
+                "[bold yellow]⚠️ Personal Access Token (PAT) not configured.[/bold yellow] "
+                "[dim]Run option [0] to log in and pair your CLI with the cloud dashboard.[/dim]\n"
+            )
+
         console.print("[bold cyan]Select an operation from the options below:[/bold cyan]\n")
+        console.print("  [bold green][0][/bold green] [bold white]🔑 Login & Pair Personal Access Token (PAT)[/bold white]")
         console.print("  [bold green][1][/bold green] [bold white]🚀 Express Scan & Dashboard (Current Directory '.' - Instant)[/bold white]")
         console.print("  [bold green][2][/bold green] [bold white]📁 Scan Specific Target Directory[/bold white]")
         console.print("  [bold green][3][/bold green] [bold white]⚙️  Advanced Scan (Custom X/Y/Z, Port & Server Settings)[/bold white]")
@@ -238,9 +313,18 @@ def interactive_menu():
         console.print("  [bold green][8][/bold green] [bold white]📖 Command-Line Options & Cheat Sheet[/bold white]")
         console.print("  [bold red][9][/bold red] [bold white]❌ Exit[/bold white]\n")
 
-        choice = Prompt.ask("Enter option number", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1", show_choices=False)
+        choice = Prompt.ask("Enter option number", choices=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1", show_choices=False)
 
-        if choice == "1":
+        if choice == "0":
+            console.clear()
+            render_logo(console)
+            from quantum_lens.cli_auth import login
+            try:
+                login(token=None, api_url=get_api_url())
+            except Exception as e:
+                console.print(f"[bold red]Authentication Error:[/] {e}")
+            Prompt.ask("\nPress Enter to return to main menu", default="")
+        elif choice == "1":
             console.clear()
             render_logo(console)
             console.print("[bold cyan]🚀 Starting Express Cryptographic Scan & Dashboard on '.'[/bold cyan]\n")
@@ -347,6 +431,89 @@ def export_cbom(target_directory: str, output_path: str):
     console.print(f"[bold green]✓ CycloneDX 1.6 CBOM successfully exported to:[/] [yellow]{output_path}[/yellow]")
 
 
+def sync_scan_report_to_cloud(
+    target_path: Path,
+    shelf_life: float,
+    migration_time: float,
+    crqc_timeline: float,
+    findings: list,
+    risk_results: list,
+    blast_alerts: list,
+    cbom_doc: dict,
+    agility_score: float,
+):
+    """
+    Ingests scan findings to QuantumLens cloud server using stored Personal Access Token (PAT).
+    Prints report URL to terminal and opens report URL in web browser.
+    """
+    token = get_active_token()
+    api_url = get_api_url()
+
+    if not token:
+        console.print(
+            "\n[bold yellow]⚠️ Cloud Sync Warning:[/] No Personal Access Token found in ~/.qlens/config.json or QLENS_API_KEY. "
+            "Scan results saved locally. Run [bold cyan]qlens auth login[/bold cyan] to enable dashboard synchronization."
+        )
+        return None
+
+    console.print("\n[bold cyan]☁️ Synchronizing scan report to QuantumLens Cloud API...[/bold cyan]")
+
+    hndl_count = sum(1 for r in risk_results if getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")))
+    mosca_breach = any(getattr(r, "is_hndl_threat", False) or (isinstance(r, dict) and r.get("is_hndl_threat")) for r in risk_results)
+
+    risk_data = [r.to_dict() if hasattr(r, "to_dict") else r for r in risk_results]
+    blast_data = [b.to_dict() if hasattr(b, "to_dict") else b for b in blast_alerts]
+
+    payload = {
+        "projectName": target_path.name,
+        "targetPath": str(target_path),
+        "totalAssets": len(findings),
+        "hndlCritical": hndl_count,
+        "shelfLifeX": shelf_life,
+        "migrationTimeY": migration_time,
+        "crqcTimelineZ": crqc_timeline,
+        "moscaBreach": mosca_breach,
+        "cryptoAgility": agility_score,
+        "blastRadius": blast_data,
+        "cbomPayload": cbom_doc,
+        "riskResults": risk_data,
+        "blastAlerts": blast_data,
+    }
+
+    endpoint = f"{api_url.rstrip('/')}/api/scans"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "User-Agent": "QuantumLens-CLI/1.6.0",
+    }
+
+    try:
+        res = requests.post(endpoint, json=payload, headers=headers, timeout=8.0)
+        if res.status_code in (200, 201):
+            data = res.json()
+            report_url = data.get("url") or f"{api_url}/report/{data.get('scanId')}"
+            console.print(
+                Panel(
+                    f"[bold green]✓ Scan Report Successfully Synchronized![/bold green]\n\n"
+                    f"[white]Cloud Report URL:[/white] [bold cyan underline]{report_url}[/bold cyan underline]\n"
+                    f"[white]Scan ID:[/white] [dim]{data.get('scanId')}[/dim]",
+                    title="[bold green]QuantumLens Cloud Sync[/bold green]",
+                    border_style="green",
+                )
+            )
+            try:
+                webbrowser.open(report_url)
+            except Exception:
+                pass
+            return report_url
+        else:
+            console.print(f"[bold yellow]⚠️ Cloud Sync Server Error (HTTP {res.status_code}):[/bold yellow] {res.text}")
+    except Exception as e:
+        console.print(f"[bold yellow]⚠️ Cloud Sync Server Unreachable:[/] Could not connect to {api_url} ({str(e)})")
+
+    return None
+
+
 def execute_scan(
     target_directory: str,
     shelf_life: float,
@@ -362,6 +529,9 @@ def execute_scan(
     if not target_path.exists():
         console.print(f"[bold red]Error:[/] Target path '{target_directory}' does not exist.")
         raise typer.Exit(code=1)
+
+    # Perform one-time initial PAT token setup if unauthenticated
+    ensure_initial_token_setup()
 
     console.print(
         Panel.fit(
@@ -541,6 +711,19 @@ def execute_scan(
         risk_results=risk_results,
         blast_alerts=blast_alerts,
         cbom=cbom_doc,
+        agility_score=agility_score,
+    )
+
+    # Perform authenticated PAT scan report synchronization to cloud server
+    sync_scan_report_to_cloud(
+        target_path=target_path,
+        shelf_life=shelf_life,
+        migration_time=migration_time,
+        crqc_timeline=crqc_timeline,
+        findings=findings,
+        risk_results=risk_results,
+        blast_alerts=blast_alerts,
+        cbom_doc=cbom_doc,
         agility_score=agility_score,
     )
 
