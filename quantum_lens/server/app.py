@@ -316,6 +316,7 @@ async def create_personal_access_token(req: CreateTokenRequest = Body(...)):
                 
             pat_res = db["personal_access_tokens"].insert_one({
                 "name": req.name or "CLI Access Token",
+                "token": full_token,
                 "tokenHash": token_hash,
                 "tokenPrefix": token_prefix,
                 "userEmail": user_email.strip().lower(),
