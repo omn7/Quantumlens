@@ -17,9 +17,9 @@ const COLORS = {
   blue: '#2563eb',
   sky: '#38bdf8',
   cyan: '#2563eb',
-  amber: '#f59e0b',
-  red: '#f43f5e',
-  mint: '#10b981',
+  amber: '#3b82f6',
+  red: '#2563eb',
+  mint: '#60a5fa',
   slate: '#475569',
 }
 
@@ -451,7 +451,7 @@ export default function Dashboard() {
         {/* Bottom Sidebar Profile / AI Card */}
         <div style={{ borderTop: '1px solid #232b3c', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div style={{ backgroundColor: '#171d29', border: '1px solid #232b3c', borderRadius: '10px', padding: '0.75rem', fontSize: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#10b981', fontWeight: '600', marginBottom: '0.2rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#3b82f6', fontWeight: '600', marginBottom: '0.2rem' }}>
               <Sparkles size={13} /> Air-Gapped AI Model
             </div>
             <div style={{ color: '#94a3b8', fontSize: '0.7rem' }}>qwen2.5-coder:1.5b</div>
@@ -486,7 +486,7 @@ export default function Dashboard() {
 
           {/* Connection Status & Export Toolbar */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <span className={`badge ${isLiveServerConnected ? 'badge-success' : 'badge-info'}`} style={{ borderRadius: '9999px', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
+            <span className="badge badge-info" style={{ borderRadius: '9999px', padding: '0.3rem 0.75rem', fontSize: '0.75rem' }}>
               {isLiveServerConnected ? '● Live CLI Engine Connected' : '● Standalone UI Mode'}
             </span>
             <button className="btn btn-secondary btn-sm" style={{ borderRadius: '8px', padding: '0.45rem 0.85rem' }} onClick={() => handleExportCBOM('JSON')}>
@@ -565,7 +565,7 @@ export default function Dashboard() {
                     <InfoTooltip text="Adjust sliders to dynamically re-evaluate X+Y > Z Harvest-Now-Decrypt-Later threats in real-time." />
                   </h3>
                 </div>
-                <span className={`badge ${isHndlActive ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}>
+                <span className="badge badge-info" style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}>
                   {isHndlActive ? `HNDL THREAT ACTIVE: ${sumXY}y > ${crqcTimelineZ}y` : `SYSTEM SAFE: ${sumXY}y ≤ ${crqcTimelineZ}y`}
                 </span>
               </div>
@@ -616,7 +616,7 @@ export default function Dashboard() {
                       CRQC Arrival (Z):
                       <InfoTooltip text="Estimated years until a Cryptographically Relevant Quantum Computer arrives" />
                     </span>
-                    <span style={{ color: 'var(--color-warning)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{crqcTimelineZ} Years</span>
+                    <span style={{ color: 'var(--color-primary)', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>{crqcTimelineZ} Years</span>
                   </div>
                   <input 
                     type="range" 
@@ -624,7 +624,7 @@ export default function Dashboard() {
                     max="20" 
                     value={crqcTimelineZ} 
                     onChange={e => setCrqcTimelineZ(Number(e.target.value))}
-                    style={{ width: '100%', accentColor: 'var(--color-warning)', cursor: 'pointer' }}
+                    style={{ width: '100%', accentColor: 'var(--color-primary)', cursor: 'pointer' }}
                   />
                 </div>
               </div>
@@ -658,7 +658,7 @@ export default function Dashboard() {
               <div className="chart-container glass-card">
                 <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <AlertTriangle size={18} style={{ color: 'var(--color-warning)' }} /> 
+                    <AlertTriangle size={18} style={{ color: 'var(--color-primary)' }} /> 
                     Cryptographic Risk Distribution
                   </span>
                   <InfoTooltip text="Breakdown of discovered cryptographic assets by risk severity: Critical HNDL, High Risk, or Quantum Safe." />
@@ -698,7 +698,7 @@ export default function Dashboard() {
               <div className="chart-container glass-card">
                 <div className="chart-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Zap size={18} style={{ color: 'var(--color-warning)' }} /> 
+                    <Zap size={18} style={{ color: 'var(--color-primary)' }} /> 
                     5-Area Blast Radius Heatmap
                   </span>
                   <InfoTooltip text="Radar visual analyzing non-encryption vulnerability density across 5 architectural deployment areas." />
@@ -708,7 +708,7 @@ export default function Dashboard() {
                     <PolarGrid stroke="#162234" />
                     <PolarAngleAxis dataKey="area" tick={{ fill: '#94a3b8', fontSize: 11 }} />
                     <PolarRadiusAxis tick={{ fill: '#475569', fontSize: 10 }} axisLine={false} />
-                    <Radar name="Alerts" dataKey="alerts" stroke={COLORS.amber} fill={COLORS.amber} fillOpacity={0.25} strokeWidth={2} />
+                    <Radar name="Alerts" dataKey="alerts" stroke={COLORS.blue} fill={COLORS.blue} fillOpacity={0.25} strokeWidth={2} />
                     <Tooltip contentStyle={tooltipStyle} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -764,7 +764,6 @@ export default function Dashboard() {
                 </thead>
                 <tbody>
                   {filtered.map((r, i) => {
-                    const badgeClass = (isHndlActive && r.is_hndl_threat) ? 'badge-danger' : r.is_quantum_safe ? 'badge-success' : 'badge-warning'
                     return (
                       <tr key={i}>
                         <td className="cell-file">
@@ -774,8 +773,8 @@ export default function Dashboard() {
                         <td style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{r.algorithm}</td>
                         <td className="cell-mono" style={{ textTransform: 'uppercase', color: 'var(--text-muted)', fontSize: '0.72rem' }}>{r.primitive_class}</td>
                         <td className="cell-mono" style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>{sumXY}y</td>
-                        <td><span className={`badge ${badgeClass}`}>{isHndlActive && r.is_hndl_threat ? 'CRITICAL HNDL' : r.risk_level}</span></td>
-                        <td className="cell-mono" style={{ color: 'var(--color-success)', fontSize: '0.78rem' }}>{r.target_pqc}</td>
+                        <td><span className="badge badge-info">{isHndlActive && r.is_hndl_threat ? 'CRITICAL HNDL' : r.risk_level}</span></td>
+                        <td className="cell-mono" style={{ color: 'var(--color-primary)', fontSize: '0.78rem' }}>{r.target_pqc}</td>
                         <td>
                           <button 
                             className="btn btn-secondary btn-sm" 
@@ -814,11 +813,11 @@ export default function Dashboard() {
             </div>
             <div className="blast-grid">
               {data.blast_alerts.map(area => (
-                <div key={area.area_id} className="glass-card blast-card" style={{ borderColor: 'var(--color-warning)' }}>
+                <div key={area.area_id} className="glass-card blast-card" style={{ borderColor: 'var(--border-light)' }}>
                   <div className="blast-card-header">
-                    <span className="badge badge-warning">Area {area.area_id} — {area.area_name}</span>
+                    <span className="badge badge-info">Area {area.area_id} — {area.area_name}</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-warning)' }}>Alert Active</span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#94a3b8' }}>Alert Active</span>
                       <InfoTooltip text={area.remediation_guidance} />
                     </div>
                   </div>

@@ -13,12 +13,12 @@
   --color-primary-glow: rgba(37, 99, 235, 0.15);
   --color-cyan: #3b82f6;           /* Unified Blue */
   --color-cyan-glow: rgba(59, 130, 246, 0.15);
-  --color-success: #10b981;        /* Subtle Emerald Green */
-  --color-success-glow: rgba(16, 185, 129, 0.12);
-  --color-error: #f43f5e;          /* Subtle Rose Red */
-  --color-error-glow: rgba(244, 63, 94, 0.12);
-  --color-warning: #f59e0b;        /* Subtle Amber Gold */
-  --color-warning-glow: rgba(245, 158, 11, 0.12);
+  --color-success: #3b82f6;        /* Unified Royal Blue */
+  --color-success-glow: rgba(37, 99, 235, 0.15);
+  --color-error: #3b82f6;          /* Unified Royal Blue */
+  --color-error-glow: rgba(37, 99, 235, 0.15);
+  --color-warning: #3b82f6;        /* Unified Royal Blue */
+  --color-warning-glow: rgba(37, 99, 235, 0.15);
   --color-accent: #3b82f6;         /* Bright Blue Accent */
   
   /* Texts */
@@ -937,28 +937,10 @@ pre {
   display: inline-block;
 }
 
-.badge-danger {
-  background-color: var(--color-error-glow);
-  color: var(--color-error);
-  border-color: var(--color-error);
-}
-
-.badge-warning {
-  background-color: var(--color-warning-glow);
-  color: var(--color-warning);
-  border-color: var(--color-warning);
-}
-
-.badge-success {
-  background-color: var(--color-success-glow);
-  color: var(--color-success);
-  border-color: var(--color-success);
-}
-
-.badge-info {
-  background-color: rgba(34, 211, 238, 0.1);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+.badge-danger, .badge-warning, .badge-success, .badge-info {
+  background-color: rgba(37, 99, 235, 0.15);
+  color: #3b82f6;
+  border-color: #2563eb;
 }
 
 /* 5-Area Blast Radius Scorecard Grid */
