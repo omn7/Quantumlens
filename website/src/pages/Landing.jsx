@@ -7,6 +7,7 @@ import {
   Sliders, TrendingUp, AlertTriangle, ChevronRight, ChevronDown, FileJson
 } from 'lucide-react'
 import './Landing.css'
+import SpotlightCard from '../components/SpotlightCard'
 
 const PIP_INSTALL_CMD = "pip install quantumlens";
 const WINDOWS_INSTALL_CMD = "powershell -c \"iwr https://quantumlens.io/install.ps1 | iex\"";
@@ -15,6 +16,46 @@ const UNIX_INSTALL_CMD = "curl -fsSL https://quantumlens.io/install.sh | bash";
 export default function Landing() {
   const [copiedText, setCopiedText] = useState('');
   const [featuresTab, setFeaturesTab] = useState('core'); // core, mosca, blast
+  
+  // Cryptographic Overview Simulation State
+  const [simPreset, setSimPreset] = useState('finance'); // finance, healthcare, gov, modern, custom
+  const [simX, setSimX] = useState(15); // Shelf life X (years)
+  const [simY, setSimY] = useState(5);  // Migration time Y (years)
+  const [simZ, setSimZ] = useState(8);  // CRQC arrival Z (years)
+  const [isSimRunning, setIsSimRunning] = useState(false);
+
+  // Derived simulation metrics
+  const totalXY = simX + simY;
+  const hndlExposure = Math.max(0, totalXY - simZ);
+  const isVulnerable = totalXY > simZ;
+  const agilityScore = isVulnerable ? Math.max(42, 98 - hndlExposure * 3) : 98;
+  const criticalAssets = isVulnerable ? Math.min(36, 10 + hndlExposure * 2) : 2;
+  const eccAssets = isVulnerable ? 14 : 4;
+  const pqcAssets = isVulnerable ? Math.max(4, 46 - criticalAssets - eccAssets) : 40;
+  const totalAssets = criticalAssets + eccAssets + pqcAssets;
+  const criticalPercent = Math.round((criticalAssets / totalAssets) * 100);
+  const eccPercent = Math.round((eccAssets / totalAssets) * 100);
+  const pqcPercent = 100 - criticalPercent - eccPercent;
+
+  const handleSelectPreset = (preset) => {
+    setSimPreset(preset);
+    if (preset === 'finance') {
+      setSimX(15); setSimY(5); setSimZ(8);
+    } else if (preset === 'healthcare') {
+      setSimX(20); setSimY(4); setSimZ(9);
+    } else if (preset === 'gov') {
+      setSimX(25); setSimY(7); setSimZ(7);
+    } else if (preset === 'modern') {
+      setSimX(2); setSimY(1); setSimZ(10);
+    }
+  };
+
+  const triggerSimPulse = () => {
+    setIsSimRunning(true);
+    setTimeout(() => {
+      setIsSimRunning(false);
+    }, 600);
+  };
   
   // OS Quick Install Toggles
   const [installerOS, setInstallerOS] = useState('pip'); // pip, windows, unix
@@ -92,16 +133,11 @@ export default function Landing() {
         <div className="container">
           <div className="landing-hero-grid">
             
-            {/* Left Column: Headline, Subtitle, Minimal CTAs & Quick Install */}
+            {/* Left Column: Headline, Subtitle, Minimal CTAs */}
             <div className="landing-hero-left">
-              <div className="hero-status-pill">
-                <span className="hero-status-dot" />
-                <span>NIST FIPS 203/204/205 READY &bull; OWASP CYCLONEDX v1.6</span>
-              </div>
-
               <h1 className="hero-main-heading">
-                Discover Every Cipher.<br />
-                <span className="hero-italic-phrase">Eliminate Quantum Risk.</span>
+                <span className="hero-line-large">Discover Every Cipher.</span>
+                <span className="hero-line-small">Eliminate Quantum Risk.</span>
               </h1>
 
               <p className="hero-main-subtitle">
@@ -120,40 +156,11 @@ export default function Landing() {
                   <TerminalIcon size={15} />
                   <span>One-Command Install</span>
                 </a>
-              </div>
 
-              {/* Minimal pip Install Bar */}
-              <div className="hero-install-bar">
-                <span className="hero-install-code">
-                  <code>{PIP_INSTALL_CMD}</code>
-                </span>
-                <button 
-                  className="hero-copy-btn" 
-                  onClick={() => handleCopy(PIP_INSTALL_CMD, 'hero-install')}
-                  title="Copy Command"
-                >
-                  {copiedText === 'hero-install' ? <Check size={14} /> : <Copy size={14} />}
-                </button>
-              </div>
-
-              {/* Low-Opacity Mini Specs */}
-              <div className="hero-mini-specs">
-                <div className="mini-spec-item">
-                  <span className="mini-spec-dot" />
-                  <span><strong>40+</strong> Primitives</span>
-                </div>
-                <div className="mini-spec-item">
-                  <span className="mini-spec-dot" />
-                  <span><strong>5 Areas</strong> Blast Radius</span>
-                </div>
-                <div className="mini-spec-item">
-                  <span className="mini-spec-dot" />
-                  <span><strong>10+</strong> Languages</span>
-                </div>
-                <div className="mini-spec-item">
-                  <span className="mini-spec-dot" />
-                  <span><strong>100%</strong> Air-Gapped</span>
-                </div>
+                <Link to="/docs" className="btn-minimal-accent">
+                  <Sparkles size={15} />
+                  <span>Cryptographic Docs</span>
+                </Link>
               </div>
             </div>
 
@@ -315,23 +322,115 @@ export default function Landing() {
                 <span className="posture-top-title">Cryptographic Posture Overview</span>
                 <div className="posture-live-pill">
                   <span className="posture-live-dot" />
-                  <span>Live Audit</span>
+                  <span>Live Simulation</span>
                 </div>
               </div>
 
               <div className="posture-top-right">
                 <div className="posture-filter-btn">
                   <Clock size={13} />
-                  <span>Last 30 Days</span>
+                  <span>Active Parameters</span>
                 </div>
                 <Link to="/dashboard" className="posture-filter-btn" style={{ borderColor: '#c7d2fe', color: '#4f46e5' }}>
                   <Sliders size={13} />
-                  <span>Inspect Parameters</span>
+                  <span>Launch Deep Inspector</span>
                 </Link>
               </div>
             </div>
 
-            {/* 3-Column Bluish-White Grid */}
+            {/* Interactive Simulation Controls Bar */}
+            <div className="posture-sim-bar">
+              <div className="sim-scenarios-row">
+                <div className="sim-scenarios-label">
+                  <Activity size={15} color="#6366f1" />
+                  <span>Mosca Simulation Scenario</span>
+                </div>
+                <div className="sim-scenarios-pills">
+                  <button 
+                    className={`sim-btn-preset ${simPreset === 'finance' ? 'active' : ''}`}
+                    onClick={() => handleSelectPreset('finance')}
+                  >
+                    Banking / Financial Core
+                  </button>
+                  <button 
+                    className={`sim-btn-preset ${simPreset === 'healthcare' ? 'active' : ''}`}
+                    onClick={() => handleSelectPreset('healthcare')}
+                  >
+                    Healthcare EHR Records
+                  </button>
+                  <button 
+                    className={`sim-btn-preset ${simPreset === 'gov' ? 'active' : ''}`}
+                    onClick={() => handleSelectPreset('gov')}
+                  >
+                    Government Identity
+                  </button>
+                  <button 
+                    className={`sim-btn-preset ${simPreset === 'modern' ? 'active' : ''}`}
+                    onClick={() => handleSelectPreset('modern')}
+                  >
+                    Zero-Trust PQC API
+                  </button>
+                </div>
+              </div>
+
+              <div className="sim-sliders-row">
+                <div className="sim-slider-group">
+                  <div className="sim-slider-header">
+                    <span>Shelf-Life (X):</span>
+                    <strong>{simX} Years</strong>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="1" 
+                    max="30" 
+                    value={simX} 
+                    onChange={(e) => { setSimX(Number(e.target.value)); setSimPreset('custom'); }}
+                    className="sim-range-input" 
+                  />
+                </div>
+
+                <div className="sim-slider-group">
+                  <div className="sim-slider-header">
+                    <span>Migration Time (Y):</span>
+                    <strong>{simY} Years</strong>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="1" 
+                    max="15" 
+                    value={simY} 
+                    onChange={(e) => { setSimY(Number(e.target.value)); setSimPreset('custom'); }}
+                    className="sim-range-input" 
+                  />
+                </div>
+
+                <div className="sim-slider-group">
+                  <div className="sim-slider-header">
+                    <span>CRQC Arrival (Z):</span>
+                    <strong>{simZ} Years</strong>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="3" 
+                    max="20" 
+                    value={simZ} 
+                    onChange={(e) => { setSimZ(Number(e.target.value)); setSimPreset('custom'); }}
+                    className="sim-range-input" 
+                  />
+                </div>
+
+                <button 
+                  className={`sim-pulse-btn ${isSimRunning ? 'running' : ''}`}
+                  onClick={triggerSimPulse}
+                  title="Recalculate Cryptographic Vectors"
+                >
+                  <Activity size={14} />
+                  <span>{isSimRunning ? 'Simulating...' : 'Simulate Scan'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 3-Column Bluish-White Grid Driven by Live Simulation */}
             <div className="posture-grid">
               
               {/* Card 1: Primitives Breakdown */}
@@ -339,29 +438,33 @@ export default function Landing() {
                 <div>
                   <div className="posture-card-heading-row">
                     <span className="posture-card-title">Cryptographic Inventory</span>
-                    <span className="sample-pill-badge badge-decline">18 Critical</span>
+                    {isVulnerable ? (
+                      <span className="sample-pill-badge badge-decline">{criticalAssets} Critical</span>
+                    ) : (
+                      <span className="sample-pill-badge badge-success">Quantum Safe</span>
+                    )}
                   </div>
-                  <div className="posture-big-number">42 Assets Mapped</div>
+                  <div className="posture-big-number">{totalAssets} Assets Mapped</div>
                   
                   {/* Segmented Palette Bar */}
                   <div className="posture-seg-bar">
-                    <div className="seg-indigo" style={{ width: '43%' }} title="RSA Classical" />
-                    <div className="seg-purple" style={{ width: '33%' }} title="ECC Classical" />
-                    <div className="seg-cyan" style={{ width: '24%' }} title="NIST PQC Target" />
+                    <div className="seg-indigo" style={{ width: `${criticalPercent}%` }} title={`RSA Classical (${criticalPercent}%)`} />
+                    <div className="seg-purple" style={{ width: `${eccPercent}%` }} title={`ECC Classical (${eccPercent}%)`} />
+                    <div className="seg-cyan" style={{ width: `${pqcPercent}%` }} title={`NIST PQC Target (${pqcPercent}%)`} />
                   </div>
 
                   <div className="posture-list">
                     <div className="posture-row">
                       <span>RSA-2048 / 4096 (Classical)</span>
-                      <strong style={{ color: '#dc2626' }}>18 Assets</strong>
+                      <strong style={{ color: criticalAssets > 5 ? '#dc2626' : '#64748b' }}>{criticalAssets} Assets</strong>
                     </div>
                     <div className="posture-row">
                       <span>ECDSA / ECDH P-256 (ECC)</span>
-                      <strong style={{ color: '#a855f7' }}>14 Assets</strong>
+                      <strong style={{ color: '#a855f7' }}>{eccAssets} Assets</strong>
                     </div>
                     <div className="posture-row">
                       <span>ML-KEM / ML-DSA (NIST PQC)</span>
-                      <strong style={{ color: '#16a34a' }}>10 Assets</strong>
+                      <strong style={{ color: '#16a34a' }}>{pqcAssets} Assets</strong>
                     </div>
                   </div>
                 </div>
@@ -372,34 +475,38 @@ export default function Landing() {
                 <div>
                   <div className="posture-card-heading-row">
                     <span className="posture-card-title">Mosca's Theorem (X + Y &gt; Z)</span>
-                    <span className="sample-pill-badge badge-decline">Active HNDL</span>
+                    {isVulnerable ? (
+                      <span className="sample-pill-badge badge-decline">Active HNDL</span>
+                    ) : (
+                      <span className="sample-pill-badge badge-success">Protected</span>
+                    )}
                   </div>
-                  <div className="posture-big-number" style={{ color: '#dc2626' }}>
-                    7 Years <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>HNDL Window</span>
+                  <div className="posture-big-number" style={{ color: isVulnerable ? '#dc2626' : '#16a34a' }}>
+                    {hndlExposure} Years <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>{isVulnerable ? 'HNDL Window' : 'Margin of Safety'}</span>
                   </div>
 
-                  {/* Simulated Line Curve */}
+                  {/* Simulated Dynamic Line Curve */}
                   <div style={{ height: '70px', width: '100%', margin: '0.5rem 0' }}>
                     <svg viewBox="0 0 300 70" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
                       <defs>
                         <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
-                          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                          <stop offset="0%" stopColor={isVulnerable ? "#dc2626" : "#16a34a"} stopOpacity="0.25" />
+                          <stop offset="100%" stopColor={isVulnerable ? "#dc2626" : "#16a34a"} stopOpacity="0.0" />
                         </linearGradient>
                       </defs>
                       <path d="M 0 55 Q 40 35, 80 40 T 160 20 T 230 45 T 300 10 L 300 70 L 0 70 Z" fill="url(#curveGrad)" />
-                      <path d="M 0 55 Q 40 35, 80 40 T 160 20 T 230 45 T 300 10" fill="none" stroke="#6366f1" strokeWidth="2.2" />
+                      <path d="M 0 55 Q 40 35, 80 40 T 160 20 T 230 45 T 300 10" fill="none" stroke={isVulnerable ? "#dc2626" : "#16a34a"} strokeWidth="2.2" />
                     </svg>
                   </div>
 
                   <div className="posture-list">
                     <div className="posture-row">
                       <span>Shelf-Life (X) + Migration (Y)</span>
-                      <strong>15.0 Years</strong>
+                      <strong>{totalXY}.0 Years</strong>
                     </div>
                     <div className="posture-row">
                       <span>CRQC Threat Arrival (Z)</span>
-                      <strong>8.0 Years</strong>
+                      <strong>{simZ}.0 Years</strong>
                     </div>
                   </div>
                 </div>
@@ -410,28 +517,38 @@ export default function Landing() {
                 <div>
                   <div className="posture-card-heading-row">
                     <span className="posture-card-title">Infrastructure Blast Radius</span>
-                    <span className="sample-pill-badge badge-success">92% Checked</span>
+                    <span className={`sample-pill-badge ${agilityScore >= 85 ? 'badge-success' : 'badge-decline'}`}>
+                      {agilityScore >= 85 ? `${agilityScore}% Agility` : 'Action Required'}
+                    </span>
                   </div>
                   <div className="posture-big-number">
-                    88 <span style={{ fontSize: '0.95rem', color: '#64748b', fontWeight: 500 }}>/ 100 Agility</span>
+                    {agilityScore} <span style={{ fontSize: '0.95rem', color: '#64748b', fontWeight: 500 }}>/ 100 Agility</span>
                   </div>
 
                   <div className="posture-list" style={{ gap: '0.65rem' }}>
                     <div className="posture-row">
                       <span>Database VARCHAR Caps</span>
-                      <strong style={{ color: '#16a34a' }}>SAFE</strong>
+                      <strong style={{ color: isVulnerable && simX > 15 ? '#d97706' : '#16a34a' }}>
+                        {isVulnerable && simX > 15 ? 'WARN' : 'SAFE'}
+                      </strong>
                     </div>
                     <div className="posture-row">
                       <span>JWT Cookie 4 KB Limit</span>
-                      <strong style={{ color: '#16a34a' }}>PASS</strong>
+                      <strong style={{ color: isVulnerable && simY > 4 ? '#d97706' : '#16a34a' }}>
+                        {isVulnerable && simY > 4 ? '1 WARN' : 'PASS'}
+                      </strong>
                     </div>
                     <div className="posture-row">
                       <span>Network MTU 1500 Fragment</span>
-                      <strong style={{ color: '#d97706' }}>1 WARN</strong>
+                      <strong style={{ color: isVulnerable ? '#d97706' : '#16a34a' }}>
+                        {isVulnerable ? '1 WARN' : 'PASS'}
+                      </strong>
                     </div>
                     <div className="posture-row">
                       <span>Edge MCU RAM Footprint</span>
-                      <strong style={{ color: '#16a34a' }}>OK</strong>
+                      <strong style={{ color: isVulnerable && simX > 20 ? '#dc2626' : '#16a34a' }}>
+                        {isVulnerable && simX > 20 ? 'FAIL' : 'OK'}
+                      </strong>
                     </div>
                   </div>
                 </div>
@@ -444,7 +561,7 @@ export default function Landing() {
               <div>Standard: <strong>NIST FIPS 203 / 204 / 205</strong></div>
               <div>CBOM: <strong>OWASP CycloneDX v1.6</strong></div>
               <div>Discovery: <strong>ELF &amp; PE Binaries + AST</strong></div>
-              <div>Status: <strong style={{ color: '#16a34a' }}>Audit Complete</strong></div>
+              <div>Status: <strong style={{ color: isVulnerable ? '#dc2626' : '#16a34a' }}>{isVulnerable ? 'HNDL Risk Active' : 'Quantum Safe'}</strong></div>
             </div>
 
           </div>
@@ -461,7 +578,7 @@ export default function Landing() {
               <Zap size={13} />
               <span>Workflow Pipeline</span>
             </div>
-            <h2 className="block-heading">Four Steps to <span className="italic-accent">Post-Quantum Agility</span></h2>
+            <h2 className="block-heading">Four Steps to <span className="text-accent-cyan">Post-Quantum Agility</span></h2>
             <p className="block-subtitle">
               From automated repository discovery to validated NIST FIPS compliance in an integrated developer pipeline.
             </p>
@@ -496,14 +613,14 @@ export default function Landing() {
             ].map((s) => {
               const IconComp = s.icon
               return (
-                <div key={s.num} className="workflow-step-card">
+                <SpotlightCard key={s.num} className="workflow-step-card" spotlightColor="rgba(56, 189, 248, 0.25)">
                   <div className="workflow-step-icon">
                     <IconComp size={20} />
                   </div>
                   <span className="workflow-step-num">Step {s.num}</span>
                   <h3 className="workflow-step-title">{s.title}</h3>
                   <p className="workflow-step-desc">{s.desc}</p>
-                </div>
+                </SpotlightCard>
               )
             })}
           </div>
@@ -520,7 +637,7 @@ export default function Landing() {
               <div className="remediation-header-text">
                 <span className="remediation-tag-pill">Code Remediation Engine</span>
                 <h2 className="remediation-title-clean">
-                  Turn Classical Vulnerabilities into <span className="italic-accent-indigo">Quantum-Safe Code</span>
+                  Turn Classical Vulnerabilities into <span className="text-accent-indigo">Quantum-Safe Code</span>
                 </h2>
                 <p className="remediation-desc-clean">
                   A detected classical cipher isn't a dead end. QuantumLens inspects protocol context, 
@@ -608,7 +725,7 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
               <Package size={13} />
               <span>Automated Setup</span>
             </div>
-            <h2 className="block-heading">One-Command <span className="italic-accent">System Setup</span></h2>
+            <h2 className="block-heading">One-Command <span className="text-accent-cyan">System Setup</span></h2>
             <p className="block-subtitle">
               Install QuantumLens via pip or fetch precompiled CLI binaries directly to your workstation or CI/CD container.
             </p>
@@ -716,14 +833,14 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
 
 
       {/* ─── BLOCK 6: CORE CAPABILITIES TABS ─── */}
-      <section id="capabilities" className="landing-block">
+      <section id="capabilities" className="landing-block" style={{ paddingBottom: '6rem' }}>
         <div className="container">
           <div className="block-header-center">
             <div className="block-tag">
               <Layers size={13} />
               <span>Core Capabilities</span>
             </div>
-            <h2 className="block-heading">Enterprise <span className="italic-accent">Cryptographic Intelligence</span></h2>
+            <h2 className="block-heading">Enterprise <span className="text-accent-cyan">Cryptographic Intelligence</span></h2>
             <p className="block-subtitle">
               Engineered for DevSecOps, enterprise security architects, and compliance teams preparing for Quantum Day.
             </p>
@@ -904,29 +1021,6 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
             )}
           </div>
 
-        </div>
-      </section>
-
-
-      {/* ─── BLOCK 7: BOTTOM CONVERSION BANNER ─── */}
-      <section className="landing-block" style={{ paddingBottom: '6rem' }}>
-        <div className="container">
-          <div className="conversion-banner-clean">
-            <h2 className="conversion-title-clean">Protect Your Infrastructure <span className="italic-accent">Before Quantum Day</span></h2>
-            <p className="conversion-desc-clean">
-              Install QuantumLens in under 30 seconds and map your enterprise cryptographic attack surface.
-            </p>
-            <div className="hero-btn-group" style={{ justifyContent: 'center', marginBottom: 0 }}>
-              <Link to="/dashboard" className="btn-minimal-primary">
-                <span>Launch Interactive Dashboard</span>
-                <ArrowRight size={15} />
-              </Link>
-              <Link to="/docs" className="btn-minimal-secondary">
-                <FileCode2 size={15} />
-                <span>Read Full Documentation</span>
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -1,0 +1,43 @@
+.card-spotlight {
+  position: relative;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(12, 19, 34, 0.85);
+  overflow: hidden;
+  --mouse-x: 0px;
+  --mouse-y: 0px;
+  --spotlight-color: rgba(56, 189, 248, 0.2);
+  transition: border-color 0.3s ease, transform 0.25s ease;
+}
+
+.card-spotlight:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: translateY(-3px);
+}
+
+.card-spotlight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+    450px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-color),
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-spotlight:hover::before {
+  opacity: 1;
+}
+
+.card-spotlight > * {
+  position: relative;
+  z-index: 2;
+}
