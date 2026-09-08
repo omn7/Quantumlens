@@ -1,0 +1,1205 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Landing Page Scoped Styles & Beast Insights Modern SaaS Aesthetic
+   - Fonts: Plus Jakarta Sans / Inter & JetBrains Mono
+   - Palette: Obsidian Navy (#070a12) + Electric Sky Cyan (#38bdf8) + Royal Blue (#2563eb)
+   - White Color Combination: High-contrast white dashboard cards, white action buttons,
+     and crisp porcelain modules inspired by Beast Insights
+   - Ultra-smooth scrolling, responsive grid, and fluid micro-interactions
+   ───────────────────────────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth !important;
+}
+
+.landing-page-container {
+  --landing-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --landing-mono: 'JetBrains Mono', monospace;
+
+  /* Theme Accents */
+  --landing-bg-dark: #070a12;
+  --landing-bg-card-dark: #0c1322;
+  --landing-accent: #38bdf8;
+  --landing-accent-glow: rgba(56, 189, 248, 0.15);
+  --landing-blue: #2563eb;
+  --landing-blue-hover: #1d4ed8;
+  --landing-emerald: #10b981;
+  --landing-emerald-glow: rgba(16, 185, 129, 0.15);
+  --landing-coral: #f43f5e;
+  --landing-amber: #f59e0b;
+
+  /* Text Colors */
+  --landing-text-pure: #ffffff;
+  --landing-text-slate-100: #f1f5f9;
+  --landing-text-slate-300: #cbd5e1;
+  --landing-text-slate-400: #94a3b8;
+  --landing-text-slate-500: #64748b;
+  --landing-text-dark: #0f172a;
+  --landing-text-dark-muted: #475569;
+
+  /* High-Contrast White Module Styles (Beast Insights Inspired) */
+  --white-card-bg: #ffffff;
+  --white-card-border: #e2e8f0;
+  --white-card-subtle-bg: #f8fafc;
+  --white-card-hover: #f1f5f9;
+
+  font-family: var(--landing-font) !important;
+  color: var(--landing-text-slate-300);
+  line-height: 1.65;
+  background-color: var(--landing-bg-dark);
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Reset forced sharp corners for landing page elements */
+.landing-page-container * {
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.landing-page-container code,
+.landing-page-container pre,
+.landing-page-container .mono-font {
+  font-family: var(--landing-mono) !important;
+}
+
+/* ─── Ethereal Radial Mesh Background Glows ─── */
+.landing-bg-glow-top {
+  position: absolute;
+  top: -150px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1100px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 70%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.landing-bg-glow-middle {
+  position: absolute;
+  top: 1400px;
+  right: -200px;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.09) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 75%);
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Container Max-Width & Grid ─── */
+.landing-page-container .container {
+  max-width: 1440px !important;
+  width: 100% !important;
+  margin: 0 auto;
+  padding: 0 2.5rem !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Hero Section ─── */
+.landing-hero {
+  padding: 5rem 0 3.5rem;
+  text-align: center;
+  position: relative;
+}
+
+.landing-hero-center {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Technical Status Pill Badge */
+.landing-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.38rem 0.95rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 9999px !important;
+  color: var(--landing-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.12);
+  transition: all 0.25s ease;
+}
+
+.landing-status-pill:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-1px);
+}
+
+.landing-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50% !important;
+  background: var(--landing-accent);
+  box-shadow: 0 0 10px var(--landing-accent);
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* Bold Beast Insights Style Headline */
+.landing-hero-title {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--landing-text-pure);
+  margin-bottom: 1.5rem;
+  text-wrap: balance;
+}
+
+.landing-hero-title .hero-highlight {
+  background: linear-gradient(135deg, #38bdf8 0%, #60a5fa 50%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-hero-subtitle {
+  font-size: 1.22rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--landing-text-slate-400);
+  max-width: 780px;
+  margin: 0 auto 2.5rem;
+}
+
+/* Beast Insights Dual CTA Buttons */
+.landing-cta-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+/* Primary Dark Pill Button with Circular Blue Inset Arrow */
+.btn-beast-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.55rem 0.65rem 0.55rem 1.45rem;
+  background: #0b1120;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px !important;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.btn-beast-dark:hover {
+  background: #111a2f;
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 35px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-beast-arrow-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+  transition: transform 0.25s ease;
+}
+
+.btn-beast-dark:hover .btn-beast-arrow-circle {
+  transform: translateX(3px);
+  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+}
+
+/* Secondary White Glass Button Combination */
+.btn-beast-white {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.45rem;
+  background: #ffffff;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd;
+  border-radius: 9999px !important;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.15), 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.btn-beast-white:hover {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+  color: #0284c7 !important;
+  box-shadow: 0 8px 25px rgba(56, 189, 248, 0.25);
+  transform: translateY(-2px);
+}
+
+/* Quick pip Install Bar */
+.landing-install-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.45rem 0.65rem 0.45rem 1.15rem;
+  background: rgba(10, 17, 30, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  margin-bottom: 3.5rem;
+  backdrop-filter: blur(12px);
+}
+
+.landing-install-code {
+  font-size: 0.88rem;
+  color: var(--landing-accent);
+  font-weight: 500;
+}
+
+.landing-copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50% !important;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--landing-accent);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.landing-copy-btn:hover {
+  background: var(--landing-accent);
+  color: #04070d;
+}
+
+/* Four Spec Metric Counter Pills */
+.landing-specs-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.landing-spec-card {
+  background: rgba(12, 19, 34, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px !important;
+  padding: 1.15rem 1rem;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+}
+
+.landing-spec-card:hover {
+  border-color: rgba(56, 189, 248, 0.3);
+  transform: translateY(-2px);
+  background: rgba(12, 19, 34, 0.9);
+}
+
+.landing-spec-val {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--landing-text-pure);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.landing-spec-lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--landing-accent);
+  margin-top: 0.3rem;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Interactive Centerpiece App Showcase Card (Beast Insights Image 1 & 2)
+   Crisp Porcelain White Interior Container with Dark Navy Framing
+   ───────────────────────────────────────────────────────────────────────── */
+.landing-showcase-section {
+  padding: 2rem 0 5rem;
+  position: relative;
+}
+
+.showcase-glass-frame {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  padding: 12px;
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 35px 90px rgba(0, 0, 0, 0.65), 0 0 50px rgba(56, 189, 248, 0.12);
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* High-Contrast White App Card (Beast Insights Reference Style) */
+.showcase-white-card {
+  background: var(--white-card-bg);
+  color: var(--landing-text-dark);
+  border-radius: 18px !important;
+  padding: 2rem 2.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Top App Bar inside White Card */
+.showcase-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--white-card-border);
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.showcase-top-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.showcase-top-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--landing-text-dark);
+  letter-spacing: -0.02em;
+}
+
+.showcase-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 0.22rem 0.6rem;
+  border-radius: 9999px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.showcase-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: #10b981;
+}
+
+.showcase-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.showcase-filter-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--landing-text-dark-muted);
+  background: var(--white-card-subtle-bg);
+  border: 1px solid var(--white-card-border);
+  border-radius: 8px !important;
+  padding: 0.4rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.showcase-filter-pill:hover {
+  background: var(--white-card-hover);
+  color: var(--landing-text-dark);
+}
+
+.showcase-edit-btn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0284c7;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px !important;
+  padding: 0.4rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.showcase-edit-btn:hover {
+  background: #e0f2fe;
+}
+
+/* 3-Column White Grid (Inspired by Beast Insights Image 2) */
+.showcase-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+/* Clean White Metric Sub-Card */
+.white-sub-card {
+  background: #ffffff;
+  border: 1px solid var(--white-card-border);
+  border-radius: 12px !important;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.white-sub-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.white-sub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.white-sub-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--landing-text-dark);
+}
+
+.white-sub-card-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px !important;
+}
+
+.tag-red {
+  background: #fef2f2;
+  color: #ef4444;
+  border: 1px solid #fecaca;
+}
+
+.tag-green {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.white-sub-card-big-num {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--landing-text-dark);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+/* Multi-segment Progress Bar */
+.segmented-bar {
+  height: 8px;
+  border-radius: 9999px !important;
+  overflow: hidden;
+  display: flex;
+  background: #f1f5f9;
+  margin-bottom: 1.25rem;
+}
+
+.segment-blue {
+  background: #2563eb;
+  height: 100%;
+}
+
+.segment-cyan {
+  background: #0284c7;
+  height: 100%;
+}
+
+.segment-purple {
+  background: #8b5cf6;
+  height: 100%;
+}
+
+/* Breakdown List inside White Card */
+.white-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--landing-text-dark-muted);
+}
+
+.breakdown-label-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.breakdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px !important;
+}
+
+.breakdown-val {
+  font-weight: 700;
+  color: var(--landing-text-dark);
+  font-family: var(--landing-mono) !important;
+}
+
+/* SVG Line Chart Simulator */
+.chart-sim-container {
+  height: 110px;
+  width: 100%;
+  margin-top: 0.5rem;
+  position: relative;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Bottom Standards Row inside White Card */
+.showcase-standards-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--white-card-border);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.standard-brand-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--landing-text-dark-muted);
+}
+
+.standard-brand-item strong {
+  color: var(--landing-text-dark);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   4-Step Process Section (Scan -> Analyze -> Report -> Migrate)
+   ───────────────────────────────────────────────────────────────────────── */
+.landing-section {
+  padding: 5.5rem 0;
+  position: relative;
+  scroll-margin-top: 90px;
+}
+
+.section-header-center {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 3.5rem;
+}
+
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--landing-accent);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px !important;
+  margin-bottom: 1.25rem;
+}
+
+.section-heading {
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: var(--landing-text-pure);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.section-description {
+  font-size: 1.1rem;
+  color: var(--landing-text-slate-400);
+  line-height: 1.65;
+}
+
+/* 4-Column Workflow Grid */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.workflow-card {
+  background: rgba(12, 19, 34, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px !important;
+  padding: 2rem 1.65rem;
+  position: relative;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.workflow-card:hover {
+  background: rgba(16, 25, 45, 0.95);
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.1);
+}
+
+.workflow-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px !important;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--landing-accent);
+  margin-bottom: 1.35rem;
+  transition: all 0.25s ease;
+}
+
+.workflow-card:hover .workflow-icon-box {
+  background: var(--landing-accent);
+  color: #04070d;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.5);
+}
+
+.workflow-number {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--landing-mono) !important;
+  color: var(--landing-accent);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+}
+
+.workflow-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--landing-text-pure);
+  margin-bottom: 0.65rem;
+}
+
+.workflow-desc {
+  font-size: 0.92rem;
+  color: var(--landing-text-slate-400);
+  line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Interactive Remediation Engine Flow (Beast Insights Image 3 style)
+   White Container with Step Flow & Side-by-Side PQC Migration Diff
+   ───────────────────────────────────────────────────────────────────────── */
+.landing-remediation-card {
+  background: #ffffff;
+  color: var(--landing-text-dark);
+  border-radius: 20px !important;
+  border: 1px solid #e2e8f0;
+  padding: 3rem 3.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  margin: 0 auto;
+  max-width: 1320px;
+}
+
+.remediation-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.remediation-title-box {
+  max-width: 650px;
+}
+
+.remediation-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0284c7;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px !important;
+  margin-bottom: 0.85rem;
+  display: inline-block;
+}
+
+.remediation-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--landing-text-dark);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.65rem;
+}
+
+.remediation-desc {
+  font-size: 1.02rem;
+  color: var(--landing-text-dark-muted);
+  line-height: 1.65;
+}
+
+/* 3-Step Visual Flow Diagram */
+.remediation-flow-steps {
+  display: grid;
+  grid-template-columns: 1fr auto 1.2fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px !important;
+}
+
+.flow-step-box {
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.flow-step-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.flow-step-content {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--landing-text-dark);
+}
+
+.flow-arrow-box {
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Diff Code Comparison inside White Container */
+.remediation-code-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.diff-box {
+  background: #0b1220;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.diff-header {
+  padding: 0.75rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.diff-badge-vuln {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px !important;
+}
+
+.diff-badge-safe {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px !important;
+}
+
+.diff-pre {
+  padding: 1.25rem 1.15rem;
+  margin: 0;
+  font-family: var(--landing-mono) !important;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  overflow-x: auto;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   One-Command Automated Installer Section
+   ───────────────────────────────────────────────────────────────────────── */
+.installer-card {
+  background: rgba(12, 19, 34, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 20px !important;
+  padding: 2.5rem;
+  max-width: 980px;
+  margin: 0 auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+}
+
+.installer-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.installer-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.25rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px !important;
+  color: var(--landing-text-slate-400);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.installer-tab-btn:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--landing-text-pure);
+}
+
+.installer-tab-btn.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: var(--landing-accent);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+}
+
+.installer-cmd-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #04070d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px !important;
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.installer-cmd-text {
+  font-family: var(--landing-mono) !important;
+  font-size: 0.95rem;
+  color: var(--landing-accent);
+  overflow-x: auto;
+}
+
+/* Live Simulation Terminal */
+.sim-terminal-box {
+  background: #030509;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px !important;
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+
+.sim-terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sim-terminal-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.sim-terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% !important;
+}
+
+.sim-terminal-body {
+  padding: 1rem 1.25rem;
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: var(--landing-mono) !important;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.term-line-input { color: #38bdf8; }
+.term-line-primary { color: #94a3b8; }
+.term-line-muted { color: #64748b; }
+.term-line-success { color: #34d399; font-weight: 600; }
+.term-line-warning { color: #fbbf24; }
+
+/* Checklist */
+.installer-checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.installer-check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+  color: var(--landing-text-slate-300);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Core Capabilities Tabs (Beast Insights Image 4 Pill Tab Style)
+   ───────────────────────────────────────────────────────────────────────── */
+.capabilities-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-bottom: 2.75rem;
+  flex-wrap: wrap;
+}
+
+.capability-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--landing-text-slate-400);
+}
+
+.capability-pill-btn:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--landing-text-pure);
+}
+
+.capability-pill-btn.active {
+  background: #ffffff;
+  color: #0f172a !important;
+  border-color: #ffffff;
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.capability-card {
+  background: rgba(12, 19, 34, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px !important;
+  padding: 2.25rem 1.85rem;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.capability-card:hover {
+  background: rgba(16, 25, 45, 0.95);
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.capability-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px !important;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--landing-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.35rem;
+}
+
+.capability-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--landing-text-pure);
+  margin-bottom: 0.75rem;
+}
+
+.capability-desc {
+  font-size: 0.95rem;
+  color: var(--landing-text-slate-400);
+  line-height: 1.65;
+  margin-bottom: 1.5rem;
+  flex: 1;
+}
+
+.capability-features-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--landing-text-slate-300);
+}
+
+.capability-features-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.capability-bullet {
+  color: var(--landing-accent);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Bottom Conversion Banner
+   ───────────────────────────────────────────────────────────────────────── */
+.landing-cta-banner {
+  margin: 5rem 0 3rem;
+  background: linear-gradient(135deg, rgba(14, 23, 42, 0.9), rgba(10, 16, 28, 0.95));
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 24px !important;
+  padding: 4.5rem 3rem;
+  text-align: center;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-cta-banner::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.cta-banner-title {
+  font-size: 2.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.cta-banner-subtitle {
+  font-size: 1.15rem;
+  color: var(--landing-text-slate-300);
+  max-width: 650px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.65;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Responsive Media Queries
+   ───────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .landing-hero-title { font-size: 3.25rem; }
+  .showcase-metrics-grid { grid-template-columns: 1fr; }
+  .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+  .remediation-flow-steps { grid-template-columns: 1fr; gap: 0.75rem; }
+  .remediation-code-grid { grid-template-columns: 1fr; }
+  .capabilities-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 800px) {
+  .landing-page-container .container { padding: 0 1.25rem !important; }
+  .landing-hero-title { font-size: 2.45rem; }
+  .landing-hero-subtitle { font-size: 1.05rem; }
+  .landing-specs-row { grid-template-columns: repeat(2, 1fr); }
+  .showcase-white-card { padding: 1.25rem 1rem; }
+  .showcase-top-bar { flex-direction: column; align-items: flex-start; }
+  .workflow-grid { grid-template-columns: 1fr; }
+  .landing-remediation-card { padding: 1.5rem 1.25rem; }
+  .remediation-title { font-size: 1.65rem; }
+  .installer-checklist { grid-template-columns: 1fr; }
+  .section-heading { font-size: 2rem; }
+  .cta-banner-title { font-size: 2rem; }
+}
