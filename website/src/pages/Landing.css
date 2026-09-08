@@ -168,21 +168,34 @@ html {
   box-shadow: 0 0 8px var(--accent-cyan);
 }
 
-/* Reduced Weight Heading (600 instead of 800) */
+/* Reduced Weight Heading: Single crisp white color, no purple gradient! */
 .hero-main-heading {
-  font-size: 3.35rem;
+  font-size: 3.45rem;
   font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.028em;
-  color: var(--text-pure);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff !important;
   margin-bottom: 1.25rem;
 }
 
-.hero-heading-gradient {
-  font-weight: 600;
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.hero-italic-phrase {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-cyan) !important; /* Single crisp accent color */
+  display: inline-block;
+}
+
+/* Generic italic accent class for Italian/Italic emphasis in headings */
+.italic-accent {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-cyan);
+}
+
+.italic-accent-indigo {
+  font-style: italic;
+  font-weight: 500;
+  color: #818cf8;
 }
 
 /* Clean, Spacious Subtitle */
@@ -322,25 +335,154 @@ html {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Sample Interface Preview (Right Column Hero - Beast Insights Image 3)
-   Bluish-White with Subtle Purple Shades
+   Cross-Diagonal UI Showcase: 2 Mixed Diagonal Pages (Blue UI + Bluish-White)
    ───────────────────────────────────────────────────────────────────────── */
 .landing-hero-right {
   position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
-.sample-interface-wrapper {
+.diagonal-showcase-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Page 1: Blue Color UI Page (Top / Back Diagonal) */
+.diagonal-page-blue {
+  position: absolute;
+  top: 15px;
+  right: 0px;
+  width: 88%;
+  max-width: 480px;
+  background: linear-gradient(145deg, #09152b 0%, #0d1e3d 50%, #11264c 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px !important;
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(37, 99, 235, 0.22);
+  transform: rotate(4deg) translate(25px, -15px);
+  z-index: 1;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(14px);
+}
+
+.diagonal-showcase-wrapper:hover .diagonal-page-blue {
+  transform: rotate(2deg) translate(20px, -22px);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+/* Blue Page Top Row */
+.blue-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 0.85rem;
+}
+
+.blue-page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.blue-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50% !important;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.blue-tag-target {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px !important;
+  font-family: var(--landing-mono) !important;
+}
+
+/* Blue Terminal Content */
+.blue-code-snippet {
+  background: #040812;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px !important;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.85rem;
+  font-family: var(--landing-mono) !important;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.blue-code-in { color: #38bdf8; }
+.blue-code-alert { color: #f87171; }
+.blue-code-ok { color: #34d399; }
+
+/* Blue Mini Stats */
+.blue-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.blue-stat-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px !important;
+  padding: 0.45rem 0.55rem;
+  text-align: center;
+}
+
+.blue-stat-val {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  font-family: var(--landing-mono) !important;
+}
+
+.blue-stat-lbl {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.15rem;
+}
+
+/* Page 2: Bluish-White with Subtle Purple Shades (Bottom / Front Cross Diagonal) */
+.diagonal-page-white {
+  position: absolute;
+  bottom: 0px;
+  left: 0px;
+  width: 90%;
+  max-width: 490px;
   background: var(--bluish-white-surface);
   border: 1px solid var(--bluish-white-border);
-  border-radius: 20px !important;
-  padding: 1.85rem 1.85rem;
-  box-shadow: 0 25px 60px -15px rgba(99, 102, 241, 0.18), 0 0 35px rgba(56, 189, 248, 0.08);
-  position: relative;
+  border-radius: 18px !important;
+  padding: 1.4rem 1.4rem;
+  box-shadow: 0 30px 80px -15px rgba(99, 102, 241, 0.32), 0 0 35px rgba(56, 189, 248, 0.12);
+  transform: rotate(-3.5deg) translate(-15px, 20px);
+  z-index: 2;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
-/* Subtle glowing accent line on top */
-.sample-interface-wrapper::before {
+.diagonal-page-white::before {
   content: "";
   position: absolute;
   top: 0;
@@ -348,6 +490,11 @@ html {
   right: 0;
   height: 3px;
   background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+}
+
+.diagonal-showcase-wrapper:hover .diagonal-page-white {
+  transform: rotate(-1.5deg) translate(-10px, 15px);
+  box-shadow: 0 35px 95px -15px rgba(99, 102, 241, 0.42);
 }
 
 /* Step Pipeline Container */
@@ -1201,6 +1348,19 @@ html {
   .landing-hero-grid {
     grid-template-columns: 1fr;
     gap: 3rem;
+  }
+  .diagonal-showcase-wrapper {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .diagonal-page-blue,
+  .diagonal-page-white {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .posture-grid {
     grid-template-columns: 1fr;

@@ -101,7 +101,7 @@ export default function Landing() {
 
               <h1 className="hero-main-heading">
                 Discover Every Cipher.<br />
-                <span className="hero-heading-gradient">Eliminate Quantum Risk.</span>
+                <span className="hero-italic-phrase">Eliminate Quantum Risk.</span>
               </h1>
 
               <p className="hero-main-subtitle">
@@ -157,106 +157,144 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Right Column: Sample Interface Preview (Beast Insights Reference Image) */}
+            {/* Right Column: Cross-Diagonal UI Showcase (Blue UI Page + Bluish-White Purple Page) */}
             <div className="landing-hero-right">
-              <div className="sample-interface-wrapper">
-                <div className="sample-interface-steps">
-                  
-                  {/* Step 1: Failed / Vulnerable Classical Primitive */}
-                  <div className="sample-subcard">
-                    <div className="sample-card-header">
-                      <span className="sample-card-title">Detected Legacy Primitive</span>
-                      <span className="sample-pill-badge badge-decline">✕ Vulnerable</span>
+              <div className="diagonal-showcase-wrapper">
+                
+                {/* 1. Deep Royal Blue UI Page (Top / Back Diagonal) */}
+                <div className="diagonal-page-blue">
+                  <div className="blue-page-header">
+                    <div className="blue-page-title-row">
+                      <span className="blue-pulse-dot" />
+                      <span>Live Cryptographic Scanner</span>
                     </div>
-                    <div className="sample-props-grid">
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Primitive</span>
-                        <span className="sample-prop-val">RSA-2048</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Location</span>
-                        <span className="sample-prop-val">auth/jwt.py</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Threat</span>
-                        <span className="sample-prop-val val-alert">HNDL Risk</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Target</span>
-                        <span className="sample-prop-val">FIPS 203</span>
-                      </div>
-                    </div>
+                    <span className="blue-tag-target">NIST FIPS 203 Target</span>
                   </div>
 
-                  {/* Connector Arrow */}
-                  <div className="sample-step-arrow">
-                    <ChevronDown size={20} />
+                  <div className="blue-code-snippet">
+                    <div><span className="blue-code-in">$ quantumlens scan .</span> --mode=deep</div>
+                    <div>[INFO] AST Parser mapped 42 classical primitives</div>
+                    <div><span className="blue-code-alert">[ALERT] HNDL Threat Window: 7.0 Years</span></div>
+                    <div><span className="blue-code-ok">[CBOM] Serialized CycloneDX v1.6 Spec</span></div>
                   </div>
 
-                  {/* Step 2: QuantumLens Synthesis Engine */}
-                  <div className="sample-subcard" style={{ background: '#f8faff', borderColor: '#c7d2fe' }}>
-                    <div className="sample-card-header">
-                      <span className="sample-card-title">QuantumLens Engine</span>
-                      <span className="sample-pill-badge badge-engine">Smart Analysis</span>
+                  <div className="blue-mini-stats">
+                    <div className="blue-stat-box">
+                      <span className="blue-stat-val">42</span>
+                      <span className="blue-stat-lbl">Primitives</span>
                     </div>
-                    <div className="sample-props-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Scanner</span>
-                        <span className="sample-prop-val">AST Matcher</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Mosca Matrix</span>
-                        <span className="sample-prop-val">X+Y &gt; Z (7y)</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Remediation</span>
-                        <span className="sample-prop-val">ML-KEM-768</span>
-                      </div>
+                    <div className="blue-stat-box">
+                      <span className="blue-stat-val">10+</span>
+                      <span className="blue-stat-lbl">Languages</span>
                     </div>
-                    
-                    {/* Animated Progress Bar */}
-                    <div className="sample-progress-track">
-                      <div className="sample-progress-fill" />
-                    </div>
-                    <div className="sample-progress-status">
-                      <span>Analyzing</span>
-                      <span>Synthesizing Wrapper</span>
-                      <span>Verified</span>
+                    <div className="blue-stat-box">
+                      <span className="blue-stat-val">94.2%</span>
+                      <span className="blue-stat-lbl">Agility</span>
                     </div>
                   </div>
-
-                  {/* Connector Arrow */}
-                  <div className="sample-step-arrow">
-                    <ChevronDown size={20} />
-                  </div>
-
-                  {/* Step 3: Recovered / Post-Quantum Secured Code */}
-                  <div className="sample-subcard" style={{ borderColor: '#bbf7d0' }}>
-                    <div className="sample-card-header">
-                      <span className="sample-card-title">NIST Post-Quantum Secured</span>
-                      <span className="sample-pill-badge badge-success">✓ Quantum Safe</span>
-                    </div>
-                    <div className="sample-props-grid">
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Algorithm</span>
-                        <span className="sample-prop-val">ML-KEM-768</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Standard</span>
-                        <span className="sample-prop-val">NIST FIPS 203</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Blast Audit</span>
-                        <span className="sample-prop-val val-success">Zero MTU Drop</span>
-                      </div>
-                      <div className="sample-prop-col">
-                        <span className="sample-prop-label">Agility</span>
-                        <span className="sample-prop-val val-success">94.2% Passed</span>
-                      </div>
-                    </div>
-                  </div>
-
                 </div>
+
+                {/* 2. Bluish-White with Subtle Purple Shades UI Page (Bottom / Front Cross Diagonal) */}
+                <div className="diagonal-page-white">
+                  <div className="sample-interface-steps">
+                    
+                    {/* Step 1: Failed / Vulnerable Classical Primitive */}
+                    <div className="sample-subcard">
+                      <div className="sample-card-header">
+                        <span className="sample-card-title">Detected Legacy Primitive</span>
+                        <span className="sample-pill-badge badge-decline">✕ Vulnerable</span>
+                      </div>
+                      <div className="sample-props-grid">
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Primitive</span>
+                          <span className="sample-prop-val">RSA-2048</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Location</span>
+                          <span className="sample-prop-val">auth/jwt.py</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Threat</span>
+                          <span className="sample-prop-val val-alert">HNDL Risk</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Target</span>
+                          <span className="sample-prop-val">FIPS 203</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Connector Arrow */}
+                    <div className="sample-step-arrow">
+                      <ChevronDown size={18} />
+                    </div>
+
+                    {/* Step 2: QuantumLens Synthesis Engine */}
+                    <div className="sample-subcard" style={{ background: '#f8faff', borderColor: '#c7d2fe' }}>
+                      <div className="sample-card-header">
+                        <span className="sample-card-title">QuantumLens Engine</span>
+                        <span className="sample-pill-badge badge-engine">Smart Analysis</span>
+                      </div>
+                      <div className="sample-props-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Scanner</span>
+                          <span className="sample-prop-val">AST Matcher</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Mosca Matrix</span>
+                          <span className="sample-prop-val">X+Y &gt; Z</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Remediation</span>
+                          <span className="sample-prop-val">ML-KEM-768</span>
+                        </div>
+                      </div>
+                      
+                      {/* Animated Progress Bar */}
+                      <div className="sample-progress-track">
+                        <div className="sample-progress-fill" />
+                      </div>
+                      <div className="sample-progress-status">
+                        <span>Analyzing</span>
+                        <span>Synthesizing Wrapper</span>
+                        <span>Verified</span>
+                      </div>
+                    </div>
+
+                    {/* Connector Arrow */}
+                    <div className="sample-step-arrow">
+                      <ChevronDown size={18} />
+                    </div>
+
+                    {/* Step 3: Recovered / Post-Quantum Secured Code */}
+                    <div className="sample-subcard" style={{ borderColor: '#bbf7d0' }}>
+                      <div className="sample-card-header">
+                        <span className="sample-card-title">NIST Post-Quantum Secured</span>
+                        <span className="sample-pill-badge badge-success">✓ Quantum Safe</span>
+                      </div>
+                      <div className="sample-props-grid">
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Algorithm</span>
+                          <span className="sample-prop-val">ML-KEM-768</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Standard</span>
+                          <span className="sample-prop-val">FIPS 203</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Blast Audit</span>
+                          <span className="sample-prop-val val-success">Zero Drop</span>
+                        </div>
+                        <div className="sample-prop-col">
+                          <span className="sample-prop-label">Agility</span>
+                          <span className="sample-prop-val val-success">94.2%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
               </div>
             </div>
 
@@ -423,7 +461,7 @@ export default function Landing() {
               <Zap size={13} />
               <span>Workflow Pipeline</span>
             </div>
-            <h2 className="block-heading">Four Steps to Post-Quantum Agility</h2>
+            <h2 className="block-heading">Four Steps to <span className="italic-accent">Post-Quantum Agility</span></h2>
             <p className="block-subtitle">
               From automated repository discovery to validated NIST FIPS compliance in an integrated developer pipeline.
             </p>
@@ -482,7 +520,7 @@ export default function Landing() {
               <div className="remediation-header-text">
                 <span className="remediation-tag-pill">Code Remediation Engine</span>
                 <h2 className="remediation-title-clean">
-                  Turn Classical Vulnerabilities into Quantum-Safe Code
+                  Turn Classical Vulnerabilities into <span className="italic-accent-indigo">Quantum-Safe Code</span>
                 </h2>
                 <p className="remediation-desc-clean">
                   A detected classical cipher isn't a dead end. QuantumLens inspects protocol context, 
@@ -570,7 +608,7 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
               <Package size={13} />
               <span>Automated Setup</span>
             </div>
-            <h2 className="block-heading">One-Command System Setup</h2>
+            <h2 className="block-heading">One-Command <span className="italic-accent">System Setup</span></h2>
             <p className="block-subtitle">
               Install QuantumLens via pip or fetch precompiled CLI binaries directly to your workstation or CI/CD container.
             </p>
@@ -685,7 +723,7 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
               <Layers size={13} />
               <span>Core Capabilities</span>
             </div>
-            <h2 className="block-heading">Enterprise Cryptographic Intelligence</h2>
+            <h2 className="block-heading">Enterprise <span className="italic-accent">Cryptographic Intelligence</span></h2>
             <p className="block-subtitle">
               Engineered for DevSecOps, enterprise security architects, and compliance teams preparing for Quantum Day.
             </p>
@@ -874,7 +912,7 @@ SecretKey sharedSecret = decaps.decapsulate(encapsulatedCiphertext);
       <section className="landing-block" style={{ paddingBottom: '6rem' }}>
         <div className="container">
           <div className="conversion-banner-clean">
-            <h2 className="conversion-title-clean">Protect Your Infrastructure Before Quantum Day</h2>
+            <h2 className="conversion-title-clean">Protect Your Infrastructure <span className="italic-accent">Before Quantum Day</span></h2>
             <p className="conversion-desc-clean">
               Install QuantumLens in under 30 seconds and map your enterprise cryptographic attack surface.
             </p>
