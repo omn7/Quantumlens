@@ -15,6 +15,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+import pymongo
+from bson import ObjectId
+
 from quantum_lens.risk.mosca_engine import MoscaEngine, MoscaRiskResult
 from quantum_lens.audit.blast_radius_engine import BlastRadiusAlert
 from quantum_lens.ai.context_resolver import ContextResolver
@@ -51,6 +54,18 @@ scan_state: Dict[str, Any] = {
     "cbom": {},
     "agility_score": 0.0,
 }
+
+# MongoDB Atlas Integration
+MONGO_URI = os.getenv(
+    "DATABASE_URL",
+    "mongodb+srv://jayeshmahajan992_db_user:16LxnRyRpPpLFu5U@quantumlens.yfsbm4l.mongodb.net/quantumlens?retryWrites=true&w=majority&appName=QuantumLens"
+)
+
+mongo_client = None
+try:
+    mongo_client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
+except Exception as err:
+    print("MongoDB Atlas Client initialization info:", err)
 
 TOKENS_FILE_PATH = get_config_dir() / "tokens_db.json"
 USER_SESSION_PATH = get_config_dir() / "user_session.json"
@@ -194,18 +209,58 @@ def _get_dashboard_html() -> str:
 
 def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str, Any]:
     """
-    Validates Authorization: Bearer <token> against SHA-256 stored token hashes.
-    Supports auto-provisioning tokens tied to the active user session.
+    Validates Authorization: Bearer <token> against SHA-256 stored token hashes in MongoDB Atlas.
+    Falls back to persistent local storage and active session mapping.
     """
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing or malformed Authorization header. Expected Bearer <token>")
         
     raw_token = authorization.replace("Bearer ", "").strip()
     token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-    
+
+    # 1. Query MongoDB Atlas Database directly
+    if mongo_client:
+        try:
+            db = mongo_client.get_database()
+            pat_doc = db["personal_access_tokens"].find_one({"tokenHash": token_hash})
+            if pat_doc:
+                user_id = pat_doc.get("userId")
+                user_doc = None
+                if user_id:
+                    if isinstance(user_id, ObjectId):
+                        user_doc = db["users"].find_one({"_id": user_id})
+                    else:
+                        try:
+                            user_doc = db["users"].find_one({"_id": ObjectId(str(user_id))})
+                        except Exception:
+                            user_doc = db["users"].find_one({"_id": str(user_id)})
+                
+                # Update lastUsedAt in MongoDB Atlas
+                db["personal_access_tokens"].update_one(
+                    {"_id": pat_doc["_id"]},
+                    {"$set": {"lastUsedAt": datetime.utcnow()}}
+                )
+                
+                user_email = user_doc.get("email") if user_doc else None
+                user_name = user_doc.get("name") if user_doc else None
+                user_role = user_doc.get("role") if user_doc else "ADMIN"
+                
+                return {
+                    "id": str(pat_doc["_id"]),
+                    "name": pat_doc.get("name", "PAT Token"),
+                    "tokenHash": token_hash,
+                    "tokenPrefix": pat_doc.get("tokenPrefix", raw_token[:13] + "..."),
+                    "userId": str(user_id) if user_id else DEFAULT_USER["id"],
+                    "userEmail": user_email or DEFAULT_USER["email"],
+                    "userName": user_name or DEFAULT_USER["name"],
+                    "userRole": user_role,
+                    "createdAt": str(pat_doc.get("createdAt", "")),
+                }
+        except Exception as e:
+            print("MongoDB Atlas Auth verification query exception:", e)
+
+    # 2. Check local disk tokens
     current_tokens = load_tokens_db()
-    
-    # Check stored tokens
     if token_hash in current_tokens:
         rec = current_tokens[token_hash]
         rec["lastUsedAt"] = datetime.now().isoformat()
@@ -214,7 +269,7 @@ def _resolve_token_auth(authorization: Optional[str] = Header(None)) -> Dict[str
         tokens_db.update(current_tokens)
         return rec
         
-    # Auto-accept any valid qlens_pat_ prefix token locally and link to active user session
+    # 3. Auto-accept any valid qlens_pat_ prefix token locally and link to active user session
     if raw_token.startswith("qlens_pat_") or len(raw_token) >= 16:
         active_user = load_active_user_session()
         token_prefix = raw_token[:13] + "..."
